@@ -25,7 +25,9 @@ defined or not applicable)), \code{classes} (number of sets of each class per
 response, time and null model), \code{agreement} (with two or more null
 models: number of interactions per response, time and estimand that are
 \code{n_robust}, \code{n_model_dependent}, \code{n_conflicting}, \code{n_none} or
-\code{n_not_compared}; \code{NULL} otherwise), \code{verdicts} (with an equivalence
+\code{n_not_compared}, and, with an equivalence \code{margin},
+\code{n_robust_equivalent}, those within the margin under every null model;
+\code{NULL} otherwise), \code{verdicts} (with an equivalence
 \code{margin} in \code{\link[=estimate_interactions]{estimate_interactions()}}: number of interactions per
 response, time, null model and estimand with each verdict,
 \code{n_deviation}, \code{n_negligible}, \code{n_equivalent} and \code{n_inconclusive};

@@ -134,9 +134,9 @@
 #' densities (less variable, in that simulation, than the counts). Under
 #' `"AD_taxa"`, with six taxa that followed the additive model truncated at
 #' zero (two of them eliminated by the sum of the effects), the tests
-#' rejected it in 3–6% of the experiments with negative binomial counts and
+#' rejected it in 3–4% of the experiments with negative binomial counts and
 #' in 5–6% with Tweedie densities; when the combination left two taxa at 30%
-#' of what AD expects, they detected it in 20% and 28% of the experiments.
+#' of what AD expects, they detected it in 13% and 27% of the experiments.
 #'
 #' **Taxa.** Each test uses the taxa found in its samples (`n_taxa`). For
 #' each, `taxa` gives its statistic, its p-value adjusted for testing every
@@ -154,10 +154,7 @@
 #' whole groups of units (`groups` of [describe_design()]) are not tested,
 #' because the groups, not the units, are then the replicates. Only MU and AD_taxa are
 #' tested: they are the null models that a GLM can express (a log and an
-#' identity link); dominance and the others are not. Tests under AD_taxa
-#' take longer than under MU, because each taxon of each resample needs a
-#' constrained fit: in the Tweedie example below, about 20 s with seven taxa
-#' and 199 resamples, against 3 s under MU. Only the net
+#' identity link); dominance and the others are not. Only the net
 #' interaction of the stressors of a set is tested. Unlike the properties of
 #' [estimate_community()], the test says whether the community deviates,
 #' through any of its taxa, not how a property changes.

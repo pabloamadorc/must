@@ -21,7 +21,9 @@
 #'   response, time and null model), `agreement` (with two or more null
 #'   models: number of interactions per response, time and estimand that are
 #'   `n_robust`, `n_model_dependent`, `n_conflicting`, `n_none` or
-#'   `n_not_compared`; `NULL` otherwise), `verdicts` (with an equivalence
+#'   `n_not_compared`, and, with an equivalence `margin`,
+#'   `n_robust_equivalent`, those within the margin under every null model;
+#'   `NULL` otherwise), `verdicts` (with an equivalence
 #'   `margin` in [estimate_interactions()]: number of interactions per
 #'   response, time, null model and estimand with each verdict,
 #'   `n_deviation`, `n_negligible`, `n_equivalent` and `n_inconclusive`;
@@ -150,8 +152,10 @@ agreement_counts <- function(cmp) {
   template <- data.frame(
     response = character(), time = character(), estimand = character(),
     n_robust = integer(), n_model_dependent = integer(), n_conflicting = integer(),
-    n_none = integer(), n_not_compared = integer(), stringsAsFactors = FALSE
+    n_none = integer(), n_not_compared = integer(), n_robust_equivalent = integer(),
+    stringsAsFactors = FALSE
   )
+  margin <- "equivalence" %in% names(cmp) && any(!is.na(cmp$equivalence))
   if (nrow(cmp) == 0L) {
     return(template)
   }
@@ -164,7 +168,9 @@ agreement_counts <- function(cmp) {
       estimand = cmp$estimand[[i[[1L]]]],
       n_robust = sum(a %in% "robust"), n_model_dependent = sum(a %in% "model_dependent"),
       n_conflicting = sum(a %in% "conflicting"), n_none = sum(a %in% "none"),
-      n_not_compared = sum(is.na(a)), stringsAsFactors = FALSE
+      n_not_compared = sum(is.na(a)),
+      n_robust_equivalent = if (margin) sum(cmp$equivalence[i] %in% "robust") else NA_integer_,
+      stringsAsFactors = FALSE
     )
   }), template)
 }
@@ -172,11 +178,15 @@ agreement_counts <- function(cmp) {
 #' @export
 print.summary.must_interactions <- function(x, ...) {
   s <- x$settings
+  inference <- switch(
+    s$inference,
+    simulation = "Krinsky-Robb simulation",
+    resampling = "Krinsky-Robb simulation, AD and MU tested by resampling the units",
+    "delta method"
+  )
   cat(sprintf(
     "Interactions: %s; %s; adjusted p-values (%s) below %s\n",
-    if (identical(s$inference, "simulation")) "Krinsky-Robb simulation" else "delta method",
-    correction_label(s),
-    s$p_adjust, format(x$alpha)
+    inference, correction_label(s), s$p_adjust, format(x$alpha)
   ))
   tab <- x$interactions
   if (nrow(tab) == 0L) {
@@ -199,6 +209,10 @@ print.summary.must_interactions <- function(x, ...) {
     cat(sprintf("\nAgreement between null models (%s), robust/model-dependent/conflicting/none:\n",
                 paste(x$settings$null_models, collapse = ", ")))
     print(agreement_wide(x$agreement), row.names = FALSE)
+    if (any(!is.na(x$agreement$n_robust_equivalent))) {
+      cat("\nWithin the equivalence margin under every null model:\n")
+      print(agreement_wide(x$agreement, field = "n_robust_equivalent"), row.names = FALSE)
+    }
   }
   cat("\nCounts of boundary tests and of rows not estimated: `$interactions`;",
       "classes: `$classes`.\n")
@@ -225,8 +239,8 @@ verdict_wide <- function(vd) {
 }
 
 # One row per response and estimand; one column per time with
-# "robust/model-dependent/conflicting/none".
-agreement_wide <- function(ag) {
+# "robust/model-dependent/conflicting/none", or the count in `field`.
+agreement_wide <- function(ag, field = NULL) {
   time <- ifelse(is.na(ag$time), "all", ag$time)
   times <- unique(time)
   key <- paste_key(ag$response, ag$estimand)
@@ -235,10 +249,14 @@ agreement_wide <- function(ag) {
                     stringsAsFactors = FALSE)
   for (t in times) {
     hit <- match(paste_key(key[first], t), paste_key(key, time))
-    out[[t]] <- ifelse(is.na(hit), "", sprintf(
-      "%d/%d/%d/%d", ag$n_robust[hit], ag$n_model_dependent[hit], ag$n_conflicting[hit],
-      ag$n_none[hit]
-    ))
+    out[[t]] <- if (is.null(field)) {
+      ifelse(is.na(hit), "", sprintf(
+        "%d/%d/%d/%d", ag$n_robust[hit], ag$n_model_dependent[hit], ag$n_conflicting[hit],
+        ag$n_none[hit]
+      ))
+    } else {
+      ifelse(is.na(hit), "", sprintf("%d", ag[[field]][hit]))
+    }
   }
   out
 }

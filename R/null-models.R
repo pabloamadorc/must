@@ -267,8 +267,11 @@ bliss_class <- function(rescaled) {
 }
 
 # Transformation of the means for each null model.
+# Means on the scale of a null model. Under MU, simulated means that are not
+# positive (possible with an identity link) are taken as zero, whose
+# logarithm is -Inf: the response eliminated in that draw.
 transform_means <- function(M, null_model) {
-  if (identical(null_model, "MU")) log(M) else M
+  if (identical(null_model, "MU")) log(pmax(M, 0)) else M
 }
 
 # Dominance interaction for two stressors (Madge Pimentel et al. 2025, eq. 9
@@ -294,16 +297,39 @@ expected_combined <- function(mu, m, null_model) {
 
 # Summaries of a simulated distribution: standard error, percentile interval
 # and two-sided p-value 2 * min(P(x <= 0), P(x >= 0)), bounded below by
-# 1 / n_sim.
+# 1 / n_sim. Draws where the contrast is undefined (NaN: under MU, -Inf + Inf
+# when several means of a draw are not positive) are left out; the callers
+# make the contrast not estimable when they are more than 5% of the draws.
 summarise_draws <- function(draws, level) {
+  draws <- draws[!is.nan(draws)]
   alpha <- (1 - level) / 2
   q <- stats::quantile(draws, probs = c(alpha, 1 - alpha), names = FALSE, type = 7)
   n <- length(draws)
   p <- 2 * min(mean(draws <= 0), mean(draws >= 0))
   list(
-    se = stats::sd(draws),
+    se = draw_sd(draws),
     lower = q[[1L]],
     upper = q[[2L]],
     p_value = min(1, max(p, 1 / n))
+  )
+}
+
+# Standard deviation of draws, NA when some are infinite.
+draw_sd <- function(draws) {
+  draws <- draws[!is.nan(draws)]
+  if (all(is.finite(draws))) stats::sd(draws) else NA_real_
+}
+
+# Share of draws where a contrast is undefined, and the reason it is then not
+# estimable.
+undefined_share <- function(draws) {
+  mean(is.nan(draws))
+}
+
+undefined_reason <- function() {
+  paste(
+    "The multiplicative interaction is undefined in more than 5% of the simulation",
+    "draws, where the combination (or the reference) and a stressor alone both have",
+    "means that are not positive."
   )
 }

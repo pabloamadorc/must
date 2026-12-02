@@ -30,20 +30,13 @@
 #'   on each taxon), `"MU_taxa"` (compositional, multiplicative on each
 #'   taxon), `"AD"` (additive on the property) and `"MU"` (multiplicative on
 #'   the property). Default all four.
-#' @param inference `"simulation"` (default; Krinsky-Robb draws of the
-#'   fitted models, with the taxa linked as `taxa_correlation` says) or
-#'   `"resampling"` (resampling whole experimental units with all their
-#'   taxa; less well calibrated with few units per combination, see
-#'   "Resampling").
 #' @param taxa_correlation How the estimates of different taxa are linked
 #'   in the simulation: `"residual"` (default), through the correlation of
 #'   their residuals shrunk towards zero (see Details), or `"none"`
-#'   (independent taxa). Not used with `inference = "resampling"`.
+#'   (independent taxa).
 #' @param correction `"small_sample"` (default) or `"none"`, as in
 #'   [estimate_interactions()].
 #' @param n_sim Number of simulation draws (at least 100). Default 10000.
-#' @param n_boot Number of resamples with `inference = "resampling"` (at
-#'   least 99). Default 999.
 #' @param level Confidence level of the intervals. Default 0.95.
 #' @param p_adjust Method of [stats::p.adjust()] for the p-values, applied
 #'   within each property, null model and component across sets and times
@@ -98,9 +91,8 @@
 #' [classify_interactions()] and the null models compared with
 #' [compare_null_models()].
 #'
-#' **Uncertainty.** With `inference = "simulation"`, the intervals and
-#' p-values come from Krinsky-Robb simulation: draws of the fixed effects of
-#' each taxon's model (a
+#' **Uncertainty.** The intervals and p-values come from Krinsky-Robb
+#' simulation: draws of the fixed effects of each taxon's model (a
 #' multivariate t with the degrees of freedom of that model with
 #' `correction = "small_sample"`, as in [estimate_interactions()]), from
 #' which the means of the taxa, the properties and their effects are
@@ -120,35 +112,6 @@
 #' twice the smaller proportion of draws on either side of zero. The
 #' expected combined effect has an interval but is not tested.
 #'
-#' **Resampling.** With `inference = "resampling"` the taxa are not linked
-#' through a model of their correlation: whole experimental units are
-#' resampled with all their taxa (and all their times), so that whatever
-#' makes the taxa of a unit vary together is kept. The mean of each taxon in
-#' each treatment combination and time is the mean of its samples (the
-#' maximum-likelihood mean of a GLM of its distribution without random
-#' effects; with an offset, per unit of effort), which can differ from the
-#' conditional means of the fitted models when units vary. The resamples
-#' come from the PIT-trap (Warton et al. 2017) under these means: the
-#' probability integral transform residuals of each unit are resampled
-#' together, with replacement, and turned back into values of each taxon
-#' with the quantile function of its distribution (the family of its fitted
-#' model, with the dispersion of the cell means); the means, the properties
-#' and their effects are computed again in each resample. The richness uses
-#' the dispersion parameters of the fitted models. The intervals are
-#' percentile intervals of the resamples and the p-values twice the smaller
-#' proportion of them on either side of zero, as with the simulation. It
-#' needs every unit sampled the same number of times at every sampling time,
-#' distributions with a quantile function (Poisson, negative binomial,
-#' Gaussian, gamma, lognormal and Tweedie), and no stressor of the set
-#' applied to whole groups of units (whose groups are its replicates). With
-#' few units per combination the resamples vary less than the data (the
-#' samples deviate less from the means fitted to them than from the true
-#' means): in simulated experiments with four units per combination and six
-#' taxa, the resampling tests of the total abundance rejected true null
-#' models in 11–17% of the experiments, and its intervals covered the true
-#' combined effect in 83–93% of them, against 4–8% and 87–99% with the
-#' simulation, which therefore stays the default.
-#'
 #' **Richness under `"AD_taxa"`.** A taxon whose expected mean is close to
 #' zero, compared with its uncertainty, is expected to persist in some draws
 #' and to be eliminated in others, and its expected presence jumps between
@@ -159,8 +122,7 @@
 #' is below zero in 20% to 80% of the draws, the expected richness and its
 #' interaction under `"AD_taxa"` are therefore not estimated (`status =
 #' "not_estimable"`, with the taxa in `reason`); in the other experiments the
-#' tests kept their nominal error (the same rule applies to the resamples).
-#' With few units per combination and rare
+#' tests kept their nominal error. With few units per combination and rare
 #' taxa this is frequent. The total abundance, the multiplicative
 #' compositional model and the null models of the property are not
 #' affected.
@@ -194,11 +156,10 @@
 #'     `expected`, `combined` and `interaction`, estimand `"net"`). For the
 #'     interactions, `observed` and `expected` are the property in the
 #'     combination and the property expected there by the null model; `df`
-#'     is the smallest number of degrees of freedom among the taxa (`NA`
-#'     with resampling).
+#'     is the smallest number of degrees of freedom among the taxa.
 #'   * `design`: the design of `fit`.
 #'   * `settings`: the options used, with `taxa`, `families` (family and
-#'     link of each taxon), `inference` and `n_boot`, `shrinkage` (the
+#'     link of each taxon), `inference`, `shrinkage` (the
 #'     intensity applied to the correlation of the taxa, or `NA`), `seed` and
 #'     `versions`.
 #'   * `diagnostics`: `correlation` (the correlation used between the
@@ -230,11 +191,6 @@
 #' *Statistical Applications in Genetics and Molecular Biology*, 4, 32.
 #' \doi{10.2202/1544-6115.1175}
 #'
-#' Warton, D. I., Thibaut, L. & Wang, Y. A. (2017). The PIT-trap—A
-#' "model-free" bootstrap procedure for inference about regression models
-#' with discrete, multivariate responses. *PLoS ONE*, 12(7), e0181790.
-#' \doi{10.1371/journal.pone.0181790}
-#'
 #' @seealso [estimate_interactions()] for the effects on each taxon,
 #'   [classify_interactions()], [compare_null_models()].
 #'
@@ -255,16 +211,12 @@
 #' community <- estimate_community(fits, n_sim = 2000, seed = 1)
 #' community
 #' classify_interactions(community)[, c("response", "time", "null_model", "class")]
-#' # Resampling whole mesocosms instead of modelling the correlation of the taxa
-#' estimate_community(fits, properties = "abundance", inference = "resampling",
-#'   n_boot = 499, seed = 1)
 #' }
 #' @export
 estimate_community <- function(fit, taxa = NULL, properties = c("abundance", "richness"),
                                null_models = c("AD_taxa", "MU_taxa", "AD", "MU"),
-                               inference = "simulation", taxa_correlation = "residual",
-                               correction = "small_sample", n_sim = 10000L, n_boot = 999L,
-                               level = 0.95, p_adjust = "BH", overall = TRUE, seed = NULL) {
+                               taxa_correlation = "residual", correction = "small_sample",
+                               n_sim = 10000L, level = 0.95, p_adjust = "BH", overall = TRUE, seed = NULL) {
   if (!inherits(fit, "must_fit")) {
     abort_input(sprintf(
       "`fit` must be the output of fit_responses(), with one response per taxon, not %s.",
@@ -274,17 +226,11 @@ estimate_community <- function(fit, taxa = NULL, properties = c("abundance", "ri
   taxa <- check_taxa(taxa, fit)
   properties <- check_community_choices(properties, community_properties(), "properties")
   null_models <- check_community_models(null_models)
-  check_choice(inference, c("simulation", "resampling"))
-  resampling <- identical(inference, "resampling")
   check_choice(taxa_correlation, c("residual", "none"))
   check_choice(correction, c("small_sample", "none"))
   check_number(n_sim, lower = 100)
   if (n_sim != round(n_sim)) {
     abort_input("`n_sim` must be a whole number.")
-  }
-  check_number(n_boot, lower = 99)
-  if (n_boot != round(n_boot)) {
-    abort_input("`n_boot` must be a whole number.")
   }
   check_number(level, lower = 0, upper = 1, include_lower = FALSE, include_upper = FALSE)
   check_choice(p_adjust, stats::p.adjust.methods)
@@ -294,12 +240,11 @@ estimate_community <- function(fit, taxa = NULL, properties = c("abundance", "ri
   check_community_fits(fits)
   opts <- list(null_models = null_models, properties = properties, correction = correction,
                n_sim = as.integer(n_sim), level = level, p_adjust = p_adjust,
-               overall = overall, inference = inference,
-               n_draws = as.integer(if (resampling) n_boot else n_sim))
+               overall = overall, inference = "simulation", n_draws = as.integer(n_sim))
   seed_given <- !is.null(seed)
   opts$seed <- resolve_seed(seed)
   info <- lapply(fits, community_taxon, correction = correction)
-  corr <- if (identical(taxa_correlation, "residual") && !resampling) {
+  corr <- if (identical(taxa_correlation, "residual")) {
     residual_correlation(fits)
   } else {
     list(matrix = diag(length(taxa)), raw = NULL, lambda = NA_real_, n_obs = NA_integer_,
@@ -311,8 +256,7 @@ estimate_community <- function(fit, taxa = NULL, properties = c("abundance", "ri
   }
   richness <- richness_problem(info)
   parts <- withr::with_seed(opts$seed, {
-    boot <- if (resampling) community_bootstrap(fits, info[[1L]]$grid, n_boot) else NULL
-    community_sets(info, corr$matrix, fit$design, opts, richness, boot)
+    community_sets(info, corr$matrix, fit$design, opts, richness)
   })
   estimates <- bind_rows_base(parts, template = empty_estimates(fit$design))
   estimates <- adjust_p_values(estimates, p_adjust)
@@ -324,15 +268,9 @@ estimate_community <- function(fit, taxa = NULL, properties = c("abundance", "ri
         opts[c("null_models", "properties", "correction", "n_sim", "level", "p_adjust",
                "overall", "seed")],
         list(
-          taxa = taxa, n_boot = if (resampling) as.integer(n_boot) else NULL,
-          taxa_correlation = if (resampling) "resampled" else taxa_correlation,
-          shrinkage = corr$lambda, inference = inference, sensitivity = character(),
-          margin = NULL,
-          prediction = if (resampling) {
-            "means of the samples of each treatment combination and time"
-          } else {
-            "conditional (random effects at zero)"
-          },
+          taxa = taxa, taxa_correlation = taxa_correlation,
+          shrinkage = corr$lambda, inference = "simulation", sensitivity = character(),
+          margin = NULL, prediction = "conditional (random effects at zero)",
           time_structure = fit$settings$time_structure,
           families = vapply(info, function(x) paste0(x$family, " (", x$link_name, ")"),
                             character(1)),
@@ -621,7 +559,7 @@ correlation_root <- function(R) {
 
 # Contrast sets -----------------------------------------------------------------
 
-community_sets <- function(info, R, design, opts, richness, boot = NULL) {
+community_sets <- function(info, R, design, opts, richness) {
   grid <- info[[1L]]$grid
   key <- paste_key(grid$.context, grid$.cell, grid$.time)
   sets <- design$sets[design$sets$net_identifiable, , drop = FALSE]
@@ -637,13 +575,13 @@ community_sets <- function(info, R, design, opts, richness, boot = NULL) {
       next
     }
     rows[[length(rows) + 1L]] <- community_set(s, sc, times, info, root, design, opts, key,
-                                               richness, boot)
+                                               richness)
   }
   rows
 }
 
 # Estimates of one contrast set at each of its times (and their average).
-community_set <- function(s, sc, times, info, root, design, opts, key, richness, boot = NULL) {
+community_set <- function(s, sc, times, info, root, design, opts, key, richness) {
   m <- s$order
   in_set <- strsplit(s$stressors, " x ", fixed = TRUE)[[1L]]
   contexts <- set_cell_contexts(sc, s)
@@ -655,8 +593,8 @@ community_set <- function(s, sc, times, info, root, design, opts, key, richness,
   idx <- matrix(idx, nrow = length(use))
   complete <- colSums(is.na(idx)) == 0L
   cols <- sort(unique(idx[!is.na(idx)]))
-  # Degrees of freedom of each taxon (none with resampling).
-  dfs <- if (!is.null(boot)) rep(NA_real_, length(info)) else vapply(info, function(x) {
+  # Degrees of freedom of each taxon.
+  dfs <- vapply(info, function(x) {
     df <- set_df(x$df_info, s, opts$correction, contexts = unique(contexts))
     if (is.na(df)) {
       keep <- intersect(cols, which(!x$at_boundary))
@@ -666,12 +604,7 @@ community_set <- function(s, sc, times, info, root, design, opts, key, richness,
   }, numeric(1))
   problem <- ""
   no_root <- names(info)[vapply(info, function(x) is.null(x$root), logical(1))]
-  if (!is.null(boot)) {
-    problem <- boot$problem
-    if (!nzchar(problem)) {
-      problem <- whole_group_problem(design, in_set)
-    }
-  } else if (length(no_root) > 0L) {
+  if (length(no_root) > 0L) {
     problem <- sprintf(
       "The covariance matrix of the fixed effects of %s is not positive definite.",
       format_items(quote_items(no_root), max = 5L)
@@ -691,23 +624,15 @@ community_set <- function(s, sc, times, info, root, design, opts, key, richness,
   computed <- if (nzchar(richness)) setdiff(opts$properties, "richness") else opts$properties
   sim <- NULL
   point <- NULL
-  if (length(computed) > 0L && any(complete) && !(is.null(boot$point) && !is.null(boot))) {
+  if (length(computed) > 0L && any(complete)) {
     point_mu <- array(0, dim = c(1L, length(cols), length(info)))
     for (i in seq_along(info)) {
-      point_mu[, , i] <- if (is.null(boot)) {
-        taxon_means(matrix(info[[i]]$eta[cols], nrow = 1L), info[[i]], cols)
-      } else {
-        boot$point[cols, i]
-      }
+      point_mu[, , i] <- taxon_means(matrix(info[[i]]$eta[cols], nrow = 1L), info[[i]], cols)
     }
     point <- community_statistics(point_mu, layout, info, computed, opts$null_models,
                                   point = TRUE)
     if (!nzchar(problem)) {
-      sim <- if (is.null(boot)) {
-        simulate_community(info, root, layout, dfs, opts, computed)
-      } else {
-        resampled_community(boot, layout, info, opts, computed)
-      }
+      sim <- simulate_community(info, root, layout, dfs, opts, computed)
     }
   }
   out <- list()
@@ -870,14 +795,6 @@ simulate_community <- function(info, root, layout, dfs, opts, properties) {
   keep
 }
 
-# Statistics of the resampled means of the cells of a set, in the shape of
-# simulate_community() (the same draws serve for the standard errors).
-resampled_community <- function(boot, layout, info, opts, properties) {
-  draws <- community_statistics(boot$draws[, layout$cols, , drop = FALSE], layout, info,
-                                properties, opts$null_models)
-  list(t = draws, normal = draws, nonpositive = attr(draws, "nonpositive"))
-}
-
 # Means of a taxon from values of its linear predictor (draws x cells):
 # zero at the boundary and never negative.
 taxon_means <- function(eta, x, cols) {
@@ -1026,12 +943,7 @@ community_summary <- function(estimate, draws, normal, sp, level, df, n_sim,
     note <- "nonfinite_draws_dropped"
   }
   if (sum(ok) < 2L) {
-    return(empty_values("not_estimable", sprintf("The %s values of this quantity are not finite.",
-                                                 if (identical(inference, "resampling")) {
-                                                   "resampled"
-                                                 } else {
-                                                   "simulated"
-                                                 }),
+    return(empty_values("not_estimable", "The simulated values of this quantity are not finite.",
                         level, inference))
   }
   s <- summarise_draws(draws[ok], level)
@@ -1109,25 +1021,13 @@ print.must_community <- function(x, n = 12L, ...) {
     "<must_community> %d taxa; properties: %s; null models: %s\n",
     length(s$taxa), paste(s$properties, collapse = ", "), paste(s$null_models, collapse = ", ")
   ))
-  if (identical(s$inference, "resampling")) {
-    cat(sprintf(
-      paste0(
-        "Inference: resampling of whole units with all their taxa (PIT-trap, %d resamples) ",
-        "from the means of the samples; %s%% intervals; p-values adjusted with %s; seed %s\n"
-      ),
-      s$n_boot, format(100 * s$level), s$p_adjust, format(s$seed)
-    ))
-  } else {
-    cat(sprintf(
-      "Inference: Krinsky-Robb simulation (%d draws), %s; %s%% intervals; p-values adjusted with %s; seed %s\n",
-      s$n_sim, correction_label(s, detail = TRUE), format(100 * s$level), s$p_adjust,
-      format(s$seed)
-    ))
-  }
   cat(sprintf(
-    "Taxa: %s\n", if (identical(s$taxa_correlation, "resampled")) {
-      "resampled together within each unit (their correlation is kept, not modelled)"
-    } else if (identical(s$taxa_correlation, "none")) {
+    "Inference: Krinsky-Robb simulation (%d draws), %s; %s%% intervals; p-values adjusted with %s; seed %s\n",
+    s$n_sim, correction_label(s, detail = TRUE), format(100 * s$level), s$p_adjust,
+    format(s$seed)
+  ))
+  cat(sprintf(
+    "Taxa: %s\n", if (identical(s$taxa_correlation, "none")) {
       "independent (`taxa_correlation = \"none\"`)"
     } else if (isTRUE(s$shrinkage >= 1)) {
       "independent (their residual correlation was shrunk to zero)"

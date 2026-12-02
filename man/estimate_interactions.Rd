@@ -612,9 +612,20 @@ evidence of additivity; equivalence needs a \code{margin} (see
 
 \section{Missing values and zeros}{
 
-MU needs positive means and BL a positive mean in the reference cell: if a
-fitted or simulated mean is not positive (possible with an identity link),
-the MU or BL rows of that set are \code{"not_estimable"}. Treatment
+MU needs positive fitted means and BL a positive mean in the reference
+cell: if a fitted mean (or, for BL, a simulated mean of the reference) is
+not positive (possible with an identity link), the MU or BL rows of that
+set are \code{"not_estimable"}. Under MU, simulated means that are not positive
+are taken as zero, whose logarithm is -Inf: the response eliminated in
+that draw, which leaves the interaction at -Inf (combination) or Inf (a
+stressor alone) and can leave the interval unbounded. Draws in which the
+interaction is undefined (a stressor alone at zero together with the
+combination or the reference) are left out, and the row is
+\code{"not_estimable"} when they are more than 5\% of the draws. In simulated
+2 x 2 experiments with Gaussian responses, four units per combination and
+means close to zero, the tests rejected a true MU in 4–5\% of the
+experiments at the 5\% level, and the intervals covered the true
+interaction in 94–96\% of them. Treatment
 combinations without values of the response (at a time) make the sets
 that need them \code{"not_estimable"} (at that time). Times declared as
 \code{baseline} in \code{\link[=describe_design]{describe_design()}} are not estimated.

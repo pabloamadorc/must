@@ -319,36 +319,37 @@ rs_null <- function(y, e, layout, fam, null_model, start = NULL) {
                 start = fit$linear.predictors, converged = fit$converged))
   }
   mu <- numeric(length(y))
-  pars <- vector("list", layout$n_times)
   for (t in seq_len(layout$n_times)) {
     i <- layout$time == t
-    fit <- rs_ad_time(y[i], e[i], layout$role[i], layout$m, fam,
-                      truncate = identical(null_model, "AD_taxa"), start = start[[t]])
-    mu[i] <- fit$mu
-    pars[[t]] <- fit$par
+    mu[i] <- rs_ad_time(y[i], e[i], layout$role[i], layout$m, fam,
+                        truncate = identical(null_model, "AD_taxa"))$mu
   }
-  list(mu = mu, deviance = sum(rs_unit_deviance(y, mu, fam)), start = pars, converged = TRUE)
+  list(mu = mu, deviance = sum(rs_unit_deviance(y, mu, fam)), start = NULL, converged = TRUE)
 }
 
 # Additive null model at one time. Gaussian means are unconstrained (least
-# squares). Otherwise the rates of the stressors alone are exp(a_j) and the
-# reference s * sum(exp(a)) / (m - 1) with s = plogis(b), so that the
-# combination, (1 - s) * sum(exp(a)), is never negative. When the effort is
-# the same within each cell, the deviance is minimised from the cell means
-# (for these families, sum(d(y, mu)) = n d(mean(y), mu) + constant).
-rs_ad_time <- function(y, e, role, m, fam, truncate, start = NULL) {
+# squares). Otherwise the rates of the cells are non-negative: the reference
+# r0, the stressors alone rj and the combination sum(rj) - (m - 1) r0. They
+# are fitted by maximum likelihood with Fisher scoring (iteratively
+# reweighted least squares with the identity link), once with the cells
+# that have individuals free and once for each set of cells without
+# individuals whose rates are fixed at zero; the fit with the smallest
+# deviance is kept. When the effort is the same within each cell, the
+# deviance is minimised from the cell means (for these families,
+# sum(d(y, mu)) = n d(mean(y), mu) + constant).
+rs_ad_time <- function(y, e, role, m, fam, truncate) {
   idx <- role + 1L
   if (identical(fam$support, "real")) {
     applied <- outer(role, seq_len(m), function(r, j) r == j | r == m + 1L)
     x <- e * cbind(1, applied * 1)
     coef <- stats::lm.fit(x, y)$coefficients
-    return(list(mu = drop(x %*% coef), par = NULL))
+    return(list(mu = drop(x %*% coef)))
   }
   free <- rs_rates(y, e, factor(role, levels = 0:(m + 1L)), fam)
   n <- tabulate(idx, m + 2L)
   empty <- as.vector(rowsum(as.numeric(y != 0), idx, reorder = TRUE)) == 0
   if (truncate && empty[[m + 2L]] && sum(free[2:(m + 1L)]) - (m - 1) * free[[1L]] <= 0) {
-    return(list(mu = e * free[idx], par = NULL))
+    return(list(mu = e * free[idx]))
   }
   e_cell <- as.vector(rowsum(e, idx, reorder = TRUE)) / n
   if (all(abs(e - e_cell[idx]) <= 1e-12 * e_cell[idx])) {
@@ -362,88 +363,121 @@ rs_ad_time <- function(y, e, role, m, fam, truncate, start = NULL) {
     ww <- rep(1, length(y))
     ii <- idx
   }
-  if (is.null(start)) {
-    tiny <- 1e-8 * max(free, 1e-300)
-    singles <- pmax(free[2:(m + 1L)], tiny)
-    start <- c(log(singles), stats::qlogis(min(max((m - 1) * free[[1L]] / sum(singles), 1e-6),
-                                               1 - 1e-6)))
-  }
-  opt <- stats::optim(start, ad_deviance, ad_gradient, method = "BFGS",
-                      control = list(maxit = 1000L, reltol = 1e-10),
-                      m = m, fam = fam, yy = yy, ee = ee, ww = ww, ii = ii)
-  best <- list(rates = ad_rates(opt$par, m), value = opt$value)
-  # Means of cells without individuals that the iterations drive towards zero
-  # only approach it: the boundary (those means at zero) is fitted as well.
-  near <- empty & best$rates <= 1e-3 * max(best$rates)
-  if (any(near)) {
-    boundary <- ad_boundary(opt$par, near, m, fam, yy, ee, ww, ii)
-    if (!is.null(boundary) && boundary$value <= best$value + 1e-10 * (1 + abs(best$value))) {
-      best <- boundary
-    }
-  }
-  rates <- best$rates
+  rates <- ad_fit(yy, ee, ww, ii, m, fam, free, empty)
   rates[rates <= 1e-10 * max(rates) & empty] <- 0
-  list(mu = e * rates[idx], par = opt$par)
+  list(mu = e * rates[idx])
 }
 
-# Additive null model with the means of the cells `near` fixed at zero: a
-# stressor alone (its rate), the reference (s = 0) or the combination
-# (s = 1). Returns the rates and the deviance, or NULL.
-ad_boundary <- function(prm, near, m, fam, yy, ee, ww, ii) {
-  free_a <- which(!near[2:(m + 1L)])
-  if (length(free_a) == 0L) {
+# Rates of the cells (reference, stressors alone, combination) from the
+# reference and the stressors alone.
+ad_matrix <- function(m) {
+  rbind(c(1, numeric(m)), cbind(0, diag(m)), c(-(m - 1), rep(1, m)))
+}
+
+ad_fit <- function(yy, ee, ww, ii, m, fam, free, empty) {
+  a <- ad_matrix(m)
+  x <- ee * a[ii, , drop = FALSE]
+  zeros <- which(empty)
+  sets <- c(list(integer()), unlist(lapply(seq_along(zeros), function(k) {
+    utils::combn(zeros, k, simplify = FALSE)
+  }), recursive = FALSE))
+  best <- NULL
+  for (fixed in sets) {
+    fit <- ad_scoring(a, x, yy, ee, ww, ii, m, fam, free, fixed)
+    if (!is.null(fit) && (is.null(best) || fit$value < best$value)) {
+      best <- fit
+    }
+  }
+  if (is.null(best)) numeric(m + 2L) else best$rates
+}
+
+# Fisher scoring with the rates of the cells `fixed` at zero. The parameters
+# live in the null space of those constraints; steps are halved until the
+# rates are feasible and the deviance does not increase. NULL when no
+# feasible start exists.
+ad_scoring <- function(a, x, yy, ee, ww, ii, m, fam, free, fixed) {
+  k <- m + 2L
+  if (all(c(1L, k) %in% fixed)) {
     return(NULL)
   }
-  modes <- c(if (near[[m + 2L]]) "one", if (near[[1L]]) "zero")
-  if (length(modes) == 0L) {
-    modes <- "free"
-  }
-  fits <- lapply(modes, function(mode) {
-    rates_of <- function(p) {
-      singles <- numeric(m)
-      singles[free_a] <- exp(p[seq_along(free_a)])
-      s <- switch(mode, one = 1, zero = 0, free = stats::plogis(p[[length(free_a) + 1L]]))
-      total <- sum(singles)
-      c(s * total / (m - 1), singles, (1 - s) * total)
-    }
-    deviance_of <- function(p) {
-      mu <- ee * rates_of(p)[ii]
-      pos <- yy > 0
-      mu[pos] <- pmax(mu[pos], 1e-300)
-      sum(ww * rs_unit_deviance(yy, mu, fam))
-    }
-    opt <- stats::optim(prm[c(free_a, if (identical(mode, "free")) m + 1L)], deviance_of,
-                        method = "BFGS", control = list(maxit = 1000L, reltol = 1e-12))
-    list(rates = rates_of(opt$par), value = opt$value)
-  })
-  fits[[which.min(vapply(fits, `[[`, numeric(1), "value"))]]
-}
-
-ad_rates <- function(prm, m) {
-  singles <- exp(prm[seq_len(m)])
-  s <- stats::plogis(prm[[m + 1L]])
+  singles <- pmax(free[2:(m + 1L)], 1e-8 * max(free, 1e-300))
+  singles[fixed[fixed %in% 2:(m + 1L)] - 1L] <- 0
   total <- sum(singles)
-  c(s * total / (m - 1), singles, (1 - s) * total)
-}
-
-ad_deviance <- function(prm, m, fam, yy, ee, ww, ii) {
-  mu <- ee * ad_rates(prm, m)[ii]
-  pos <- yy > 0
-  mu[pos] <- pmax(mu[pos], 1e-300)
-  sum(ww * rs_unit_deviance(yy, mu, fam))
-}
-
-ad_gradient <- function(prm, m, fam, yy, ee, ww, ii) {
-  singles <- exp(prm[seq_len(m)])
-  s <- stats::plogis(prm[[m + 1L]])
-  total <- sum(singles)
-  mu <- pmax(ee * c(s * total / (m - 1), singles, (1 - s) * total)[ii], 1e-300)
-  g <- -2 * ww * ee * (yy - mu) / rs_variance(mu, fam)
-  if (length(g) != m + 2L) {
-    g <- as.vector(rowsum(g, ii, reorder = TRUE))
+  if (!(total > 0)) {
+    return(NULL)
   }
-  c(singles * (g[[1L]] * s / (m - 1) + g[2:(m + 1L)] + g[[m + 2L]] * (1 - s)),
-    s * (1 - s) * total * (g[[1L]] / (m - 1) - g[[m + 2L]]))
+  ends <- (m - 1) * free[[1L]] + free[[k]]
+  share <- if (1L %in% fixed) {
+    0
+  } else if (k %in% fixed) {
+    1
+  } else if (ends > 0) {
+    min(max((m - 1) * free[[1L]] / ends, 0.001), 0.999)
+  } else {
+    0.5
+  }
+  theta <- c(share * total / (m - 1), singles)
+  basis <- if (length(fixed) > 0L) {
+    q <- qr(t(a[fixed, , drop = FALSE]))
+    if (q$rank >= m + 1L) {
+      return(NULL)
+    }
+    qr.Q(q, complete = TRUE)[, (q$rank + 1L):(m + 1L), drop = FALSE]
+  } else {
+    diag(m + 1L)
+  }
+  theta <- drop(basis %*% crossprod(basis, theta))
+  open <- !(ii %in% fixed)
+  z <- x[open, , drop = FALSE] %*% basis
+  y_open <- yy[open]
+  w_open <- ww[open]
+  deviance_at <- function(th) {
+    rates <- drop(a %*% th)
+    rates[fixed] <- 0
+    if (any(rates < -1e-12 * max(abs(rates)))) {
+      return(Inf)
+    }
+    mu <- ee * pmax(rates, 0)[ii]
+    if (any(mu <= 0 & yy > 0)) {
+      return(Inf)
+    }
+    sum(ww * rs_unit_deviance(yy, mu, fam))
+  }
+  value <- deviance_at(theta)
+  if (!is.finite(value)) {
+    return(NULL)
+  }
+  for (iteration in seq_len(100L)) {
+    mu <- drop(z %*% crossprod(basis, theta))
+    w <- w_open / rs_variance(pmax(mu, 1e-12 * max(mu)), fam)
+    phi <- tryCatch(qr.solve(crossprod(z, w * z), crossprod(z, w * y_open), tol = 1e-12),
+                    error = function(e) NULL)
+    if (is.null(phi)) {
+      break
+    }
+    target <- drop(basis %*% phi)
+    step <- 1
+    repeat {
+      candidate <- theta + step * (target - theta)
+      new_value <- deviance_at(candidate)
+      if (new_value <= value || step < 1e-8) {
+        break
+      }
+      step <- step / 2
+    }
+    if (!(new_value <= value)) {
+      break
+    }
+    done <- value - new_value <= 1e-11 * (abs(new_value) + 1e-8)
+    theta <- candidate
+    value <- new_value
+    if (done) {
+      break
+    }
+  }
+  rates <- pmax(drop(a %*% theta), 0)
+  rates[fixed] <- 0
+  list(rates = rates, value = value)
 }
 
 # The drop in deviance scaled by the deviance of the null model, df0 (D0 -
@@ -591,112 +625,4 @@ ad_net_deviation <- function(rate, layout, truncate) {
     x[m + 2L, ] - expected
   }, numeric(ncol(rate)))
   rowMeans(matrix(per_time, nrow = ncol(rate)))
-}
-
-# Bootstrap of a community -----------------------------------------------------
-#
-# For estimate_community(inference = "resampling"): the PIT-trap under the
-# full model of every taxon (one mean per treatment combination and time, the
-# means of its samples), resampling whole units with all their taxa and
-# times. Returns the means of each taxon at every cell of the grid (`point`,
-# cells x taxa) and in each resample (`draws`, resamples x cells x taxa), or
-# why it cannot be done (`problem`).
-community_bootstrap <- function(fits, grid, n_boot) {
-  cells <- as.character(grid$.cell_time)
-  taxa <- names(fits)
-  obs <- lapply(fits, observation_table)
-  rows <- sort(unique(unlist(lapply(obs, `[[`, "row"), use.names = FALSE)))
-  unit_of <- character(length(rows))
-  cell_of <- character(length(rows))
-  for (o in obs) {
-    i <- match(o$row, rows)
-    unit_of[i] <- o$unit
-    cell_of[i] <- o$cell_time
-  }
-  # Any order of the times aligns the samples of the units, which are all
-  # sampled at the same times.
-  time_rank <- as.integer(factor(as.character(grid$.time)))[match(cell_of, cells)]
-  time_rank[is.na(time_rank)] <- 1L
-  unit <- factor(unit_of)
-  out <- list(problem = "", point = NULL, draws = NULL)
-  per_unit <- table(unit, time_rank)
-  if (length(unique(as.integer(per_unit))) > 1L) {
-    out$problem <- paste(
-      "Resampling whole units needs every unit sampled the same number of times at",
-      "every sampling time."
-    )
-    return(out)
-  }
-  fams <- lapply(fits, resampling_family_of)
-  unsupported <- taxa[!vapply(fams, function(x) is.null(x$problem), logical(1))]
-  if (length(unsupported) > 0L) {
-    out$problem <- sprintf("%s cannot be resampled: %s",
-                           format_items(quote_items(unsupported), max = 5L),
-                           fams[[unsupported[[1L]]]]$problem)
-    return(out)
-  }
-  n <- length(rows)
-  ord <- order(as.integer(unit), time_rank)
-  position <- integer(n)
-  position[ord] <- stats::ave(seq_len(n), unit[ord], FUN = seq_along)
-  n_units <- nlevels(unit)
-  sample_at <- matrix(NA_integer_, n_units, max(position))
-  sample_at[cbind(as.integer(unit), position)] <- seq_len(n)
-  n_cells <- length(cells)
-  k <- length(fits)
-  point <- matrix(NA_real_, n_cells, k, dimnames = list(cells, taxa))
-  draws <- array(NA_real_, dim = c(n_boot, n_cells, k))
-  taxon <- vector("list", k)
-  for (j in seq_len(k)) {
-    f <- fits[[j]]
-    frame <- f$model$frame
-    i <- match(obs[[j]]$row, rows)
-    y <- as.numeric(frame[[f$response]])
-    offset <- grep("^offset\\(", names(frame), value = TRUE)
-    e <- if (length(offset) > 0L) exp(frame[[offset[[1L]]]]) else rep(1, length(y))
-    group <- factor(obs[[j]]$cell_time, levels = cells)
-    fam <- fams[[j]]$family
-    if (identical(fam$name, "nbinom2") && is.na(fam$theta)) {
-      fam$theta <- nb2_size(y, e, droplevels(group))
-    }
-    rate <- rates_by_level(y, e, group, fam)
-    point[, j] <- rate
-    mu <- e * rate[as.integer(group)]
-    disp <- rs_dispersion(y, mu, fam, length(y) - sum(!is.na(rate)))
-    u <- rep(NA_real_, n)
-    u[i] <- rs_pit(y, mu, disp, fam)
-    # Element [r, k]: the residual of unit k at the position of sample r of
-    # this taxon (NA where that unit has no value of the taxon).
-    from <- as.vector(t(sample_at[, position[i], drop = FALSE]))
-    target <- rep(seq_along(i), times = n_units)
-    q <- rep(NA_real_, length(from))
-    ok <- !is.na(u[from])
-    key <- (match(mu, unique(mu))[target] - 1) * n + from
-    first <- which(ok & !duplicated(key))
-    q[ok] <- rs_quantile(u[from[first]], mu[target[first]], disp, fam)[
-      match(key[ok], key[first])
-    ]
-    taxon[[j]] <- list(q = matrix(q, nrow = length(i), ncol = n_units), e = e, group = group,
-                       fam = fam, unit = as.integer(unit)[i])
-  }
-  for (b in seq_len(n_boot)) {
-    drawn <- sample.int(n_units, n_units, replace = TRUE)
-    for (j in seq_len(k)) {
-      tx <- taxon[[j]]
-      y <- tx$q[cbind(seq_len(nrow(tx$q)), drawn[tx$unit])]
-      ok <- !is.na(y)
-      draws[b, , j] <- rates_by_level(y[ok], tx$e[ok], tx$group[ok], tx$fam)
-    }
-  }
-  out$point <- point
-  out$draws <- draws
-  out
-}
-
-# Rates of the levels of `group` (NA for levels without samples).
-rates_by_level <- function(y, e, group, fam) {
-  present <- droplevels(group)
-  out <- rep(NA_real_, nlevels(group))
-  out[match(levels(present), levels(group))] <- rs_rates(y, e, present, fam)
-  out
 }

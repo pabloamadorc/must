@@ -103,20 +103,24 @@
 #' and `by` group plus a common effect of time.
 #'
 #' **Default candidates.** Responses with `trials` are binomial: binomial and
-#' beta-binomial, both with a logit link. Otherwise whole non-negative
-#' numbers are treated as counts (the `type_source` says the type was
-#' detected): Poisson and negative binomial (NB2), both with a log link,
-#' but the Poisson is selected only if the negative binomial does not
-#' converge, as happens when the counts show no overdispersion to estimate.
-#' With overdispersed counts and four units per combination, the AIC chose
-#' the Poisson in a fifth of simulated experiments (the residual checks
-#' passed it too), and then the tests of [estimate_interactions()] rejected
-#' true null models too often; fitting the negative binomial kept them close
-#' to their nominal error, at a small cost in power when the counts are
-#' truly Poisson. The negative binomial with a variance proportional to the
-#' mean (NB1, the likelihood counterpart of the quasi-Poisson model that
-#' Szöcs and Schäfer (2015) recommend for counts) is not a default
-#' candidate: in simulated experiments with and without overdispersion, the
+#' beta-binomial, both with a logit link, but the binomial is selected only
+#' if the beta-binomial does not converge, as happens when the proportions
+#' show no overdispersion to estimate. Otherwise whole non-negative numbers
+#' are treated as counts (the `type_source` says the type was detected):
+#' Poisson and negative binomial (NB2), both with a log link, but the
+#' Poisson is selected only if the negative binomial does not converge. In
+#' simulated experiments with four units per combination and moderately
+#' overdispersed data, the AIC chose the Poisson for a fifth of the counts
+#' (the residual checks passed it too) and the binomial for three in five
+#' of the proportions (survival out of 20), and the tests of deviation and
+#' of equivalence of [estimate_interactions()] rejected true hypotheses in
+#' up to 7.3% (counts) and 9.6% (proportions) of the experiments at the 5%
+#' level. Fitting the overdispersed distribution kept them at or below 6.4%,
+#' at a small cost in power when the data have no overdispersion. The
+#' negative binomial with a variance proportional to the mean (NB1, the
+#' likelihood counterpart of the quasi-Poisson model that Szöcs and Schäfer
+#' (2015) recommend for counts) is not a default candidate: in simulated
+#' experiments with and without overdispersion, the
 #' tests of deviation and of equivalence rejected true hypotheses in up to
 #' 6.4% of the experiments (at the 5% level) with NB2 alone and in up to
 #' 6.9% when NB1 and NB2 were chosen by AIC. Give it with `families =
@@ -158,8 +162,9 @@
 #' Terms given in `random` are never removed.
 #'
 #' **Selection.** Candidates that fail to converge or have a non-positive
-#' definite Hessian are discarded, and so is the default Poisson for counts
-#' when the negative binomial is left. With `residual_checks = TRUE`, a candidate
+#' definite Hessian are discarded, and so are the default Poisson for counts
+#' when the negative binomial is left and the default binomial when the
+#' beta-binomial is left. With `residual_checks = TRUE`, a candidate
 #' passes when the three DHARMa tests give p >= 0.05; if at least one
 #' candidate passes, only those compete, and otherwise those passing the
 #' most tests (`checks_passed = FALSE`: inspect that model before using
@@ -915,7 +920,7 @@ fit_one_response <- function(frame, response, families, response_type, trials_co
     return(base)
   }
   # Candidates that compete only if no other converges: the default Poisson
-  # for counts.
+  # for counts and the default binomial for responses with trials.
   fallback <- character()
   if (is.null(families)) {
     defaults <- default_families(d[[response]], response_type, kind)
@@ -924,6 +929,8 @@ fit_one_response <- function(frame, response, families, response_type, trials_co
     base$type_source <- defaults$source
     if (identical(defaults$type, "count")) {
       fallback <- "poisson"
+    } else if (identical(defaults$type, "binomial")) {
+      fallback <- "binomial"
     }
     if (length(families) == 0L) {
       base$reason <- "No log-link candidate suits a response with negative values and an offset."
@@ -1254,7 +1261,7 @@ select_candidate <- function(selection, residual_checks, has_boundary, fallback 
     } else {
       notes <- sprintf(
         paste(
-          "%s did not converge, as happens when the counts show no overdispersion",
+          "%s did not converge, as happens when the data show no overdispersion",
           "to estimate; %s was selected instead."
         ),
         format_items(quote_items(selection$family[!spare]), max = Inf),

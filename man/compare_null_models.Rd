@@ -36,6 +36,12 @@ with the same sign), \code{"conflicting"} (deviations of opposite sign),
 than two null models tested).
 \item \code{direction}: \code{"positive"} or \code{"negative"} for robust and
 model-dependent deviations; \code{NA} otherwise.
+\item With an equivalence \code{margin} in \code{\link[=estimate_interactions]{estimate_interactions()}},
+\code{n_equivalent} (null models under which the interaction is within the
+margin: equivalent or negligible, as in \code{\link[=classify_interactions]{classify_interactions()}}) and
+\code{equivalence}: \code{"robust"} (within the margin under every null model
+tested), \code{"model_dependent"} (under some but not all), \code{"none"} or \code{NA}
+(fewer than two null models tested). Without a margin both are \code{NA}.
 }
 
 The attributes \code{alpha} and \code{null_models} keep the significance level and
@@ -55,7 +61,14 @@ Deviations are decided as in \code{\link[=classify_interactions]{classify_intera
 the adjusted p-value of each null model (adjusted within the null model,
 see \code{\link[=estimate_interactions]{estimate_interactions()}}) compared with \code{alpha}. With an equivalence
 \code{margin}, \code{"0"} covers both equivalent and inconclusive interactions; the
-\code{verdict} column of \code{\link[=classify_interactions]{classify_interactions()}} tells them apart. The sign is
+\code{verdict} column of \code{\link[=classify_interactions]{classify_interactions()}} tells them apart, and
+\code{equivalence} says whether the interaction is within the margin under all
+the null models compared. The margin is relative to the response of the
+reference cell, the same for every null model, so a robust equivalence
+means that the combined effect is close to what all of them predict: the
+conclusion of additivity, or of a negligible interaction, does not depend
+on the null model. Combinations with only zeros have no test of
+equivalence. The sign is
 that of the estimate on the scale of each null model, negative when the
 combination falls below what the null model predicts; whether that is a
 synergism or an antagonism depends on the direction of the single effects

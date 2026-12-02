@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use must, please cite it as below."
 type: software
 title: "must: Multiple-Stressor Interactions Under Alternative Null Models"
-version: 0.3.0
+version: 0.4.0
 authors:
   - family-names: Amador Crespo
     given-names: Pablo

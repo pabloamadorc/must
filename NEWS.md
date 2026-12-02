@@ -1,4 +1,4 @@
-# must (development version)
+# must 0.4.0
 
 * New `estimate_community()` estimates the effects of the stressors on two
   properties of a community, the total abundance (or biomass) of its taxa
@@ -17,6 +17,7 @@
   true null models too often. The result works with
   `classify_interactions()`, `compare_null_models()`, `summary()` and
   `plot()`; `report_interactions()` does not describe it yet.
+
 * New `test_community()` tests a null model on every taxon of a community
   at once, as the multivariate generalised linear models of Szöcs et al.
   (2015) do: a model of each taxon with and without the interaction of the
@@ -41,18 +42,44 @@
   and intervals stay those of the post-estimation inference, and
   `report_interactions()` describes the tests.
 
-* `estimate_community()` has a new `inference = "resampling"`: whole
-  experimental units are resampled with all their taxa, so that the
-  correlation of the taxa is kept instead of modelled with a copula. With
-  four units per combination it was less well calibrated than the
-  simulation, which stays the default.
+* `compare_null_models()` also says whether each interaction is within the
+  equivalence margin under every null model compared (`n_equivalent` and
+  `equivalence`, with a `margin` in `estimate_interactions()`): a robust
+  equivalence means that the conclusion of additivity, or of a negligible
+  interaction, does not depend on the null model. `summary()` counts them
+  (`n_robust_equivalent`) and `report_interactions()` describes them.
+
+* Under the multiplicative null model (MU), simulated means that are not
+  positive, which identity links allow (as in the Gaussian models of
+  `fit_responses()`), are taken as zero, whose logarithm is `-Inf`: the
+  response eliminated in that draw. Before, a single such draw out of
+  thousands left the interaction `"not_estimable"`: in simulated 2 x 2
+  experiments with Gaussian responses and four units per combination, from
+  15% to 95% of the experiments, depending on how close to zero the means
+  were. With the change the tests kept their nominal error (4.4–4.6% false
+  rejections at the 5% level) and the intervals covered the true
+  interaction in 94–96% of the experiments, although they can be
+  unbounded. Draws in which the interaction is undefined are left out, and
+  the row is `"not_estimable"` when they are more than 5% of the draws.
+
+* `fit_responses()` selects the binomial for responses with `trials` only
+  when the beta-binomial does not converge, as it already did with the
+  Poisson and the negative binomial for counts. With moderately
+  overdispersed survival and four units per combination, choosing between
+  them by AIC selected the binomial in three of five simulated experiments,
+  and the tests of `estimate_interactions()` rejected true hypotheses in up
+  to 9.6% of the experiments at the 5% level (6.4% with the new rule).
+  `report_interactions()` describes the rule.
+
 * `fit_responses()` keeps the data row, experimental unit and treatment
   combination of each observation of a model (`observations`).
+
 * Combinations with only zeros are also tested under negative binomial models
   with a variance proportional to the mean (NB1, `glmmTMB::nbinom1()`), the
   likelihood counterpart of the quasi-Poisson model that Szöcs & Schäfer
   (2015) recommend for counts. NB1 is not a default candidate of
   `fit_responses()`: give it in `families`.
+
 * `estimate_interactions()` also returns the combined effect expected under
   each null model (`component = "expected"`), on the scale of the single and
   combined effects, with its interval. The interval comes from the same

@@ -239,49 +239,9 @@ test_that("resampling says what it cannot test", {
   rnet <- rres$estimates[rres$estimates$component == "interaction", ]
   expect_equal(rnet$inference, c("simulation", "simulation"))
   expect_match(rnet$reason, "temperature' is applied to whole groups of room", fixed = TRUE)
-  com <- estimate_community(rfit, properties = "abundance", inference = "resampling",
-                            n_boot = 99, seed = 1)
-  expect_true(all(com$estimates$status == "not_estimable"))
-  expect_match(com$estimates$reason, "whole groups of room")
   # A model fitted outside must.
   model <- stats::glm(count ~ a * b, family = stats::poisson(), data = two_by_two_counts())
   ddes <- describe_design(two_by_two_counts(), c("a", "b"), control = c(a = "0", b = "0"))
   expect_error(estimate_interactions(model, ddes, inference = "resampling"), "fit_responses",
                class = "must_error_input")
-})
-
-# estimate_community(inference = "resampling") -----------------------------------
-
-test_that("community resampling uses the means of the samples and resampled units", {
-  d <- community_counts()
-  des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "tank",
-                         time = "day")
-  fit <- fit_responses(d, c("sp1", "sp2", "sp4"), des, residual_checks = FALSE, quiet = TRUE)
-  res <- estimate_community(fit, inference = "resampling", n_boot = 199, seed = 1)
-  est <- res$estimates
-  expect_true(all(est$inference == "resampling"))
-  expect_equal(res$settings$inference, "resampling")
-  expect_equal(res$settings$taxa_correlation, "resampled")
-  day7 <- d[d$day == 7, ]
-  cell <- paste(day7$a, day7$b)
-  total <- tapply(day7$sp1 + day7$sp2 + day7$sp4, cell, mean)
-  row <- est$response == "abundance" & est$time == "7" & est$component == "combined" &
-    est$null_model == "AD"
-  expect_equal(est$estimate[row], unname(total[["1 1"]] / total[["0 0"]] - 1))
-  ok <- est$status == "ok" & est$component != "expected"
-  expect_true(all(est$p_value[ok] > 0 & est$p_value[ok] <= 1))
-  expect_true(all(est$lower[ok] <= est$estimate[ok] + 1e-12 |
-                    est$upper[ok] >= est$estimate[ok] - 1e-12))
-  again <- estimate_community(fit, inference = "resampling", n_boot = 199, seed = 1)
-  expect_identical(again$estimates, res$estimates)
-  expect_output(print(res), "resampling of whole units")
-  # Units sampled a different number of times cannot be resampled whole.
-  uneven <- d[!(d$tank == "T1" & d$day == 14), ]
-  ufit <- fit_responses(uneven, c("sp1", "sp2"), describe_design(
-    uneven, c("a", "b"), control = c(a = "0", b = "0"), unit = "tank", time = "day"
-  ), residual_checks = FALSE, quiet = TRUE)
-  ures <- estimate_community(ufit, properties = "abundance", inference = "resampling",
-                             n_boot = 99, seed = 1)
-  expect_true(all(ures$estimates$status == "not_estimable"))
-  expect_match(ures$estimates$reason[[1L]], "every sampling time")
 })

@@ -1,0 +1,6 @@
+/* Justified text, with hyphenation, on every page of the website. */
+main p,
+main li {
+  text-align: justify;
+  hyphens: auto;
+}

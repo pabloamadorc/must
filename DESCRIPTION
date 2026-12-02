@@ -1,6 +1,6 @@
 Package: must
 Title: Multiple-Stressor Interactions Under Alternative Null Models
-Version: 0.3.0.9000
+Version: 0.4.0
 Authors@R: c(
     person("Pablo", "Amador Crespo", email = "pamadorc@gmail.com",
            role = c("aut", "cre", "cph"), comment = c(ORCID = "0000-0002-3793-8794")),

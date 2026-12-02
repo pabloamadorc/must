@@ -210,6 +210,8 @@ test_that("proportions, sensitivity and combinations with only zeros are describ
   text <- methods_text(r)
   expect_match(text, "successes out of a number of trials (alive out of n)", fixed = TRUE)
   expect_match(text, "binomial (logit link) and beta-binomial (logit link)", fixed = TRUE)
+  expect_match(text, "except that the binomial was used only if the beta-binomial did not converge",
+               fixed = TRUE)
   expect_match(text, "applied to its complement (1 - p)", fixed = TRUE)
   expect_match(text, "both shape parameters equal to 3.2", fixed = TRUE)
   expect_match(text, "relative to the reference combination (BL and SAM)", fixed = TRUE)

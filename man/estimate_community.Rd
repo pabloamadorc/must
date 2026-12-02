@@ -9,11 +9,9 @@ estimate_community(
   taxa = NULL,
   properties = c("abundance", "richness"),
   null_models = c("AD_taxa", "MU_taxa", "AD", "MU"),
-  inference = "simulation",
   taxa_correlation = "residual",
   correction = "small_sample",
   n_sim = 10000L,
-  n_boot = 999L,
   level = 0.95,
   p_adjust = "BH",
   overall = TRUE,
@@ -38,24 +36,15 @@ on each taxon), \code{"MU_taxa"} (compositional, multiplicative on each
 taxon), \code{"AD"} (additive on the property) and \code{"MU"} (multiplicative on
 the property). Default all four.}
 
-\item{inference}{\code{"simulation"} (default; Krinsky-Robb draws of the
-fitted models, with the taxa linked as \code{taxa_correlation} says) or
-\code{"resampling"} (resampling whole experimental units with all their
-taxa; less well calibrated with few units per combination, see
-"Resampling").}
-
 \item{taxa_correlation}{How the estimates of different taxa are linked
 in the simulation: \code{"residual"} (default), through the correlation of
 their residuals shrunk towards zero (see Details), or \code{"none"}
-(independent taxa). Not used with \code{inference = "resampling"}.}
+(independent taxa).}
 
 \item{correction}{\code{"small_sample"} (default) or \code{"none"}, as in
 \code{\link[=estimate_interactions]{estimate_interactions()}}.}
 
 \item{n_sim}{Number of simulation draws (at least 100). Default 10000.}
-
-\item{n_boot}{Number of resamples with \code{inference = "resampling"} (at
-least 99). Default 999.}
 
 \item{level}{Confidence level of the intervals. Default 0.95.}
 
@@ -79,11 +68,10 @@ An object of class \code{must_community}, which inherits from
 \code{expected}, \code{combined} and \code{interaction}, estimand \code{"net"}). For the
 interactions, \code{observed} and \code{expected} are the property in the
 combination and the property expected there by the null model; \code{df}
-is the smallest number of degrees of freedom among the taxa (\code{NA}
-with resampling).
+is the smallest number of degrees of freedom among the taxa.
 \item \code{design}: the design of \code{fit}.
 \item \code{settings}: the options used, with \code{taxa}, \code{families} (family and
-link of each taxon), \code{inference} and \code{n_boot}, \code{shrinkage} (the
+link of each taxon), \code{inference}, \code{shrinkage} (the
 intensity applied to the correlation of the taxa, or \code{NA}), \code{seed} and
 \code{versions}.
 \item \code{diagnostics}: \code{correlation} (the correlation used between the
@@ -155,9 +143,8 @@ measured the error of a prediction as \eqn{|\Delta R_c| -
 \code{\link[=classify_interactions]{classify_interactions()}} and the null models compared with
 \code{\link[=compare_null_models]{compare_null_models()}}.
 
-\strong{Uncertainty.} With \code{inference = "simulation"}, the intervals and
-p-values come from Krinsky-Robb simulation: draws of the fixed effects of
-each taxon's model (a
+\strong{Uncertainty.} The intervals and p-values come from Krinsky-Robb
+simulation: draws of the fixed effects of each taxon's model (a
 multivariate t with the degrees of freedom of that model with
 \code{correction = "small_sample"}, as in \code{\link[=estimate_interactions]{estimate_interactions()}}), from
 which the means of the taxa, the properties and their effects are
@@ -177,35 +164,6 @@ The intervals are percentile intervals of the draws, and the p-values
 twice the smaller proportion of draws on either side of zero. The
 expected combined effect has an interval but is not tested.
 
-\strong{Resampling.} With \code{inference = "resampling"} the taxa are not linked
-through a model of their correlation: whole experimental units are
-resampled with all their taxa (and all their times), so that whatever
-makes the taxa of a unit vary together is kept. The mean of each taxon in
-each treatment combination and time is the mean of its samples (the
-maximum-likelihood mean of a GLM of its distribution without random
-effects; with an offset, per unit of effort), which can differ from the
-conditional means of the fitted models when units vary. The resamples
-come from the PIT-trap (Warton et al. 2017) under these means: the
-probability integral transform residuals of each unit are resampled
-together, with replacement, and turned back into values of each taxon
-with the quantile function of its distribution (the family of its fitted
-model, with the dispersion of the cell means); the means, the properties
-and their effects are computed again in each resample. The richness uses
-the dispersion parameters of the fitted models. The intervals are
-percentile intervals of the resamples and the p-values twice the smaller
-proportion of them on either side of zero, as with the simulation. It
-needs every unit sampled the same number of times at every sampling time,
-distributions with a quantile function (Poisson, negative binomial,
-Gaussian, gamma, lognormal and Tweedie), and no stressor of the set
-applied to whole groups of units (whose groups are its replicates). With
-few units per combination the resamples vary less than the data (the
-samples deviate less from the means fitted to them than from the true
-means): in simulated experiments with four units per combination and six
-taxa, the resampling tests of the total abundance rejected true null
-models in 11–17\% of the experiments, and its intervals covered the true
-combined effect in 83–93\% of them, against 4–8\% and 87–99\% with the
-simulation, which therefore stays the default.
-
 \strong{Richness under \code{"AD_taxa"}.} A taxon whose expected mean is close to
 zero, compared with its uncertainty, is expected to persist in some draws
 and to be eliminated in others, and its expected presence jumps between
@@ -215,8 +173,7 @@ true null models in about one experiment in ten (up to one in five) at
 the 5\% level. When the sum of the effects of the stressors on some taxon
 is below zero in 20\% to 80\% of the draws, the expected richness and its
 interaction under \code{"AD_taxa"} are therefore not estimated (\code{status = "not_estimable"}, with the taxa in \code{reason}); in the other experiments the
-tests kept their nominal error (the same rule applies to the resamples).
-With few units per combination and rare
+tests kept their nominal error. With few units per combination and rare
 taxa this is frequent. The total abundance, the multiplicative
 compositional model and the null models of the property are not
 affected.
@@ -259,9 +216,6 @@ fits <- fit_responses(zoo, c("daphnia", "simocephalus", "cyclopoida", "nauplii")
 community <- estimate_community(fits, n_sim = 2000, seed = 1)
 community
 classify_interactions(community)[, c("response", "time", "null_model", "class")]
-# Resampling whole mesocosms instead of modelling the correlation of the taxa
-estimate_community(fits, properties = "abundance", inference = "resampling",
-  n_boot = 499, seed = 1)
 }
 }
 \references{
@@ -286,11 +240,6 @@ Schäfer, J. & Strimmer, K. (2005). A shrinkage approach to large-scale
 covariance matrix estimation and implications for functional genomics.
 \emph{Statistical Applications in Genetics and Molecular Biology}, 4, 32.
 \doi{10.2202/1544-6115.1175}
-
-Warton, D. I., Thibaut, L. & Wang, Y. A. (2017). The PIT-trap—A
-"model-free" bootstrap procedure for inference about regression models
-with discrete, multivariate responses. \emph{PLoS ONE}, 12(7), e0181790.
-\doi{10.1371/journal.pone.0181790}
 }
 \seealso{
 \code{\link[=estimate_interactions]{estimate_interactions()}} for the effects on each taxon,

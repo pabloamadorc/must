@@ -967,7 +967,23 @@ report_selection <- function(ok, fit, refs) {
             if (mixed && given[[i[[1L]]]]) ", given by the authors" else "",
             if (one) "" else sprintf(", for %s", and_list(responses[i])))
   }, character(1), USE.NAMES = FALSE)
-  counts <- !given & vapply(ok, function(r) identical(r$response_type, "count"), logical(1))
+  # The default Poisson and binomial are used only if the negative binomial
+  # or the beta-binomial does not converge.
+  of_type <- function(type) {
+    !given & vapply(ok, function(r) identical(r$response_type, type), logical(1))
+  }
+  exception <- function(which, label, rule) {
+    if (!any(which)) {
+      return(NULL)
+    }
+    if (all(which)) rule else sprintf("for %s (%s) %s", label, and_list(responses[which]), rule)
+  }
+  rules <- c(
+    exception(of_type("count"), "the counts",
+              "the Poisson was used only if the negative binomial did not converge"),
+    exception(of_type("binomial"), "the proportions",
+              "the binomial was used only if the beta-binomial did not converge")
+  )
   text <- sprintf(
     paste(
       "The error distribution was chosen among %s (%s): the candidate that converged",
@@ -989,16 +1005,7 @@ report_selection <- function(ok, fit, refs) {
     } else {
       ""
     },
-    if (all(counts)) {
-      ", except that the Poisson was used only if the negative binomial did not converge"
-    } else if (any(counts)) {
-      sprintf(paste(
-        ", except that for the counts (%s) the Poisson was used only if the",
-        "negative binomial did not converge"
-      ), and_list(responses[counts]))
-    } else {
-      ""
-    }
+    if (length(rules) == 0L) "" else paste0(", except that ", paste(rules, collapse = ", and "))
   )
   failed_checks <- vapply(ok, function(r) isFALSE(r$checks_passed), logical(1))
   if (isTRUE(fit$residual_checks) && any(failed_checks)) {
@@ -1571,6 +1578,12 @@ report_classes <- function(x, classes, agreement, refs) {
       ),
       and_list(compared), if (is.null(alpha)) "alpha" else format(alpha)
     ))
+    if ("equivalence" %in% names(agreement) && any(!is.na(agreement$equivalence))) {
+      parts <- c(parts, paste(
+        "An interaction was robustly within the equivalence margin when it was",
+        "within it (equivalent or negligible) under every null model tested."
+      ))
+    }
   }
   paste(parts, collapse = " ")
 }

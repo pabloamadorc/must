@@ -370,6 +370,36 @@ test_that("MU is not estimable when an identity-link mean is not positive", {
   expect_equal(interaction_rows(est, "AD")$status, "ok")
 })
 
+test_that("MU takes simulated means that are not positive as zero", {
+  d <- two_by_two_gaussian(means = c(10, 6, 5, 0.6))
+  fit <- fit_2x2(d, "y", list(gaussian = stats::gaussian()))
+  est <- estimate_interactions(fit, null_models = c("AD", "MU"), n_sim = 4000, seed = 1)
+  mu <- interaction_rows(est, "MU")
+  expect_equal(mu$status, "ok")
+  expect_equal(mu$estimate, log(0.6 / (10 * 0.6 * 0.5)), tolerance = 1e-6)
+  # Draws with the combination at or below zero: interaction -Inf.
+  expect_equal(mu$lower, -Inf)
+  expect_true(is.finite(mu$upper) && mu$upper < 0)
+  expect_true(is.na(mu$se))
+  expect_lt(mu$p_value, 0.05)
+  expect_equal(classify_interactions(est)$class[classify_interactions(est)$null_model == "MU"],
+               "-S")
+  grDevices::pdf(NULL)
+  device <- grDevices::dev.cur()
+  withr::defer(grDevices::dev.off(device))
+  expect_no_error(plot(est))
+  expect_no_error(plot(est, type = "models"))
+  expect_no_error(plot(est, type = "effects"))
+  # The combination and a stressor alone both near zero: the interaction is
+  # undefined (-Inf + Inf) in many draws.
+  d <- two_by_two_gaussian(means = c(10, 0.1, 5, 0.1))
+  fit <- fit_2x2(d, "y", list(gaussian = stats::gaussian()))
+  est <- estimate_interactions(fit, null_models = c("AD", "MU"), n_sim = 4000, seed = 1)
+  mu <- interaction_rows(est, "MU")
+  expect_equal(mu$status, "not_estimable")
+  expect_match(mu$reason, "undefined in more than 5% of the simulation draws", fixed = TRUE)
+})
+
 test_that("simple addition below zero is flagged for non-negative responses", {
   d <- two_by_two_counts()
   d$count <- c(18, 20, 22, 19, 21, 3, 5, 4, 4, 4, 4, 4, 3, 5, 4, 1, 1, 0, 2, 1)

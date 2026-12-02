@@ -445,6 +445,39 @@ test_that("the default Poisson for counts is selected only if the negative binom
   expect_false(chosen$checks_passed)
 })
 
+test_that("the default binomial is selected only if the beta-binomial fails", {
+  sel <- data.frame(family = c("binomial", "betabinomial"), link = "logit", converged = TRUE,
+                    aic = c(100, 102), residuals_ok = NA, n_tests_passed = NA_integer_,
+                    stringsAsFactors = FALSE)
+  expect_equal(select_candidate(sel, FALSE, FALSE, fallback = "binomial")$best, 2L)
+  failed <- sel
+  failed$converged[2] <- FALSE
+  failed$aic[2] <- NA
+  chosen <- select_candidate(failed, FALSE, FALSE, fallback = "binomial")
+  expect_equal(chosen$best, 1L)
+  expect_match(chosen$notes, "'betabinomial' did not converge")
+  # In fit_responses(): survival that varies more between jars than a
+  # binomial allows is fitted with the beta-binomial
+  d <- withr::with_seed(3, {
+    jars <- expand.grid(a = c("0", "1"), b = c("0", "1"), rep = 1:6, stringsAsFactors = FALSE)
+    jars$id <- seq_len(nrow(jars))
+    jars$n <- 20L
+    p <- stats::rbeta(nrow(jars), 0.8 * 4, 0.2 * 4)
+    jars$alive <- stats::rbinom(nrow(jars), jars$n, p)
+    jars
+  })
+  des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "id")
+  f <- fit_responses(d, "alive", des, trials = c(alive = "n"), residual_checks = FALSE,
+                     quiet = TRUE)$fits$alive
+  expect_equal(f$family, "betabinomial")
+  # Given in `families`, the AIC decides between the two
+  user <- fit_responses(d, "alive", des, trials = c(alive = "n"), residual_checks = FALSE,
+                        quiet = TRUE,
+                        families = list(binomial = stats::binomial(),
+                                        betabinomial = glmmTMB::betabinomial()))$fits$alive
+  expect_false(grepl("did not converge", user$reason))
+})
+
 test_that("fit_responses() says when it falls back to the Poisson", {
   d <- two_by_two_counts()
   des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "id")

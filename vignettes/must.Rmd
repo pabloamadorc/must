@@ -313,7 +313,10 @@ often when a Poisson model, which ignores the overdispersion, was fitted to
 the same counts (21% of the experiments, instead of 5%; that is why
 `fit_responses()` uses the Poisson only when the negative binomial does not
 converge), and with `MASS::glm.nb()` (10%; see "Equivalence" in
-`?estimate_interactions`).
+`?estimate_interactions`). For the same reason `fit_responses()` uses the
+binomial only when the beta-binomial does not converge: with overdispersed
+survival, choosing between them by AIC gave false equivalences or
+deviations in up to 10% of the experiments.
 
 ## Few replicates: the small-sample correction
 
@@ -428,9 +431,10 @@ design_all$sets[, c("set_id", "stressors", "background")]
 
 ## When an increase means sensitivity
 
-MU and DO describe mechanisms (independent action, dominance of the
-strongest stressor) only when an increase in the response means tolerance:
-survival rather than mortality, abundance rather than damage. For responses
+MU and DO describe mechanisms (effects that multiply, as the probabilities
+of surviving each stressor do, and the dominance of the strongest stressor)
+only when an increase in the response means tolerance: survival rather than
+mortality, abundance rather than damage. For responses
 measured the other way, give their names in `sensitivity`: binomial
 responses (successes out of `trials`, see `fit_responses()`) are then
 analysed as their complement, and for other responses MU and DO are reported
@@ -702,8 +706,12 @@ The deviations at the two higher doses are model-dependent: only SAM flags
 them. An interaction that every plausible null model flags with the same
 sign (`"robust"`) does not depend on that choice; one that only some of them
 flag, or that they flag in opposite directions (`"conflicting"`), needs the
-mechanistic hypothesis to be interpreted. With two or more null models,
-`summary()` also counts these cases.
+mechanistic hypothesis to be interpreted. With a `margin` in
+`estimate_interactions()`, `compare_null_models()` also says whether each
+interaction is within the margin under every null model compared
+(`equivalence = "robust"`): the conclusion of additivity, or of a negligible
+interaction, does not depend on the null model either. With two or more
+null models, `summary()` also counts these cases.
 
 ## The default null model
 

@@ -331,7 +331,7 @@ test_that("community estimates work with the methods of estimate_interactions()"
   cmp <- compare_null_models(cm, null_models = c("AD_taxa", "AD"))
   expect_named(cmp, c("response", "context", "time", "set_id", "order", "stressors", "levels",
                       "background", "estimand", "AD_taxa", "AD", "n_tested", "n_deviating",
-                      "agreement", "direction"))
+                      "agreement", "direction", "n_equivalent", "equivalence"))
   expect_error(compare_null_models(cm, null_models = c("AD", "BL")), class = "must_error_input")
   s <- summary(cm)
   expect_setequal(unique(s$interactions$response), c("abundance", "richness"))

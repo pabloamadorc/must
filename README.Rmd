@@ -16,6 +16,8 @@ options(width = 100)
 [![R-CMD-check](https://github.com/pabloamadorc/must/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/pabloamadorc/must/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
+<div align="justify">
+
 **must** (*MUltiple STressors*) detects and classifies non-additive effects of
 multiple stressors in experiments. It makes explicit the three decisions
 behind any claim of synergism or antagonism:
@@ -71,7 +73,7 @@ multiple-stressor research and ask researchers to know the alternatives and
 how each relates to a statistical test; must is built to report them side by
 side.
 
-> **Status:** version 0.3.0, not yet on CRAN. The interface may still
+> **Status:** version 0.4.0, not yet on CRAN. The interface may still
 > change.
 
 The website, <https://pabloamadorc.github.io/must/>, has the help pages,
@@ -400,3 +402,5 @@ The development of must has been funded by:
 ## License
 
 MIT © Pablo Amador Crespo and Andreu Rico
+
+</div>

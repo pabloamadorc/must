@@ -64,6 +64,53 @@ test_that("agreement follows the verdicts of the null models", {
   expect_equal(r$agreement, "model_dependent")
 })
 
+test_that("equivalence is robust only within the margin under every null model", {
+  est <- estimate_interactions(fit_counts(), null_models = c("AD", "MU", "DO"), n_sim = 500,
+                               margin = 0.5, seed = 1)
+  equivalent <- function(p, p_eq, status = rep("ok", 3)) {
+    x <- set_verdicts(est, p = p, estimate = c(0.1, 0.1, 0.1), status = status)
+    e <- x$estimates
+    for (k in 1:3) {
+      i <- e$component == "interaction" & e$null_model == c("AD", "MU", "DO")[[k]]
+      e$p_equivalence_adjusted[i] <- p_eq[[k]]
+    }
+    x$estimates <- e
+    compare_null_models(x)
+  }
+  r <- equivalent(p = c(0.5, 0.4, 0.6), p_eq = c(0.01, 0.02, 0.001))
+  expect_equal(r$agreement, "none")
+  expect_equal(r$n_equivalent, 3L)
+  expect_equal(r$equivalence, "robust")
+  # A negligible deviation (detected, but within the margin) counts as within.
+  r <- equivalent(p = c(0.01, 0.4, 0.6), p_eq = c(0.01, 0.02, 0.001))
+  expect_equal(r$equivalence, "robust")
+  r <- equivalent(p = c(0.5, 0.4, 0.6), p_eq = c(0.01, 0.3, 0.001))
+  expect_equal(r$n_equivalent, 2L)
+  expect_equal(r$equivalence, "model_dependent")
+  r <- equivalent(p = c(0.5, 0.4, 0.6), p_eq = c(0.2, 0.3, 0.1))
+  expect_equal(r$equivalence, "none")
+  # Null models not tested do not count.
+  r <- equivalent(p = c(0.5, NA, 0.6), p_eq = c(0.01, NA, 0.001),
+                  status = c("ok", "not_estimable", "ok"))
+  expect_equal(c(r$n_tested, r$n_equivalent), c(2L, 2L))
+  expect_equal(r$equivalence, "robust")
+  # Counted by summary() and described by the report.
+  x <- set_verdicts(est, p = c(0.5, 0.4, 0.6), estimate = c(0.1, 0.1, 0.1))
+  x$estimates$p_equivalence_adjusted[x$estimates$component == "interaction"] <- 0.01
+  sm <- summary(x)
+  expect_equal(sm$agreement$n_robust_equivalent, 1L)
+  expect_output(print(sm), "Within the equivalence margin under every null model")
+  text <- paste(report_interactions(x, agreement = compare_null_models(x))$methods,
+                collapse = " ")
+  expect_match(text, "robustly within the equivalence margin", fixed = TRUE)
+  # Without a margin, neither column is filled.
+  plain <- compare_null_models(estimate_interactions(fit_counts(), null_models = c("AD", "MU"),
+                                                     n_sim = 300, seed = 1))
+  expect_true(all(is.na(plain$n_equivalent)) && all(is.na(plain$equivalence)))
+  expect_true(all(is.na(summary(estimate_interactions(fit_counts(), null_models = c("AD", "MU"),
+                                                       n_sim = 300, seed = 1))$agreement$n_robust_equivalent)))
+})
+
 test_that("compare_null_models() checks its input", {
   fit <- fit_counts()
   one <- estimate_interactions(fit, n_sim = 200, seed = 1)
