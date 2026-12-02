@@ -8,6 +8,8 @@
 [![R-CMD-check](https://github.com/pabloamadorc/must/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/pabloamadorc/must/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
+<div align="justify">
+
 **must** (*MUltiple STressors*) detects and classifies non-additive
 effects of multiple stressors in experiments. It makes explicit the
 three decisions behind any claim of synergism or antagonism:
@@ -65,7 +67,7 @@ issue in multiple-stressor research and ask researchers to know the
 alternatives and how each relates to a statistical test; must is built
 to report them side by side.
 
-> **Status:** version 0.3.0, not yet on CRAN. The interface may still
+> **Status:** version 0.4.0, not yet on CRAN. The interface may still
 > change.
 
 The website, <https://pabloamadorc.github.io/must/>, has the help pages,
@@ -263,21 +265,20 @@ settings of the objects; this is its paragraph on the models:
 ``` r
 report <- report_interactions(est, classes = cls)
 cat(strwrap(report$methods[[2]], width = 100), sep = "\n")
-#> The analysis was run with the R package must 0.3.0.9000 (Amador Crespo & Rico 2026) in R 4.6.2 (R
-#> Core Team 2026). Each response (total_density, cyclopoida and daphnia) was modelled with a
-#> generalized linear mixed model with one mean per treatment combination and sampling time (a
-#> cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with
-#> glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to
-#> the values of each response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and
-#> lognormal (log link), for total_density; Gaussian (identity link), Gaussian (log link) and Tweedie
-#> (log link), for cyclopoida and daphnia): the candidate that converged with a positive-definite
-#> Hessian and had the lowest AIC was selected. The models selected were Gamma (log link) for
-#> total_density; Tweedie (log link) for cyclopoida and daphnia. The means of the treatment
-#> combinations with only zeros (6 for daphnia) were fixed at the boundary of the link function; a
-#> contrast that compares such a combination with its expectation was tested from the probability of
-#> observing only zeros under that expectation, and contrasts that need such a combination to compute
-#> it were not estimated. For the inference, the selected models were refitted by restricted maximum
-#> likelihood (REML).
+#> The analysis was run with the R package must 0.4.0 (Amador Crespo & Rico 2026) in R 4.6.2 (R Core
+#> Team 2026). Each response (total_density, cyclopoida and daphnia) was modelled with a generalized
+#> linear mixed model with one mean per treatment combination and sampling time (a cell-means model)
+#> and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2
+#> (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of
+#> each response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log
+#> link), for total_density; Gaussian (identity link), Gaussian (log link) and Tweedie (log link), for
+#> cyclopoida and daphnia): the candidate that converged with a positive-definite Hessian and had the
+#> lowest AIC was selected. The models selected were Gamma (log link) for total_density; Tweedie (log
+#> link) for cyclopoida and daphnia. The means of the treatment combinations with only zeros (6 for
+#> daphnia) were fixed at the boundary of the link function; a contrast that compares such a
+#> combination with its expectation was tested from the probability of observing only zeros under that
+#> expectation, and contrasts that need such a combination to compute it were not estimated. For the
+#> inference, the selected models were refitted by restricted maximum likelihood (REML).
 ```
 
 `report$decisions` lists every decision with its argument, the value
@@ -497,3 +498,5 @@ The development of must has been funded by:
 ## License
 
 MIT © Pablo Amador Crespo and Andreu Rico
+
+</div>
