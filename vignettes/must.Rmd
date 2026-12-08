@@ -657,9 +657,9 @@ the doses, each divided by the dose of that stressor alone with the same
 effect, add up to one (Loewe 1953; Tang et al. 2015). CA needs the
 dose-response curve of each stressor, so it needs at least two doses of each
 stressor tested alone, with numeric levels; in two-level factorials it is
-`not_defined`. must fits a two-parameter log-logistic curve to the responses
-at those doses, relative to the control, and refits it in each simulation
-draw.
+`not_defined`. must fits a dose-response curve to the responses at those
+doses, relative to the control (by default a two-parameter log-logistic; see
+`curve`), and refits it in each simulation draw.
 
 In this ray design, survivors out of 20 animals per jar were generated so
 that the two pesticides follow concentration addition exactly:
@@ -712,6 +712,72 @@ interaction is within the margin under every null model compared
 (`equivalence = "robust"`): the conclusion of additivity, or of a negligible
 interaction, does not depend on the null model either. With two or more
 null models, `summary()` also counts these cases.
+
+### Mixtures at fixed ratios: ray designs
+
+In a ray design, mixtures are tested at fixed proportions of their total
+dose (rays), each at several total doses, and each stressor alone at its own
+series of doses. The doses of a mixture rarely match those tested alone, so
+AD, MU, DO and SAM, which compare the mixture with each stressor alone at
+its dose, cannot analyse most mixtures. CA and BL can: with numeric doses
+and at least two doses of each stressor alone, must takes their
+expectations from the dose-response curves of the stressors alone. In these
+simulated pots, the growth of a plant follows concentration addition of two
+herbicides and levels off at a tenth of the control at high doses:
+
+```{r rays}
+lower <- 0.1
+growth <- function(a, b) {
+  dose_a <- function(w) 10 * ((1 - lower) / (w - lower) - 1)^(1 / 2)
+  dose_b <- function(w) 40 * ((1 - lower) / (w - lower) - 1)^(1 / 1.5)
+  if (a == 0 && b == 0) return(1)
+  eq <- function(w) a / dose_a(w) + b / dose_b(w) - 1
+  uniroot(eq, c(lower + 1e-9, 1 - 1e-9), tol = 1e-12)$root
+}
+pots <- rbind(
+  data.frame(herbicide_a = 0, herbicide_b = 0),
+  data.frame(herbicide_a = c(2.5, 5, 10, 20, 40, 80), herbicide_b = 0),
+  data.frame(herbicide_a = 0, herbicide_b = c(10, 20, 40, 80, 160, 320)),
+  data.frame(herbicide_a = rep(c(0.25, 0.5, 0.75), each = 4) * c(12, 30, 75, 190),
+             herbicide_b = rep(c(0.75, 0.5, 0.25), each = 4) * c(12, 30, 75, 190))
+)
+pots$w <- mapply(growth, pots$herbicide_a, pots$herbicide_b)
+pots <- pots[rep(seq_len(nrow(pots)), each = 4), ]
+pots$growth <- 100 * pots$w * c(0.95, 0.98, 1.02, 1.05)
+pots$pot <- seq_len(nrow(pots))
+pot_design <- describe_design(pots, c("herbicide_a", "herbicide_b"),
+  control = c(herbicide_a = "0", herbicide_b = "0"), unit = "pot")
+pot_design$rays
+```
+
+None of the twelve mixtures has each herbicide alone at its dose, so they
+can be estimated only under CA and BL. The growth levels off above zero, so
+the curves need a lower limit (`curve = "log-logistic-lower"`; the Weibull
+curves are the alternatives):
+
+```{r rays-estimate}
+pot_fit <- fit_responses(pots, "growth", pot_design, residual_checks = FALSE, seed = 1,
+                         quiet = TRUE)
+by_ray <- estimate_interactions(pot_fit, null_models = c("CA", "BL"), n_sim = 2000, seed = 1,
+                                curve = "log-logistic-lower")
+r <- by_ray$estimates
+r <- r[r$component == "interaction", ]
+r$ray <- pot_design$sets$ray[match(r$set_id, pot_design$sets$set_id)]
+r$estimate <- round(r$estimate, 3)
+r$p_adjusted <- signif(r$p_adjusted, 2)
+r[, c("ray", "levels", "null_model", "expected_from", "estimate", "p_adjusted")]
+```
+
+Every expectation comes from the curves (`expected_from = "curves"`). CA
+finds no deviation, as simulated, while BL departs from these data, with
+less growth than it expects at low doses and more at high doses. With the
+default two-parameter curve, which falls to zero, CA would expect too little
+growth at the highest doses and report antagonism that is an artefact of
+the curve. A curve-based expectation is only as good as the fit of the
+curves, and rows that evaluate a curve beyond the doses tested alone carry
+the note `"curve_extrapolated"`. AD and MU are not taken from curves: they
+compare observed cells, so in a ray design they analyse only the mixtures
+whose doses were also tested alone.
 
 ## The default null model
 
@@ -853,6 +919,7 @@ fit rather than from the REML refit.
 | Intervals of those effects | `level` in `suggest_null_models()` | 95% |
 | Equivalence margin | `margin` | none (no test of equivalence) |
 | Shape of the stress capacity in SAM | `sam_shape` | 3.2 (Liess et al. 2016) |
+| Dose-response curves (CA; BL without each stressor alone) | `curve` | two-parameter log-logistic |
 | Uncertainty | `inference`, `n_sim`, `n_boot` | Krinsky–Robb simulation, 10000 draws (with `"resampling"`, AD and MU tested with 999 resamples of the units) |
 | Small-sample correction | `correction` | REML and t distribution |
 | Degrees of freedom of a model fitted outside must | `df` | those of emmeans |

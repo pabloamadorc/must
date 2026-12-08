@@ -1,3 +1,37 @@
+# must (development version)
+
+* Concentration addition (CA) and Bliss independence (BL) can now be
+  estimated for mixtures without each stressor tested alone at its dose, as
+  in ray designs (fixed-ratio mixtures at several total doses): with
+  numeric doses and at least two doses of each stressor tested alone, the
+  expectation comes from dose-response curves fitted to the doses of each
+  stressor alone. AD, MU, DO and SAM still compare observed cells, so they
+  analyse only the mixtures whose doses were also tested alone. The new
+  column `expected_from` of `estimate_interactions()` says whether the
+  expectation of each row came from the cells (`"cells"`) or from the curves
+  (`"curves"`, always for CA), and the note `"curve_extrapolated"` marks the
+  rows that evaluate a curve outside the doses tested alone. In the
+  acifluorfen and diquat mixtures of the `acidiq` data of drc, the CA
+  expectations of must agreed with those from drc's curves, and both
+  analyses found antagonism.
+
+* `describe_design()` recognises ray designs: `rays` lists the fixed-ratio
+  mixtures, with how many of their doses every null model can analyse and how
+  many only CA and BL; `sets` gains `curve_identifiable` and `ray`. In a ray
+  design the absent combinations of the levels are no longer reported as
+  missing, and a design whose mixtures only the curves can analyse is no
+  longer a problem for `fit_responses()`.
+
+* `estimate_interactions()` has a new `curve` argument for those curves: the
+  two-parameter log-logistic (default, as before), the log-logistic with a
+  lower limit, and the Weibull curve with and without a lower limit. The
+  curves with a lower limit suit responses that level off above zero at high
+  doses, such as the growth of *Lemna*, where the two-parameter curve, which
+  falls to zero, makes CA expect too little and report spurious antagonism.
+
+* The curves are fitted once for all the contrast sets that share them, so
+  CA is much faster in designs with many mixtures.
+
 # must 0.4.0
 
 * New `estimate_community()` estimates the effects of the stressors on two

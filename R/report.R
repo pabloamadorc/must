@@ -633,7 +633,39 @@ report_design <- function(x) {
   combos <- prod(lengths(spec$levels[stressors]))
   observed <- nrow(unique(d$cells[, stressors, drop = FALSE]))
   n_missing <- if (is.null(d$missing_cells)) 0L else nrow(d$missing_cells)
-  layout <- if (n_missing == 0L && observed == combos) {
+  rays <- d$rays
+  if (!is.null(rays) && nrow(rays) > 0L) {
+    # A ray design: the doses alone and the fixed-ratio mixtures, not the
+    # levels of a factorial.
+    stressor_text <- sprintf("%s (%s as control)", and_list(stressors),
+                             if (length(unique(spec$control[stressors])) == 1L) {
+                               spec$control[[stressors[[1L]]]]
+                             } else {
+                               and_list(sprintf("%s for %s", spec$control[stressors], stressors))
+                             })
+  }
+  layout <- if (!is.null(rays) && nrow(rays) > 0L) {
+    alone <- vapply(stressors, function(st) {
+      sum(d$cells$n_stressed == 1L & d$cells[[st]] != spec$control[[st]])
+    }, integer(1))
+    same <- length(unique(rays$stressors)) == 1L
+    sprintf(
+      "a ray design: each stressor alone at %s doses and %d fixed-ratio %s (%s)%s",
+      and_list(unique(as.character(alone))), nrow(rays),
+      plural(nrow(rays), "mixture", "mixtures"),
+      if (same) {
+        sprintf("%s %s", gsub(" x ", ":", rays$stressors[[1L]], fixed = TRUE),
+                and_list(rays$proportions))
+      } else {
+        and_list(paste(gsub(" x ", ":", rays$stressors, fixed = TRUE), rays$proportions))
+      },
+      if (length(unique(rays$n_doses)) == 1L) {
+        sprintf(", each at %d total doses", rays$n_doses[[1L]])
+      } else {
+        ""
+      }
+    )
+  } else if (n_missing == 0L && observed == combos) {
     sprintf("a full factorial design (%d treatment combinations%s)", combos,
             if (length(spec$by) > 0L) sprintf(" in each group of %s", and_list(spec$by)) else "")
   } else if (length(spec$by) == 0L) {
@@ -698,7 +730,7 @@ report_design <- function(x) {
     })
   }
   text <- paste(c(text, group_sentences(d$groups)), collapse = " ")
-  paste(text, set_sentences(d, spec))
+  paste(text, set_sentences(d, spec, x$settings$null_models))
 }
 
 # Whether the samplings before the stressors were applied are the same for
@@ -743,9 +775,9 @@ group_sentences <- function(groups) {
   out
 }
 
-set_sentences <- function(d, spec) {
+set_sentences <- function(d, spec, null_models = character()) {
   sets <- d$sets[d$sets$net_identifiable, , drop = FALSE]
-  if (nrow(sets) == 0L) {
+  if (nrow(sets) == 0L && !any(d$sets$curve_identifiable %in% TRUE)) {
     return("The design identified no interaction.")
   }
   by_order <- table(sets$order)
@@ -761,7 +793,9 @@ set_sentences <- function(d, spec) {
   } else {
     ""
   }
-  text <- if (nrow(sets) == 1L) {
+  text <- if (nrow(sets) == 0L) {
+    "No combination had each stressor tested alone at its dose."
+  } else if (nrow(sets) == 1L) {
     sprintf("The design identified one contrast set, a %s interaction%s.",
             sub("^1 ", "", sub(" interaction$", "", order_text)), where)
   } else {
@@ -778,7 +812,21 @@ set_sentences <- function(d, spec) {
       no_pure
     ))
   }
-  not_identified <- sum(!d$sets$net_identifiable)
+  from_curves <- sum(!d$sets$net_identifiable & d$sets$curve_identifiable %in% TRUE)
+  if (from_curves > 0L) {
+    used <- intersect(c("CA", "BL"), null_models)
+    text <- paste(text, sprintf(
+      paste(
+        "%d more %s a stressor tested alone at its dose in the combination, so %s",
+        "only from dose-response curves fitted to the doses tested alone, under",
+        "concentration addition and Bliss independence%s."
+      ),
+      from_curves, plural(from_curves, "combination lacks", "combinations lack"),
+      plural(from_curves, "it could be analysed", "they could be analysed"),
+      if (length(used) > 0L) sprintf(" (%s here)", and_list(used)) else " (neither was used here)"
+    ))
+  }
+  not_identified <- sum(!d$sets$net_identifiable & !d$sets$curve_identifiable %in% TRUE)
   if (not_identified > 0L) {
     text <- paste(text, sprintf(
       "%d more %s could not be estimated because the design lacks combinations %s.",
@@ -1110,7 +1158,17 @@ null_model_phrase <- function(code, s, refs) {
 }
 
 # What the null models that need more than the means assume.
-null_model_details <- function(nm, s) {
+null_model_details <- function(nm, s, estimates = NULL) {
+  family <- if (is.null(s$curve)) "log-logistic" else s$curve
+  refit <- if (identical(s$inference, "delta")) "" else ", and refitted in each simulation draw"
+  # Sets estimated under BL from the curves: those without each stressor tested
+  # alone at its level in the combination.
+  bl_curves <- if (is.null(estimates$expected_from)) {
+    0L
+  } else {
+    rows <- estimates$expected_from %in% "curves" & estimates$null_model %in% "BL"
+    length(unique(paste(estimates$context[rows], estimates$set_id[rows])))
+  }
   c(
     if ("SAM" %in% nm) {
       sprintf(paste(
@@ -1118,11 +1176,24 @@ null_model_details <- function(nm, s) {
         "distribution with both shape parameters equal to %s."
       ), format(s$sam_shape))
     },
-    if ("CA" %in% nm) {
+    if ("CA" %in% nm || bl_curves > 0L) {
+      who <- if (!"CA" %in% nm) {
+        sprintf(paste(
+          "Under BL, for the %d combination(s) without each stressor tested alone at",
+          "its dose, the responses of the stressors alone came from"
+        ), bl_curves)
+      } else if (bl_curves > 0L) {
+        sprintf(paste(
+          "Under CA, and under BL for the %d combination(s) without each stressor",
+          "tested alone at its dose, the expectations came from"
+        ), bl_curves)
+      } else {
+        "Under CA, the expectations came from"
+      }
       sprintf(paste(
-        "Under CA, two-parameter log-logistic curves were fitted to the responses at",
-        "the doses of each stressor tested alone%s."
-      ), if (identical(s$inference, "simulation")) ", and refitted in each simulation draw" else "")
+        "%s %s curves of the response relative to the reference, fitted by least",
+        "squares to the doses of each stressor tested alone%s."
+      ), who, curve_label(family), refit)
     }
   )
 }
@@ -1146,7 +1217,7 @@ report_null_models <- function(x, justification, refs) {
     )
   }
   # The sentences on the null models, and those on why they were chosen.
-  c(paste(c(text, null_model_details(nm, s)), collapse = " "), if (length(why) > 0L) {
+  c(paste(c(text, null_model_details(nm, s, x$estimates)), collapse = " "), if (length(why) > 0L) {
     paste(why, collapse = " ")
   })
 }
@@ -1863,6 +1934,10 @@ decisions_estimate <- function(x) {
   if ("SAM" %in% s$null_models) {
     rows <- c(rows, list(row("Shape of the distribution of stress capacities (SAM)",
                              "sam_shape", show_value(s$sam_shape))))
+  }
+  if ("CA" %in% s$null_models || any(x$estimates$expected_from %in% "curves")) {
+    rows <- c(rows, list(row("Dose-response curves (CA; BL without each stressor alone)",
+                             "curve", show_value(if (is.null(s$curve)) "log-logistic" else s$curve))))
   }
   rows <- c(rows, list(row("Equivalence margin", "margin", show_value(s$margin))))
   if (s$inference %in% c("simulation", "resampling") ||

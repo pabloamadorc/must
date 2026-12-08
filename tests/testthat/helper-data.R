@@ -154,6 +154,42 @@ ca_factorial <- function(a = c(0, 1, 2, 4), b = c(0, 2, 5, 10)) {
   d
 }
 
+# A ray design that follows concentration addition: each stressor alone at
+# five doses and mixtures at fixed proportions of the total dose (25:75,
+# 50:50 and 75:25 of a:b) at three total doses, none of them matching the
+# doses alone, unless `matching` adds the 50:50 mixtures at 10 + 10 and 20 +
+# 20. The response relative to the control is 1 / (1 + (x / EC50)^b) alone,
+# with an optional `lower` limit, times 100; four units per cell.
+ray_mixture <- function(matching = FALSE, lower = 0) {
+  curve_a <- function(x) lower + (1 - lower) / (1 + (x / 10)^2)
+  curve_b <- function(x) lower + (1 - lower) / (1 + (x / 40)^1.5)
+  dose_a <- function(w) 10 * ((1 - lower) / (w - lower) - 1)^(1 / 2)
+  dose_b <- function(w) 40 * ((1 - lower) / (w - lower) - 1)^(1 / 1.5)
+  ca <- function(xa, xb) {
+    if (xa == 0) return(curve_b(xb))
+    if (xb == 0) return(curve_a(xa))
+    eq <- function(w) xa / dose_a(w) + xb / dose_b(w) - 1
+    stats::uniroot(eq, c(lower + 1e-9, 1 - 1e-9), tol = 1e-13)$root
+  }
+  cells <- rbind(
+    data.frame(a = 0, b = 0),
+    data.frame(a = c(2.5, 5, 10, 20, 40), b = 0),
+    data.frame(a = 0, b = c(10, 20, 40, 80, 160)),
+    do.call(rbind, lapply(c(0.25, 0.5, 0.75), function(p) {
+      data.frame(a = p * c(12, 30, 75), b = (1 - p) * c(12, 30, 75))
+    }))
+  )
+  if (matching) {
+    cells <- rbind(cells, data.frame(a = c(10, 20), b = c(10, 20)))
+  }
+  cells$w <- mapply(ca, cells$a, cells$b)
+  d <- cells[rep(seq_len(nrow(cells)), each = 4), ]
+  d$y <- 100 * d$w * rep(c(0.98, 0.995, 1.005, 1.02), nrow(cells))
+  d$id <- seq_len(nrow(d))
+  rownames(d) <- NULL
+  d
+}
+
 # The same two stressors under two exposure regimes (pulse and press) with a
 # control shared by both (regime "both"); four units per cell.
 shared_regimes <- function() {

@@ -72,6 +72,13 @@
 #'   parameters). Default 3.2, the value fitted by Liess et al. (2016).
 #' @param n_boot Number of resamples for `inference = "resampling"` (at
 #'   least 99). Default 999.
+#' @param curve Dose-response curve fitted to the doses of each stressor
+#'   tested alone, for concentration addition and, in sets without each
+#'   stressor alone at its dose, Bliss independence: `"log-logistic"`
+#'   (default; two parameters, from 1 down to 0), `"log-logistic-lower"`
+#'   (with a lower limit, for responses that level off above zero at high
+#'   doses), `"weibull"` or `"weibull-lower"` (see "Dose-response curves and
+#'   ray designs").
 #' @param margin `NULL` (default) or a positive number: the equivalence
 #'   margin for the relative deviation of each interaction (`relative`, a
 #'   share of the response of the reference cell; 0.1 means 10%). With a
@@ -107,6 +114,12 @@
 #'   * `null_model` (`"AD"`, `"MU"`, `"DO"`, `"BL"`, `"SAM"`, `"CA"`) and
 #'     `scale` (`"response"`, `"log(response)"` or `"response / control"`):
 #'     what "no interaction" means and on which scale.
+#'   * `expected_from`: where the expectation of the null model comes from,
+#'     `"cells"` (the means of each stressor alone at its level in the
+#'     combination) or `"curves"` (dose-response curves fitted to the doses
+#'     of each stressor tested alone: always for CA; for BL in sets without
+#'     each stressor alone at its dose, whose single effects then also come
+#'     from the curves). See "Dose-response curves and ray designs".
 #'   * `component`: `"single"` (one stressor alone vs the reference cell;
 #'     its name in `stressor`), `"expected"` (the combined effect that the
 #'     null model expects from the single effects; see Details),
@@ -146,7 +159,9 @@
 #'     deviation cannot be computed because the reference mean (or one of its
 #'     draws) is not positive; `"equivalence_not_tested"` when the closest
 #'     means at the margin could not be found (see "Equivalence");
-#'     `"confounded_with_groups"` for the sets flagged
+#'     `"curve_extrapolated"` when a dose-response curve is evaluated outside
+#'     the doses of its stressor tested alone (see "Dose-response curves and
+#'     ray designs"); `"confounded_with_groups"` for the sets flagged
 #'     in `sets$confounded` by [describe_design()]; `"complement"` for
 #'     responses analysed as 1 - p; `"joint_over_times"` for the resampling
 #'     test of all times together; `"resampling_not_available"` for a net
@@ -360,20 +375,59 @@
 #' \eqn{EC_i(w)}{ECi(w)} is the dose of stressor i alone that gives w (Loewe
 #' 1953; Tang et al. 2015, eq. 2). Doses are the differences between the
 #' levels and the control, so the stressor columns must hold numbers.
-#' \eqn{EC_i}{ECi} comes from a two-parameter log-logistic curve,
-#' \eqn{w = 1 / (1 + (x / EC_{50})^b)}{w = 1 / (1 + (x / EC50)^b)}, fitted by
-#' least squares to the relative responses at every dose of the stressor
-#' tested alone, with the other stressors at the reference. At least two such
-#' doses are needed, so CA is `"not_defined"` in two-level factorials. The
-#' curves are refitted in each simulation draw, so their uncertainty enters
-#' the intervals. A curve that does not decrease with dose makes the
-#' interaction `"not_applicable"`; in single draws it is taken as no dose
-#' equivalent. Doses tested alone with only zeros keep their means at the
-#' boundary and still inform the curves.
+#' \eqn{EC_i}{ECi} comes from a dose-response curve fitted by least squares
+#' to the relative responses at every dose of the stressor tested alone, with
+#' the other stressors at the reference (by default the two-parameter
+#' log-logistic \eqn{w = 1 / (1 + (x / EC_{50})^b)}{w = 1 / (1 + (x /
+#' EC50)^b)}; see `curve` and "Dose-response curves and ray designs"). At
+#' least two such doses are needed (three for a curve with a lower limit),
+#' so CA is `"not_defined"` in two-level factorials. The curves are refitted
+#' in each simulation draw, so their uncertainty enters the intervals. A
+#' curve that does not decrease with dose makes the interaction
+#' `"not_applicable"`; in single draws it is taken as no dose equivalent.
+#' Doses tested alone with only zeros keep their means at the boundary and
+#' still inform the curves.
 #'
 #' Both models give only the net interaction (the pure interaction of three or
 #' more stressors is `"not_defined"`), and their single and combined effects
 #' are those of BL.
+#'
+#' @section Dose-response curves and ray designs:
+#' Each stressor's curve gives its response relative to the reference cell
+#' at dose x (the level minus the control), \eqn{w(x) = c + (1 - c) F(\alpha
+#' + \beta \log x)}{w(x) = c + (1 - c) F(alpha + beta log(x))}, with F the
+#' logistic distribution function (`"log-logistic"`, LL.2 and LL.3u in the
+#' drc package; Ritz et al. 2015) or \eqn{\exp(-\exp(-\eta))}{exp(-exp(-eta))}
+#' (`"weibull"`, the Weibull curve of type 1, W1.2 and W1.3u in drc), and c
+#' the lower limit: 0, or fitted between 0 and 1 by the curves with a lower
+#' limit (`"-lower"`), for responses that level off above zero at high doses
+#' (the growth of a plant, the activity of an enzyme). A two-parameter curve
+#' fitted to such a response falls to zero, so concentration addition then
+#' expects too low a response at high doses and finds spurious antagonism.
+#' Under concentration addition, a stressor whose curve never falls to the
+#' response w (w at or below its lower limit) contributes no dose
+#' equivalent at w.
+#'
+#' The curves also let concentration addition and Bliss independence
+#' estimate mixtures without each stressor tested alone at its dose in the
+#' mixture, as in ray designs (fixed-ratio mixtures at several total doses;
+#' see "Ray designs and dose-response curves" in [describe_design()]), when
+#' the levels are numeric doses and each stressor was tested alone at two or
+#' more doses. Under BL, the relative responses of the stressors alone at
+#' their doses in the mixture then come from the curves: the single effects
+#' are the curves at those doses, minus 1, and the expectation is their
+#' product. The other null models need the observed cells (Madge Pimentel et
+#' al. 2025), so they are not estimated in those sets, and BL keeps the cells
+#' where the design has them: `expected_from` says which. A curve-based
+#' expectation borrows strength from the other doses through the shape of
+#' the curve, so it is only as good as the fit of that curve; the note
+#' `"curve_extrapolated"` marks the rows that evaluate a curve outside the
+#' doses tested alone: below the lowest dose or above the highest, at the
+#' doses of the mixture (single effects and BL) or at the dose equivalents of
+#' the response expected under CA. In the acifluorfen and diquat mixtures of
+#' the drc data set `acidiq` (seven rays), the CA expectations from the
+#' curves with a lower limit differed from those of drc's curves by 0.015 on
+#' average on the relative scale, and both analyses found antagonism.
 #'
 #' @section Equivalence:
 #' A non-significant interaction is a failure to detect a deviation, not
@@ -603,6 +657,10 @@
 #' Practices in Psychological Science*, 1(2), 259–269.
 #' \doi{10.1177/2515245918770963}
 #'
+#' Ritz, C., Baty, F., Streibig, J. C., & Gerhard, D. (2015). Dose-response
+#' analysis using R. *PLOS ONE*, 10(12), e0146021.
+#' \doi{10.1371/journal.pone.0146021}
+#'
 #' Satterthwaite, F. E. (1946). An approximate distribution of estimates of
 #' variance components. *Biometrics Bulletin*, 2(6), 110–114.
 #' \doi{10.2307/3002019}
@@ -686,12 +744,13 @@ estimate_interactions.must_fit <- function(fit, null_models = "AD",
                                            correction = "small_sample", n_sim = 10000L,
                                            level = 0.95, p_adjust = "BH", overall = TRUE,
                                            sensitivity = NULL, seed = NULL, sam_shape = 3.2,
-                                           margin = NULL, n_boot = 999L, ...) {
+                                           margin = NULL, n_boot = 999L,
+                                           curve = "log-logistic", ...) {
   call <- generic_call("estimate_interactions")
   check_dots_empty(..., call = call)
   opts <- check_estimate_options(null_models, inference, correction, n_sim, level, p_adjust,
                                  overall, seed, sam_shape, margin, resampling = TRUE,
-                                 call = call)
+                                 curve = curve, call = call)
   resampling <- identical(inference, "resampling")
   if (resampling) {
     check_resampling_options(opts, fit, n_boot, call = call)
@@ -750,7 +809,8 @@ estimate_interactions.must_fit <- function(fit, null_models = "AD",
 # advance the random number stream.
 check_estimate_options <- function(null_models, inference, correction, n_sim, level,
                                    p_adjust, overall, seed, sam_shape, margin = NULL,
-                                   resampling = FALSE, call = sys.call(-1)) {
+                                   resampling = FALSE, curve = "log-logistic",
+                                   call = sys.call(-1)) {
   # The output of suggest_null_models(): its null models, and its criteria and
   # reasons for the settings.
   choice <- NULL
@@ -789,6 +849,7 @@ check_estimate_options <- function(null_models, inference, correction, n_sim, le
   check_flag(overall, call = call)
   check_seed(seed, call = call)
   check_number(sam_shape, lower = 0, include_lower = FALSE, call = call)
+  check_choice(curve, curve_families(), call = call)
   if (!is.null(margin)) {
     check_number(margin, lower = 0, include_lower = FALSE, call = call)
     if (!is.finite(margin)) {
@@ -797,7 +858,8 @@ check_estimate_options <- function(null_models, inference, correction, n_sim, le
   }
   list(null_models = null_models, inference = inference, correction = correction,
        n_sim = as.integer(n_sim), level = level, p_adjust = p_adjust, overall = overall,
-       seed = NULL, sam_shape = sam_shape, margin = margin, null_model_choice = choice)
+       seed = NULL, sam_shape = sam_shape, margin = margin, null_model_choice = choice,
+       curve = curve)
 }
 
 # Options of inference = "resampling": the null models that are GLM
@@ -842,7 +904,7 @@ new_interactions <- function(parts, design, opts, sensitivity, settings, diagnos
                "overall")],
         list(sensitivity = sensitivity, seed = opts$seed, sam_shape = opts$sam_shape,
              margin = opts$margin, null_model_choice = opts$null_model_choice,
-             n_boot = opts$n_boot),
+             n_boot = opts$n_boot, curve = opts$curve),
         settings
       ),
       diagnostics = diagnostics
@@ -892,8 +954,9 @@ empty_estimates <- function(design) {
   cbind(out, data.frame(
     time = character(), set_id = character(), order = integer(),
     stressors = character(), levels = character(), background = character(),
-    null_model = character(), scale = character(), component = character(),
-    stressor = character(), estimand = character(), estimate = numeric(),
+    null_model = character(), scale = character(), expected_from = character(),
+    component = character(), stressor = character(), estimand = character(),
+    estimate = numeric(),
     se = numeric(), lower = numeric(), upper = numeric(), level = numeric(),
     df = numeric(), p_value = numeric(), mc_se = numeric(), observed = numeric(),
     expected = numeric(), relative = numeric(), relative_lower = numeric(),
@@ -928,7 +991,15 @@ estimate_one_response <- function(f, design, opts, sensitive) {
 # it was applied, at which the sets that involve it are skipped.
 estimate_sets <- function(f, pred, design, opts, sensitive, baseline, set_df) {
   key <- paste_key(f$grid$.context, f$grid$.cell, f$grid$.time)
-  sets <- design$sets[design$sets$net_identifiable, , drop = FALSE]
+  # Sets without each stressor alone at its level in the combination are
+  # estimated from dose-response curves under CA and BL (designs described
+  # before must 0.4.0.9000 have no `curve_identifiable`).
+  curve_sets <- if (is.null(design$sets$curve_identifiable)) {
+    rep(FALSE, nrow(design$sets))
+  } else {
+    design$sets$curve_identifiable %in% TRUE & any(opts$null_models %in% c("BL", "CA"))
+  }
+  sets <- design$sets[design$sets$net_identifiable | curve_sets, , drop = FALSE]
   rows <- list()
   for (i in seq_len(nrow(sets))) {
     s <- sets[i, , drop = FALSE]
@@ -983,7 +1054,8 @@ set_stressors_away <- function(design, s) {
   }, logical(1))]
 }
 
-estimate_row <- function(s, f, design, time_value, null_model, sp, values) {
+estimate_row <- function(s, f, design, time_value, null_model, sp, values,
+                         expected_from = "cells") {
   row <- data.frame(response = f$response, context = s$context, stringsAsFactors = FALSE)
   for (b in design$spec$by) {
     row[[b]] <- s[[b]]
@@ -992,7 +1064,8 @@ estimate_row <- function(s, f, design, time_value, null_model, sp, values) {
     time = as.character(time_value), set_id = s$set_id, order = s$order,
     stressors = s$stressors, levels = s$levels, background = s$background,
     null_model = null_model, scale = null_model_scale(null_model),
-    component = sp$component, stressor = sp$stressor, estimand = sp$estimand,
+    expected_from = expected_from, component = sp$component, stressor = sp$stressor,
+    estimand = sp$estimand,
     estimate = values$estimate, se = values$se, lower = values$lower,
     upper = values$upper, level = values$level, df = values$df,
     p_value = values$p_value, mc_se = values$mc_se, observed = values$observed,
@@ -1019,34 +1092,37 @@ set_estimates <- function(s, sc, idx, time_value, pred, opts, f, design, df, sen
   m <- s$order
   in_set <- strsplit(s$stressors, " x ", fixed = TRUE)[[1L]]
   w <- contrast_weights(m)
-  missing_now <- sc$cell[sc$for_net & is.na(idx)]
+  # A set without each stressor alone at its level in the combination is
+  # estimated only from dose-response curves, under CA and BL; it needs the
+  # reference and the combination.
+  curve_only <- !isTRUE(s$net_identifiable)
+  models <- if (curve_only) intersect(opts$null_models, c("BL", "CA")) else opts$null_models
+  needed <- if (curve_only) sc$size %in% c(0L, m) else sc$for_net
+  missing_now <- sc$cell[needed & is.na(idx)]
   has_time <- !is.na(time_value)
   control <- design$spec$control
-  ca <- if ("CA" %in% opts$null_models) {
-    ca_layout(s, sc, idx, time_value, design, key, in_set)
+  layout <- if ("CA" %in% models || (curve_only && "BL" %in% models)) {
+    curve_layout(s, sc, idx, time_value, design, key, in_set, opts$curve)
   } else {
     NULL
   }
   rows <- list()
   parts <- list()
-  for (nm in opts$null_models) {
+  for (nm in models) {
+    basis <- if (identical(nm, "CA") || (curve_only && identical(nm, "BL"))) "curves" else "cells"
     for (sp in component_specs(nm, m, in_set, w)) {
       if (identical(nm, "SAM")) {
         sp$shape <- opts$sam_shape
       }
-      # The net concentration-addition interaction and the combined effect it
-      # expects need the dose-response curves (the expectation without the
-      # combination itself).
-      ca_interaction <- identical(nm, "CA") &&
-        (identical(sp$estimand, "net") || identical(sp$component, "expected"))
-      if (ca_interaction && isTRUE(ca$ok)) {
-        keep <- seq_along(ca$cols)
-        if (identical(sp$component, "expected")) {
-          keep <- keep[-length(keep)]
-        }
-        sp$cols <- ca$cols[keep]
-        sp$labels <- ca$labels[keep]
-        sp$ca <- ca$ca
+      # What comes from the dose-response curves: under CA, the net interaction
+      # and the combined effect it expects; in a set estimated from curves only,
+      # also the single effects.
+      from_curves <- identical(basis, "curves") &&
+        (identical(sp$estimand, "net") || identical(sp$component, "expected") ||
+           (curve_only && identical(sp$component, "single")))
+      if (from_curves && isTRUE(layout$ok)) {
+        sp <- curve_component(sp, layout, nm)
+        sp$curve$cache <- pred$curve_cache
       }
       values <- if (identical(nm, "DO") && m > 2L) {
         empty_values("not_defined", "The dominance null model is defined for two stressors only.",
@@ -1058,6 +1134,11 @@ set_estimates <- function(s, sc, idx, time_value, pred, opts, f, design, df, sen
             "only the net deviation is estimated."
           ),
           if (identical(nm, "SAM")) "The stress addition model" else "Concentration addition"
+        ), level, inference)
+      } else if (identical(sp$estimand, "pure") && curve_only) {
+        empty_values("not_identifiable", paste(
+          "A set without each stressor tested alone at its level in the combination is",
+          "estimated from dose-response curves, which give the net deviation only."
         ), level, inference)
       } else if (identical(sp$estimand, "pure") && !isTRUE(s$pure_identifiable)) {
         lacking <- strsplit(s$missing_for_pure, "; ", fixed = TRUE)[[1L]]
@@ -1091,8 +1172,8 @@ set_estimates <- function(s, sc, idx, time_value, pred, opts, f, design, df, sen
           "Some lower-order combinations have no values of the response",
           if (has_time) " at this time." else "."
         ), level, inference)
-      } else if (ca_interaction && !isTRUE(ca$ok)) {
-        empty_values(ca$status, ca$reason, level, inference)
+      } else if (from_curves && !isTRUE(layout$ok)) {
+        empty_values(layout$status, layout$reason, level, inference)
       } else if (identical(inference, "simulation") && nzchar(pred$sim_problem())) {
         empty_values("not_estimable", pred$sim_problem(), level, inference)
       } else {
@@ -1105,7 +1186,8 @@ set_estimates <- function(s, sc, idx, time_value, pred, opts, f, design, df, sen
       if (pred$complement) {
         values$note <- add_note(values$note, "complement")
       }
-      rows[[length(rows) + 1L]] <- estimate_row(s, f, design, time_value, nm, sp, values)
+      rows[[length(rows) + 1L]] <- estimate_row(s, f, design, time_value, nm, sp, values,
+                                                expected_from = basis)
       parts[[component_key(nm, sp)]] <- values
     }
   }
@@ -1146,14 +1228,15 @@ component_specs <- function(null_model, m, in_set, w) {
   c(singles, expected, combined, interaction, pure)
 }
 
-# Cells that concentration addition needs for a set at one time: the
+# Cells that the dose-response curves need for a set at one time: the
 # reference cell, every dose of each stressor of the set tested alone (the
 # other stressors at the reference) and the full combination. Doses are the
 # differences between the levels and the control. Returns the grid columns
-# (`cols`), their labels and, in `ca`, the positions of each stressor's doses
-# in `cols`, their logarithms and the doses of the combination; or a status
-# and reason if concentration addition cannot be computed.
-ca_layout <- function(s, sc, idx, time_value, design, key, in_set) {
+# (`cols`), their labels and, in `curve`, the positions of each stressor's
+# doses in `cols`, their logarithms, the doses of the combination, the range
+# of the doses tested alone and the curve family; or a status and reason if
+# the curves cannot be fitted.
+curve_layout <- function(s, sc, idx, time_value, design, key, in_set, family = "log-logistic") {
   spec <- design$spec
   fail <- function(status, reason) list(ok = FALSE, status = status, reason = reason)
   # The cells of the set's `by` group and of the rows shared with it, its own
@@ -1167,10 +1250,12 @@ ca_layout <- function(s, sc, idx, time_value, design, key, in_set) {
     return(fail("not_estimable", "The reference cell or the combination is not in the design."))
   }
   in_background <- nzchar(s$background)
+  needs <- curve_min_doses(family)
   cols <- idx[[1L]]
   labels <- sc$cell[[1L]]
   curve_cols <- list()
   u <- list()
+  range <- list()
   x <- numeric(length(in_set))
   for (i in seq_along(in_set)) {
     st <- in_set[[i]]
@@ -1179,14 +1264,14 @@ ca_layout <- function(s, sc, idx, time_value, design, key, in_set) {
     ctrl <- suppressWarnings(as.numeric(spec$control[[st]]))
     if (anyNA(num) || is.na(ctrl)) {
       return(fail("not_defined", sprintf(
-        "Concentration addition needs numeric doses: the levels of '%s' are not numbers.", st
+        "Dose-response curves need numeric doses: the levels of '%s' are not numbers.", st
       )))
     }
     dose <- num - ctrl
     x[[i]] <- as.numeric(full[[st]]) - ctrl
     if (!isTRUE(x[[i]] > 0)) {
       return(fail("not_applicable", sprintf(
-        "Concentration addition needs doses above the control; '%s' is below it here.", st
+        "Dose-response curves need doses above the control; '%s' is below it here.", st
       )))
     }
     alone <- lv[dose > 0]
@@ -1196,41 +1281,73 @@ ca_layout <- function(s, sc, idx, time_value, design, key, in_set) {
       make_cell_label(r, spec$stressors)
     }, character(1), USE.NAMES = FALSE)
     n_design <- sum(lab %in% cells$cell)
-    if (n_design < 2L) {
+    if (n_design < needs) {
       return(fail("not_defined", sprintf(
         paste(
-          "Concentration addition needs a dose-response curve for each stressor:",
-          "at least two doses of '%s' alone%s; the design has %d."
+          "A %s curve needs at least %s doses of '%s' alone%s; the design has %d."
         ),
-        st, if (in_background) " in this background" else "", n_design
+        curve_label(family), if (needs == 2L) "two" else "three", st,
+        if (in_background) " in this background" else "", n_design
       )))
     }
     pos <- match(paste_key(cells$context[match(lab, cells$cell)], lab, time_value), key)
     usable <- !is.na(pos)
-    if (sum(usable) < 2L) {
+    if (sum(usable) < needs) {
       return(fail("not_estimable", sprintf(
-        "Fewer than two doses of '%s' alone have values of the response%s.",
-        st, if (is.na(time_value)) "" else " at this time"
+        "Fewer than %s doses of '%s' alone have values of the response%s.",
+        if (needs == 2L) "two" else "three", st,
+        if (is.na(time_value)) "" else " at this time"
       )))
     }
     curve_cols[[i]] <- length(cols) + seq_len(sum(usable))
     cols <- c(cols, pos[usable])
     labels <- c(labels, lab[usable])
     u[[i]] <- log(dose[dose > 0][usable])
+    range[[i]] <- range(dose[dose > 0][usable])
   }
   list(
     ok = TRUE,
     cols = c(cols, idx[[length(idx)]]),
     labels = c(labels, sc$cell[[length(idx)]]),
-    ca = list(curve_cols = curve_cols, u = u, x = x, stressors = in_set)
+    curve = list(curve_cols = curve_cols, u = u, x = x, range = range, stressors = in_set,
+                 family = family)
   )
+}
+
+# The cells and curves of one component of a curve-based contrast: for a
+# single effect, the reference and the doses of that stressor alone; for the
+# expected combined effect, the reference and the doses of every stressor;
+# for the interaction, also the combination.
+curve_component <- function(sp, layout, null_model) {
+  cv <- layout$curve
+  keep_stressors <- if (identical(sp$component, "single")) {
+    match(sp$stressor, cv$stressors)
+  } else {
+    seq_along(cv$stressors)
+  }
+  cols <- 1L
+  curve_cols <- list()
+  for (k in seq_along(keep_stressors)) {
+    from <- cv$curve_cols[[keep_stressors[[k]]]]
+    curve_cols[[k]] <- length(cols) + seq_along(from)
+    cols <- c(cols, from)
+  }
+  if (identical(sp$component, "interaction")) {
+    cols <- c(cols, length(layout$cols))
+  }
+  sp$cols <- layout$cols[cols]
+  sp$labels <- layout$labels[cols]
+  sp$curve <- list(curve_cols = curve_cols, u = cv$u[keep_stressors], x = cv$x[keep_stressors],
+                   range = cv$range[keep_stressors], stressors = cv$stressors[keep_stressors],
+                   family = cv$family, model = null_model)
+  sp
 }
 
 compute_component <- function(null_model, sp, idx, m, pred, inference, level, f, df, sc,
                               design, margin = NULL) {
   use <- if (identical(null_model, "DO")) 1:4 else which(sp$weights != 0)
-  # The concentration-addition interaction also uses the doses of each
-  # stressor tested alone (sp$cols, see ca_layout()).
+  # Contrasts from dose-response curves also use the doses of each stressor
+  # tested alone (sp$cols, see curve_layout()).
   cols <- if (is.null(sp$cols)) idx[use] else sp$cols
   labels <- if (is.null(sp$labels)) sc$cell[use] else sp$labels
   problem <- pred$cell_problem[cols]
@@ -1240,10 +1357,10 @@ compute_component <- function(null_model, sp, idx, m, pred, inference, level, f,
   }
   at_boundary <- pred$at_boundary[cols]
   is_expected <- identical(sp$component, "expected")
-  if (!is.null(sp$ca)) {
+  if (!is.null(sp$curve)) {
     # Doses alone with only zeros keep their means fixed at the boundary and
     # still inform the curves; the reference and the combination do not.
-    at_boundary[-(if (is_expected) 1L else c(1L, length(cols)))] <- FALSE
+    at_boundary[-(if (identical(sp$component, "interaction")) c(1L, length(cols)) else 1L)] <- FALSE
   }
   if (any(at_boundary) && is_expected) {
     # The expected combined effect does not use the combination; with the
@@ -1367,8 +1484,15 @@ compute_component <- function(null_model, sp, idx, m, pred, inference, level, f,
       }
     }
     if (identical(null_model, "BL")) {
-      rescaled <- bliss_rescaled(estimate, full_means(mu, use, length(idx)), m)
+      rescaled <- if (is.null(sp$curve)) {
+        bliss_rescaled(estimate, full_means(mu, use, length(idx)), m)
+      } else {
+        bliss_rescaled(estimate, curve_bliss_means(mu, sp, m, length(idx)), m)
+      }
     }
+  }
+  if (!is.null(sp$curve) && curve_extrapolated(mu, sp)) {
+    note <- add_note(note, "curve_extrapolated")
   }
   rel <- if (identical(sp$component, "interaction")) {
     relative_deviation(null_model, sp, m, use, fun, mu, draws, inference, level, df, pred,
@@ -1464,8 +1588,8 @@ relative_function <- function(null_model, sp, m, use, fun) {
 # row per evaluation: the point estimate or a simulation draw) to the values
 # of the contrast.
 contrast_function <- function(null_model, sp, m, use) {
-  if (!is.null(sp$ca)) {
-    return(function(D) ca_contrast(D, sp))
+  if (!is.null(sp$curve)) {
+    return(function(D) curve_contrast(D, sp))
   }
   switch(
     null_model,
@@ -1506,21 +1630,67 @@ relative_assumption <- function(null_model, sp, mu, m, labels, design) {
       ))
     }
   }
-  if (!is.null(sp$ca)) {
-    curves <- ca_curves(matrix(mu / mu[[1L]], nrow = 1L), sp)
+  if (!is.null(sp$curve)) {
+    curves <- contrast_curves(matrix(mu / mu[[1L]], nrow = 1L), sp)
     flat <- vapply(curves, function(cv) !(cv[1L, 2L] < 0), logical(1))
     if (any(flat)) {
-      stressors <- sp$ca$stressors
+      stressors <- sp$curve$stressors
       return(sprintf(
         paste(
-          "Concentration addition needs dose-response curves that decrease with dose;",
+          "%s needs dose-response curves that decrease with dose;",
           "the one fitted to %s alone does not."
         ),
+        if (identical(sp$curve$model, "CA")) {
+          "Concentration addition"
+        } else {
+          "Bliss independence from dose-response curves"
+        },
         format_items(quote_items(stressors[flat]))
       ))
     }
   }
   NULL
+}
+
+# Means in subset order (the reference, each stressor alone, ..., the
+# combination last), relative to the reference, with the single stressors
+# taken from the curves: for the rescaled Bliss interaction of a curve-based
+# contrast.
+curve_bliss_means <- function(mu, sp, m, n_subsets) {
+  W <- matrix(mu / mu[[1L]], nrow = 1L)
+  curves <- contrast_curves(W, sp)
+  out <- matrix(NA_real_, nrow = 1L, ncol = n_subsets)
+  out[, 1L] <- 1
+  for (i in seq_len(m)) {
+    out[, 1L + i] <- curve_response(curves[[i]], sp$curve$x[[i]], sp$curve$family)
+  }
+  out[, n_subsets] <- W[, ncol(W)]
+  out
+}
+
+# Whether a curve-based contrast evaluates a curve outside the doses of its
+# stressor tested alone, at the point estimate: at the dose of the
+# combination for single effects and Bliss independence; at the dose of each
+# stressor alone that gives the response expected under concentration
+# addition (its dose equivalent) for CA.
+curve_extrapolated <- function(mu, sp) {
+  if (identical(sp$component, "combined")) {
+    return(FALSE)
+  }
+  cv <- sp$curve
+  W <- matrix(mu / mu[[1L]], nrow = 1L)
+  curves <- contrast_curves(W, sp)
+  at <- if (identical(cv$model, "CA") && !identical(sp$component, "single")) {
+    w <- ca_expected(curves, cv$x, cv$family)
+    vapply(curves, function(c1) curve_dose(c1, w, cv$family), numeric(1))
+  } else {
+    cv$x
+  }
+  outside <- vapply(seq_along(at), function(i) {
+    is.finite(at[[i]]) && at[[i]] > 0 &&
+      (at[[i]] < cv$range[[i]][[1L]] * (1 - 1e-8) || at[[i]] > cv$range[[i]][[2L]] * (1 + 1e-8))
+  }, logical(1))
+  any(outside)
 }
 
 # Matrix of means with one column per subset of the set (NA for the subsets
@@ -1602,16 +1772,16 @@ mc_error <- function(p, n_sim) {
 # otherwise.
 boundary_component <- function(null_model, sp, idx, use, m, pred, level, f, df, sc, design) {
   inference <- "boundary test"
-  # The cells of the contrast: those of the set or, for the concentration-
-  # addition interaction, the reference, the doses alone and the combination.
-  ca <- !is.null(sp$ca)
-  cells <- if (ca) sp$cols else idx
-  cell_labels <- if (ca) sp$labels else sc$cell
-  used <- if (ca) seq_along(cells) else use
+  # The cells of the contrast: those of the set or, for a contrast from
+  # dose-response curves, the reference, the doses alone and the combination.
+  curve <- !is.null(sp$curve)
+  cells <- if (curve) sp$cols else idx
+  cell_labels <- if (curve) sp$labels else sc$cell
+  used <- if (curve) seq_along(cells) else use
   target <- if (identical(sp$component, "single")) which(sp$weights == 1) else length(cells)
   boundary_now <- pred$at_boundary[cells[used]]
-  if (ca) {
-    boundary_now[-c(1L, length(used))] <- FALSE
+  if (curve) {
+    boundary_now[-(if (identical(sp$component, "interaction")) c(1L, length(used)) else 1L)] <- FALSE
   }
   at <- used[boundary_now]
   control <- design$spec$control
@@ -1642,7 +1812,7 @@ boundary_component <- function(null_model, sp, idx, use, m, pred, level, f, df, 
   observed_raw <- if (identical(type, "zero")) 0 else 1
   observed <- if (pred$complement) 1 - observed_raw else observed_raw
   others <- setdiff(seq_along(cells), target)
-  other_weights <- if (identical(null_model, "DO") || ca) {
+  other_weights <- if (identical(null_model, "DO") || curve) {
     rep(1, length(others))
   } else {
     sp$weights[others]
@@ -1668,8 +1838,8 @@ boundary_component <- function(null_model, sp, idx, use, m, pred, level, f, df, 
     return(empty_values("not_estimable", pred$sim_problem(), level, inference))
   }
   expected_of <- function(M) {
-    if (ca) {
-      M[, 1L] * ca_expected(ca_curves(M / M[, 1L], sp), sp$ca$x)
+    if (curve) {
+      M[, 1L] * curve_expected(contrast_curves(M / M[, 1L], sp), sp)
     } else {
       expected_full(M, sp$component, sp$estimand, null_model, m, sp$weights, shape = sp$shape)
     }
@@ -1688,14 +1858,18 @@ boundary_component <- function(null_model, sp, idx, use, m, pred, level, f, df, 
   p_value <- min(1, 2 * mean(prob[ok]))
   mu_obs <- pred$mu[cells]
   mu_obs[[target]] <- observed
-  estimate <- if (ca) {
-    ca_contrast(matrix(mu_obs, nrow = 1L), sp)
+  estimate <- if (curve) {
+    curve_contrast(matrix(mu_obs, nrow = 1L), sp)
   } else {
     contrast_function(null_model, sp, m, use)(matrix(mu_obs[use], nrow = 1L))
   }
   is_interaction <- identical(sp$component, "interaction")
   rescaled <- if (is_interaction && identical(null_model, "BL")) {
-    bliss_rescaled(estimate, matrix(mu_obs, nrow = 1L), m)
+    bliss_rescaled(estimate, if (curve) {
+      curve_bliss_means(mu_obs, sp, m, length(idx))
+    } else {
+      matrix(mu_obs, nrow = 1L)
+    }, m)
   } else {
     NA_real_
   }
@@ -1769,7 +1943,8 @@ overall_estimates <- function(s, per_time, pred, inference, level, f, design,
     if (pred$complement) {
       values$note <- add_note(values$note, "complement")
     }
-    out[[k]] <- estimate_row(s, f, design, "overall", null_model, sp, values)
+    out[[k]] <- estimate_row(s, f, design, "overall", null_model, sp, values,
+                             expected_from = first_rows$expected_from[[k]])
   }
   bind_rows_base(out)
 }
@@ -1938,6 +2113,20 @@ print.must_interactions <- function(x, n = 12L, ...) {
               SAM = "SAM = relative to the reference cell (stress addition)",
               CA = "CA = relative to the reference cell (concentration addition)")
   cat("Scales: ", paste(scales[s$null_models], collapse = "; "), "\n", sep = "")
+  from_curves <- x$estimates$expected_from %in% "curves"
+  if (any(from_curves)) {
+    bl <- from_curves & x$estimates$null_model == "BL"
+    n_bl <- length(unique(paste(x$estimates$context[bl], x$estimates$set_id[bl])))
+    cat(sprintf(
+      "Dose-response curves: %s, fitted to the doses tested alone%s\n",
+      curve_label(if (is.null(s$curve)) "log-logistic" else s$curve),
+      if (n_bl > 0L) {
+        sprintf("; BL from them in %d set(s) without each stressor alone at its dose", n_bl)
+      } else {
+        ""
+      }
+    ))
+  }
   if (!is.null(s$margin)) {
     cat(sprintf(paste("Equivalence margin: +/-%s of the reference cell for the relative",
                       "deviations (`relative`)\n"), format(s$margin)))
@@ -1962,9 +2151,13 @@ print.must_interactions <- function(x, n = 12L, ...) {
       relative = signif(int$relative, 2),
       p_eq_adj = signif(int$p_equivalence_adjusted, 2),
       rescaled = signif(int$rescaled, 2),
+      from = int$expected_from,
       status = int$status,
       stringsAsFactors = FALSE
     )
+    if (!any(show$from %in% "curves")) {
+      show$from <- NULL
+    }
     if (is.null(s$margin)) {
       show$relative <- NULL
       show$p_eq_adj <- NULL

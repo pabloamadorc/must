@@ -13,7 +13,8 @@ estimate_interactions.default <- function(fit, design, null_models = "AD",
                                           correction = "small_sample", n_sim = 10000L,
                                           level = 0.95, p_adjust = "BH", overall = TRUE,
                                           sensitivity = FALSE, seed = NULL, sam_shape = 3.2,
-                                          margin = NULL, df = NULL, data = NULL, ...) {
+                                          margin = NULL, df = NULL, data = NULL,
+                                          curve = "log-logistic", ...) {
   call <- generic_call("estimate_interactions")
   if (missing(design) || !inherits(design, "must_design")) {
     abort_input(sprintf(
@@ -25,7 +26,7 @@ estimate_interactions.default <- function(fit, design, null_models = "AD",
     ), call = call)
   }
   opts <- check_estimate_options(null_models, inference, correction, n_sim, level, p_adjust,
-                                 overall, seed, sam_shape, margin, call = call)
+                                 overall, seed, sam_shape, margin, curve = curve, call = call)
   check_flag(sensitivity, call = call)
   check_choice_sensitivity(opts$null_model_choice, sensitivity, call = call)
   if (!is.null(df)) {

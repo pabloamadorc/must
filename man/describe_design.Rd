@@ -110,13 +110,26 @@ with two or more stressors away from control (and, with
 \code{set_id}, \code{context}, \code{order} (number of stressors), \code{stressors},
 \code{levels} (label of the combined cell), \code{background} (levels of the
 stressors outside the set that are not at control, \code{""} if none),
-\code{net_identifiable}, \code{pure_identifiable} (\code{NA} for two
+\code{net_identifiable} (each stressor alone at its level in the
+combination is in the design), \code{curve_identifiable} (the set can be
+estimated from dose-response curves under concentration addition and
+Bliss independence; see "Ray designs and dose-response curves"),
+\code{pure_identifiable} (\code{NA} for two
 stressors, where net and pure coincide), \code{missing_for_net},
 \code{missing_for_pure}, \code{min_units} (fewest units among the cells needed for
 the net deviation), \code{shared} (\code{TRUE} if the set uses a cell that
 another identifiable set also uses) and \code{confounded} (\code{TRUE} if the set
 involves a stressor applied to whole groups of a \code{groups} column and
-some of its combinations were given to a single group).
+some of its combinations were given to a single group) and \code{ray} (the
+fixed-ratio ray of its combination, \code{NA} if none).
+\item \code{rays}: in a ray design, one row per fixed-ratio mixture: \code{ray},
+\code{context} and the \code{by} columns, \code{stressors}, \code{proportions} (the
+percentage of the total dose of each stressor, in the order of
+\code{stressors}), \code{n_doses} (total doses tested), \code{doses} (their range),
+\code{n_from_cells} (mixtures with each stressor alone at its dose, which
+every null model can analyse) and \code{n_from_curves} (mixtures that only
+concentration addition and Bliss independence can analyse, from the
+dose-response curves). No rows in factorial designs.
 \item \code{groups}: one row per \code{groups} column: \code{group}, \code{n_groups}, \code{between}
 (stressors applied to whole groups), \code{structure} (\code{"blocks"},
 \code{"whole_units"}, \code{"confounded"} or \code{"units"}, see Details),
@@ -158,6 +171,23 @@ cannot separate them.
 Cells shared by several sets (typically the control in designs with several
 doses, or the single-stressor cells of a factorial with several levels)
 make the estimates of those sets correlated.
+
+\strong{Ray designs and dose-response curves.} In a ray design, mixtures are
+tested at fixed proportions of their total dose (a ray) at several total
+doses, and each stressor alone at its own series of doses: most
+combinations of the levels are absent by design, and the doses of a
+mixture rarely match those tested alone. Mixtures whose doses keep the
+same proportions (within 5\%, relative) at two or more total doses form a
+ray; the rays are listed in \code{rays} for the \code{by} groups in which every
+mixture lies on one, and the check \code{"rays"} replaces the list of absent
+combinations. The net deviation of a mixture needs each stressor alone at
+its dose in the mixture, except under concentration addition and Bliss
+independence: when the levels are numeric doses, each stressor of the set
+is above its control in the combination and tested alone (the others at
+the reference) at two or more doses, \code{\link[=estimate_interactions]{estimate_interactions()}} fits a
+dose-response curve to the doses of each stressor alone and takes the
+expectation from the curves (\code{curve_identifiable}). The other null
+models still need the cells.
 
 \strong{Rows shared by several \code{by} groups.} When a control (or another cell)
 is common to several groups, copying it into each group would count its
@@ -243,7 +273,18 @@ ray <- data.frame(
 ray <- ray[rep(seq_len(nrow(ray)), each = 3), ]
 ray_design <- describe_design(ray, c("a", "b"), control = c(a = "0", b = "0"))
 ray_design$sets
-ray_design$missing_cells
+ray_design$rays
+
+# Mixtures at fixed proportions whose doses were not tested alone: only
+# concentration addition and Bliss independence, from dose-response curves
+rays <- data.frame(
+  a = c(0, 1, 3, 10, 0, 0, 0, 1, 2.5, 6, 1.5, 3.75, 9),
+  b = c(0, 0, 0, 0, 4, 12, 40, 1, 2.5, 6, 0.5, 1.25, 3)
+)
+rays <- rays[rep(seq_len(nrow(rays)), each = 3), ]
+ray_mixtures <- describe_design(rays, c("a", "b"), control = c(a = "0", b = "0"))
+ray_mixtures$rays
+ray_mixtures$sets[, c("levels", "net_identifiable", "curve_identifiable", "ray")]
 
 # Temperature applied to whole rooms, one room per temperature: its
 # effects cannot be separated from differences between rooms

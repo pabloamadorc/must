@@ -192,6 +192,9 @@ prediction_engine <- function(grid, X, V, eta, link, n_sim, complement = FALSE,
     boundary_type = rep(NA_character_, n),
     # Cells whose mean cannot be used ("" if it can): see external_problems().
     cell_problem = rep("", n),
+    # Dose-response curves already fitted to the same means (see
+    # contrast_curves()): the sets of a ray design share their doses alone.
+    curve_cache = new.env(parent = emptyenv()),
     sim_problem = function() {
       draws_dev()
       env$problem

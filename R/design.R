@@ -87,13 +87,26 @@
 #'     `set_id`, `context`, `order` (number of stressors), `stressors`,
 #'     `levels` (label of the combined cell), `background` (levels of the
 #'     stressors outside the set that are not at control, `""` if none),
-#'     `net_identifiable`, `pure_identifiable` (`NA` for two
+#'     `net_identifiable` (each stressor alone at its level in the
+#'     combination is in the design), `curve_identifiable` (the set can be
+#'     estimated from dose-response curves under concentration addition and
+#'     Bliss independence; see "Ray designs and dose-response curves"),
+#'     `pure_identifiable` (`NA` for two
 #'     stressors, where net and pure coincide), `missing_for_net`,
 #'     `missing_for_pure`, `min_units` (fewest units among the cells needed for
 #'     the net deviation), `shared` (`TRUE` if the set uses a cell that
 #'     another identifiable set also uses) and `confounded` (`TRUE` if the set
 #'     involves a stressor applied to whole groups of a `groups` column and
-#'     some of its combinations were given to a single group).
+#'     some of its combinations were given to a single group) and `ray` (the
+#'     fixed-ratio ray of its combination, `NA` if none).
+#'   * `rays`: in a ray design, one row per fixed-ratio mixture: `ray`,
+#'     `context` and the `by` columns, `stressors`, `proportions` (the
+#'     percentage of the total dose of each stressor, in the order of
+#'     `stressors`), `n_doses` (total doses tested), `doses` (their range),
+#'     `n_from_cells` (mixtures with each stressor alone at its dose, which
+#'     every null model can analyse) and `n_from_curves` (mixtures that only
+#'     concentration addition and Bliss independence can analyse, from the
+#'     dose-response curves). No rows in factorial designs.
 #'   * `groups`: one row per `groups` column: `group`, `n_groups`, `between`
 #'     (stressors applied to whole groups), `structure` (`"blocks"`,
 #'     `"whole_units"`, `"confounded"` or `"units"`, see Details),
@@ -124,6 +137,23 @@
 #' Cells shared by several sets (typically the control in designs with several
 #' doses, or the single-stressor cells of a factorial with several levels)
 #' make the estimates of those sets correlated.
+#'
+#' **Ray designs and dose-response curves.** In a ray design, mixtures are
+#' tested at fixed proportions of their total dose (a ray) at several total
+#' doses, and each stressor alone at its own series of doses: most
+#' combinations of the levels are absent by design, and the doses of a
+#' mixture rarely match those tested alone. Mixtures whose doses keep the
+#' same proportions (within 5%, relative) at two or more total doses form a
+#' ray; the rays are listed in `rays` for the `by` groups in which every
+#' mixture lies on one, and the check `"rays"` replaces the list of absent
+#' combinations. The net deviation of a mixture needs each stressor alone at
+#' its dose in the mixture, except under concentration addition and Bliss
+#' independence: when the levels are numeric doses, each stressor of the set
+#' is above its control in the combination and tested alone (the others at
+#' the reference) at two or more doses, [estimate_interactions()] fits a
+#' dose-response curve to the doses of each stressor alone and takes the
+#' expectation from the curves (`curve_identifiable`). The other null
+#' models still need the cells.
 #'
 #' **Rows shared by several `by` groups.** When a control (or another cell)
 #' is common to several groups, copying it into each group would count its
@@ -208,7 +238,18 @@
 #' ray <- ray[rep(seq_len(nrow(ray)), each = 3), ]
 #' ray_design <- describe_design(ray, c("a", "b"), control = c(a = "0", b = "0"))
 #' ray_design$sets
-#' ray_design$missing_cells
+#' ray_design$rays
+#'
+#' # Mixtures at fixed proportions whose doses were not tested alone: only
+#' # concentration addition and Bliss independence, from dose-response curves
+#' rays <- data.frame(
+#'   a = c(0, 1, 3, 10, 0, 0, 0, 1, 2.5, 6, 1.5, 3.75, 9),
+#'   b = c(0, 0, 0, 0, 4, 12, 40, 1, 2.5, 6, 0.5, 1.25, 3)
+#' )
+#' rays <- rays[rep(seq_len(nrow(rays)), each = 3), ]
+#' ray_mixtures <- describe_design(rays, c("a", "b"), control = c(a = "0", b = "0"))
+#' ray_mixtures$rays
+#' ray_mixtures$sets[, c("levels", "net_identifiable", "curve_identifiable", "ray")]
 #'
 #' # Temperature applied to whole rooms, one room per temperature: its
 #' # effects cannot be separated from differences between rooms
@@ -236,16 +277,19 @@ describe_design <- function(data, stressors, control, unit = NULL, time = NULL,
   sets <- find_contrast_sets(spec, cells, pools)
   group_info <- analyse_groups(data, spec, keys)
   sets$sets$confounded <- flag_confounded(sets$sets, sets$set_cells, cells, group_info)
+  rays <- find_rays(spec, cells, pools, sets$sets)
+  sets$sets$ray <- rays$set_ray
   checks <- design_checks(spec, keys, cells, missing_cells, sets, group_info,
                           nested = nested_group_labels(data, spec, keys),
                           labels = label_checks(data, spec, cells, pools),
-                          pools = pools)
+                          pools = pools, rays = rays$rays)
   structure(
     list(
       spec = spec,
       cells = cells,
       missing_cells = missing_cells$table,
       sets = sets$sets,
+      rays = rays$rays,
       set_cells = sets$set_cells,
       cell_use = sets$cell_use,
       groups = group_table(group_info),
@@ -780,6 +824,8 @@ find_contrast_sets <- function(spec, cells, pools) {
     present <- !is.na(position)
     size <- lengths(subsets)
     for_net <- size == 0L | size == 1L | size == m
+    curve_ok <- curve_identifiable_set(spec, in_set, level_row, reference, ctx, cells, pools,
+                                       present[[1L]] && present[[length(present)]])
     units <- cells$n_units[position]
     set_id <- sprintf("S%0*d", width, j)
     set_cells[[set_id]] <- data.frame(
@@ -807,6 +853,7 @@ find_contrast_sets <- function(spec, cells, pools) {
       levels = cells$cell[[r]],
       background = if (length(bg) == 0L) "" else make_cell_label(as.list(level_row[bg]), bg),
       net_identifiable = all(present[for_net]),
+      curve_identifiable = curve_ok,
       pure_identifiable = if (m >= 3L) all(present) else NA,
       missing_for_net = paste(labels[for_net & !present], collapse = "; "),
       missing_for_pure = if (m >= 3L) paste(labels[!present], collapse = "; ") else "",
@@ -820,8 +867,8 @@ find_contrast_sets <- function(spec, cells, pools) {
   template <- data.frame(
     set_id = character(), context = character(), order = integer(),
     stressors = character(), levels = character(), background = character(),
-    net_identifiable = logical(), pure_identifiable = logical(),
-    missing_for_net = character(), missing_for_pure = character(),
+    net_identifiable = logical(), curve_identifiable = logical(),
+    pure_identifiable = logical(), missing_for_net = character(), missing_for_pure = character(),
     min_units = integer(), stringsAsFactors = FALSE
   )
   for (b in spec$by) {
@@ -842,6 +889,191 @@ find_contrast_sets <- function(spec, cells, pools) {
     any(n > 1L)
   }, logical(1))
   list(sets = sets, set_cells = set_cells, cell_use = cell_use)
+}
+
+# Whether a set can be estimated from dose-response curves, under
+# concentration addition and Bliss independence: the reference and the
+# combination observed, numeric doses, and each stressor of the set above its
+# control in the combination and tested alone (the others at the reference)
+# at two or more doses above its control.
+curve_identifiable_set <- function(spec, in_set, level_row, reference, ctx, cells, pools,
+                                   has_ends) {
+  if (!has_ends) {
+    return(FALSE)
+  }
+  for (st in in_set) {
+    num <- suppressWarnings(as.numeric(spec$levels[[st]]))
+    ctrl <- suppressWarnings(as.numeric(spec$control[[st]]))
+    if (anyNA(num) || is.na(ctrl) ||
+          !isTRUE(suppressWarnings(as.numeric(level_row[[st]])) - ctrl > 0)) {
+      return(FALSE)
+    }
+    alone <- spec$levels[[st]][num - ctrl > 0]
+    labels <- vapply(alone, function(l) {
+      lv <- reference
+      lv[[st]] <- l
+      make_cell_label(as.list(lv), spec$stressors)
+    }, character(1), USE.NAMES = FALSE)
+    if (sum(!is.na(pool_match(labels, ctx, cells, pools))) < 2L) {
+      return(FALSE)
+    }
+  }
+  TRUE
+}
+
+# Fixed-ratio rays: mixtures (cells with two or more stressors above their
+# control, with numeric doses) whose doses keep the same proportions, at two
+# or more total doses. Doses are the differences between the levels and the
+# control; proportions within 5% of each other (relative) are the same ray.
+# Rays are kept for the `by` groups in which every mixture lies on one, that
+# is, ray designs rather than factorials. Returns the rays and, for each set,
+# the ray of its combination.
+find_rays <- function(spec, cells, pools, sets) {
+  template <- data.frame(ray = character(), context = character(), stringsAsFactors = FALSE)
+  for (b in spec$by) {
+    template[[b]] <- character()
+  }
+  template <- cbind(template, data.frame(
+    stressors = character(), proportions = character(), n_doses = integer(),
+    doses = character(), n_from_cells = integer(), n_from_curves = integer(),
+    stringsAsFactors = FALSE
+  ))
+  none <- list(rays = template, set_ray = rep(NA_character_, nrow(sets)))
+  ctrl <- suppressWarnings(as.numeric(spec$control[spec$stressors]))
+  mixtures <- which(cells$n_stressed >= 2L & !cells$context %in% pools$shared)
+  if (length(mixtures) == 0L || anyNA(ctrl)) {
+    return(none)
+  }
+  info <- lapply(mixtures, function(r) {
+    level <- vapply(spec$stressors, function(st) cells[[st]][[r]], character(1))
+    away <- spec$stressors[level != spec$control[spec$stressors]]
+    dose <- suppressWarnings(as.numeric(level[away])) - ctrl[match(away, spec$stressors)]
+    if (anyNA(dose) || any(dose <= 0)) {
+      return(NULL)
+    }
+    list(r = r, context = cells$context[[r]], away = away, dose = dose,
+         share = dose / sum(dose), total = sum(dose))
+  })
+  # Mixtures that are not doses of numbers above the control rule rays out of
+  # their group.
+  bad_contexts <- unique(cells$context[mixtures[vapply(info, is.null, logical(1))]])
+  info <- info[!vapply(info, is.null, logical(1))]
+  groups <- list()
+  for (it in info) {
+    key <- paste(it$context, paste(it$away, collapse = " x "), sep = "|")
+    found <- 0L
+    for (g in seq_along(groups)) {
+      if (identical(groups[[g]]$key, key) &&
+            all(abs(log(it$share / groups[[g]]$share)) < 0.05)) {
+        found <- g
+        break
+      }
+    }
+    if (found == 0L) {
+      groups[[length(groups) + 1L]] <- list(key = key, context = it$context, away = it$away,
+                                            share = it$share, rows = it$r, total = it$total)
+    } else {
+      groups[[found]]$rows <- c(groups[[found]]$rows, it$r)
+      groups[[found]]$total <- c(groups[[found]]$total, it$total)
+    }
+  }
+  is_ray <- vapply(groups, function(g) length(unique(signif(g$total, 8))) >= 2L, logical(1))
+  # Groups with a mixture off every ray are not ray designs.
+  off <- unique(vapply(groups[!is_ray], `[[`, character(1), "context"))
+  keep <- is_ray & !vapply(groups, function(g) g$context %in% c(off, bad_contexts), logical(1))
+  groups <- groups[keep]
+  if (length(groups) == 0L) {
+    return(none)
+  }
+  order_key <- order(vapply(groups, `[[`, character(1), "key"),
+                     vapply(groups, function(g) g$share[[1L]], numeric(1)), method = "radix")
+  groups <- groups[order_key]
+  width <- max(1L, nchar(length(groups)))
+  ids <- sprintf("R%0*d", width, seq_along(groups))
+  main <- sets$background == "" & sets$order >= 2L
+  in_ray <- lapply(groups, function(g) {
+    main & sets$context == g$context & sets$levels %in% cells$cell[g$rows]
+  })
+  set_ray <- rep(NA_character_, nrow(sets))
+  for (k in seq_along(groups)) {
+    set_ray[in_ray[[k]]] <- ids[[k]]
+  }
+  rows <- lapply(seq_along(groups), function(k) {
+    g <- groups[[k]]
+    in_ray <- in_ray[[k]]
+    from_cells <- sum(sets$net_identifiable[in_ray])
+    from_curves <- sum(!sets$net_identifiable[in_ray] & sets$curve_identifiable[in_ray])
+    row <- data.frame(ray = ids[[k]], context = g$context, stringsAsFactors = FALSE)
+    first <- g$rows[[1L]]
+    for (b in spec$by) {
+      row[[b]] <- cells[[b]][[first]]
+    }
+    span <- range(g$total)
+    cbind(row, data.frame(
+      stressors = paste(g$away, collapse = " x "),
+      proportions = paste(trimws(formatC(100 * g$share, digits = 3, format = "fg")),
+                          collapse = ":"),
+      n_doses = length(g$rows),
+      doses = paste(vapply(span, function(v) format(signif(v, 4)), character(1)),
+                    collapse = "-"),
+      n_from_cells = from_cells, n_from_curves = from_curves,
+      stringsAsFactors = FALSE
+    ))
+  })
+  list(rays = bind_rows_base(rows, template), set_ray = set_ray)
+}
+
+# The message of the rays check: the rays, and which null models apply to
+# their mixtures.
+ray_message <- function(rays, sets, missing_cells) {
+  same <- length(unique(rays$stressors)) == 1L
+  labels <- if (same) rays$proportions else paste(rays$stressors, rays$proportions)
+  listed <- format_items(labels, max = 6L)
+  n_mix <- sum(rays$n_doses)
+  from_cells <- sum(rays$n_from_cells)
+  from_curves <- sum(rays$n_from_curves)
+  n_doses <- unique(rays$n_doses)
+  text <- sprintf(
+    paste(
+      "The mixtures form %d fixed-ratio %s%s (%s)%s: a ray design, in which",
+      "most combinations of the levels are not part of the design%s."
+    ),
+    nrow(rays), plural(nrow(rays), "ray", "rays"),
+    if (same) sprintf(" of %s", gsub(" x ", ":", rays$stressors[[1L]], fixed = TRUE)) else "",
+    listed,
+    if (length(n_doses) == 1L) sprintf(", each at %d doses", n_doses) else "",
+    if (missing_cells$enumerated && nrow(missing_cells$table) > 0L) {
+      sprintf(" (%d of the %d combinations are absent)", nrow(missing_cells$table),
+              missing_cells$n_full)
+    } else {
+      ""
+    }
+  )
+  apply_text <- if (from_cells == n_mix) {
+    " Every mixture has each stressor tested alone at its dose: all null models apply."
+  } else if (from_cells == 0L && from_curves == n_mix) {
+    sprintf(paste(
+      " None of the %d mixtures has each stressor tested alone at its dose: they can",
+      "be analysed only under concentration addition and Bliss independence, from",
+      "dose-response curves fitted to the doses tested alone."
+    ), n_mix)
+  } else {
+    sprintf(
+      paste(
+        " %d of the %d mixtures have each stressor tested alone at its dose and can be",
+        "analysed under every null model; %d only under concentration addition and",
+        "Bliss independence, from dose-response curves fitted to the doses tested",
+        "alone%s."
+      ),
+      from_cells, n_mix, from_curves,
+      if (n_mix - from_cells - from_curves > 0L) {
+        sprintf("; %d under none (see `sets`)", n_mix - from_cells - from_curves)
+      } else {
+        ""
+      }
+    )
+  }
+  paste0(text, apply_text)
 }
 
 count_cell_use <- function(sets, set_cells, cells) {
@@ -1141,7 +1373,7 @@ label_checks <- function(data, spec, cells, pools) {
 
 design_checks <- function(spec, keys, cells, missing_cells, sets, group_info = list(),
                           nested = list(), labels = list(),
-                          pools = context_pools(cells, spec)) {
+                          pools = context_pools(cells, spec), rays = NULL) {
   out <- list()
   add <- function(check, severity, message) {
     out[[length(out) + 1L]] <<- data.frame(
@@ -1287,8 +1519,18 @@ design_checks <- function(spec, keys, cells, missing_cells, sets, group_info = l
       }
     }
   }
+  # Fixed-ratio rays: in a ray design most combinations of the levels are
+  # absent by design.
+  ray_contexts <- if (is.null(rays)) character() else unique(rays$context)
+  if (length(ray_contexts) > 0L) {
+    add("rays", "info", ray_message(rays, sets$sets, missing_cells))
+  }
+  missing_contexts <- unique(missing_cells$table$context)
   # Missing combinations
-  if (!missing_cells$enumerated) {
+  if (missing_cells$enumerated && length(ray_contexts) > 0L &&
+        all(missing_contexts %in% ray_contexts)) {
+    # Explained by the rays.
+  } else if (!missing_cells$enumerated) {
     add("missing_combinations", "info", sprintf(
       "The full factorial has %s combinations; missing combinations were not listed.",
       format(missing_cells$n_full, big.mark = ",")
@@ -1306,20 +1548,43 @@ design_checks <- function(spec, keys, cells, missing_cells, sets, group_info = l
   }
   # Identifiable sets
   ok <- sets$sets[sets$sets$net_identifiable, , drop = FALSE]
-  if (nrow(ok) == 0L) {
+  curve_only <- sum(!sets$sets$net_identifiable & sets$sets$curve_identifiable)
+  if (nrow(ok) == 0L && curve_only == 0L) {
     add("identifiable_sets", "problem", paste(
       "No group of cells identifies an interaction. Each interaction needs, in",
       "the same `by` group (or among the rows shared with it), the control,",
-      "each stressor alone and their combination."
+      "each stressor alone and their combination; under concentration addition",
+      "and Bliss independence, instead of each stressor alone at its level, two",
+      "or more numeric doses of each stressor alone."
+    ))
+  } else if (nrow(ok) == 0L) {
+    add("identifiable_sets", "info", sprintf(
+      paste(
+        "No combination has each stressor tested alone at its level, so AD, MU, DO",
+        "and SAM cannot be estimated. %d contrast set(s) can be estimated under",
+        "concentration addition (CA) and Bliss independence (BL), from dose-response",
+        "curves fitted to the doses of each stressor tested alone (see",
+        "`sets$curve_identifiable`)."
+      ),
+      curve_only
     ))
   } else {
     by_order <- table(ok$order)
     pieces <- sprintf("%d with %s stressors", as.integer(by_order), names(by_order))
     n_bg <- sum(nzchar(ok$background))
     add("identifiable_sets", "info", sprintf(
-      "Identifiable contrast sets (net deviation): %s%s.", paste(pieces, collapse = "; "),
+      "Identifiable contrast sets (net deviation): %s%s.%s", paste(pieces, collapse = "; "),
       if (n_bg > 0L) {
         sprintf(" (%d of them with other stressors away from control)", n_bg)
+      } else {
+        ""
+      },
+      if (curve_only > 0L) {
+        sprintf(paste(
+          " %d more lack a stressor tested alone at its level and can be estimated",
+          "only under concentration addition (CA) and Bliss independence (BL), from",
+          "dose-response curves (see `sets$curve_identifiable`)."
+        ), curve_only)
       } else {
         ""
       }
@@ -1452,10 +1717,21 @@ print.must_design <- function(x, ...) {
     if (is.null(spec$groups)) "none" else paste(spec$groups, collapse = ", ")
   ))
   ok <- x$sets[x$sets$net_identifiable, , drop = FALSE]
+  n_curve <- sum(!x$sets$net_identifiable & x$sets$curve_identifiable %in% TRUE)
   cat(sprintf(
-    "Contrast sets: %d candidate(s), %d identifiable%s\n", nrow(x$sets), nrow(ok),
+    "Contrast sets: %d candidate(s), %d identifiable%s%s\n", nrow(x$sets), nrow(ok),
+    if (n_curve > 0L) sprintf(", %d more from dose-response curves (CA, BL)", n_curve) else "",
     if (identical(spec$background, "all")) "; other stressors at control or not" else ""
   ))
+  if (!is.null(x$rays) && nrow(x$rays) > 0L) {
+    same <- length(unique(x$rays$stressors)) == 1L
+    cat(sprintf(
+      "Rays: %d fixed-ratio mixture(s)%s (%s)\n", nrow(x$rays),
+      if (same) sprintf(" of %s", gsub(" x ", ":", x$rays$stressors[[1L]], fixed = TRUE)) else "",
+      format_items(if (same) x$rays$proportions else paste(x$rays$stressors, x$rays$proportions),
+                   max = 6L)
+    ))
+  }
   cat("Checks:\n")
   print_checks(x$checks)
   invisible(x)

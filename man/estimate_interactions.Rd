@@ -22,6 +22,7 @@ estimate_interactions(fit, ...)
   sam_shape = 3.2,
   margin = NULL,
   n_boot = 999L,
+  curve = "log-logistic",
   ...
 )
 
@@ -41,6 +42,7 @@ estimate_interactions(fit, ...)
   margin = NULL,
   df = NULL,
   data = NULL,
+  curve = "log-logistic",
   ...
 )
 }
@@ -126,6 +128,14 @@ negligible is a scientific decision, to be declared before the analysis.}
 \item{n_boot}{Number of resamples for \code{inference = "resampling"} (at
 least 99). Default 999.}
 
+\item{curve}{Dose-response curve fitted to the doses of each stressor
+tested alone, for concentration addition and, in sets without each
+stressor alone at its dose, Bliss independence: \code{"log-logistic"}
+(default; two parameters, from 1 down to 0), \code{"log-logistic-lower"}
+(with a lower limit, for responses that level off above zero at high
+doses), \code{"weibull"} or \code{"weibull-lower"} (see "Dose-response curves and
+ray designs").}
+
 \item{design}{For a model fitted outside must: the output of
 \code{\link[=describe_design]{describe_design()}} for the data the model was fitted to. Its stressors,
 control levels, \code{time}, \code{by}, \code{baseline}, \code{max_order} and \code{background}
@@ -159,6 +169,12 @@ outside the set): what is estimated.
 \item \code{null_model} (\code{"AD"}, \code{"MU"}, \code{"DO"}, \code{"BL"}, \code{"SAM"}, \code{"CA"}) and
 \code{scale} (\code{"response"}, \code{"log(response)"} or \code{"response / control"}):
 what "no interaction" means and on which scale.
+\item \code{expected_from}: where the expectation of the null model comes from,
+\code{"cells"} (the means of each stressor alone at its level in the
+combination) or \code{"curves"} (dose-response curves fitted to the doses
+of each stressor tested alone: always for CA; for BL in sets without
+each stressor alone at its dose, whose single effects then also come
+from the curves). See "Dose-response curves and ray designs".
 \item \code{component}: \code{"single"} (one stressor alone vs the reference cell;
 its name in \code{stressor}), \code{"expected"} (the combined effect that the
 null model expects from the single effects; see Details),
@@ -198,7 +214,9 @@ single expected value; \code{"reference_not_positive"} when the relative
 deviation cannot be computed because the reference mean (or one of its
 draws) is not positive; \code{"equivalence_not_tested"} when the closest
 means at the margin could not be found (see "Equivalence");
-\code{"confounded_with_groups"} for the sets flagged
+\code{"curve_extrapolated"} when a dose-response curve is evaluated outside
+the doses of its stressor tested alone (see "Dose-response curves and
+ray designs"); \code{"confounded_with_groups"} for the sets flagged
 in \code{sets$confounded} by \code{\link[=describe_design]{describe_design()}}; \code{"complement"} for
 responses analysed as 1 - p; \code{"joint_over_times"} for the resampling
 test of all times together; \code{"resampling_not_available"} for a net
@@ -427,20 +445,61 @@ relative response w at which
 \eqn{EC_i(w)}{ECi(w)} is the dose of stressor i alone that gives w (Loewe
 1953; Tang et al. 2015, eq. 2). Doses are the differences between the
 levels and the control, so the stressor columns must hold numbers.
-\eqn{EC_i}{ECi} comes from a two-parameter log-logistic curve,
-\eqn{w = 1 / (1 + (x / EC_{50})^b)}{w = 1 / (1 + (x / EC50)^b)}, fitted by
-least squares to the relative responses at every dose of the stressor
-tested alone, with the other stressors at the reference. At least two such
-doses are needed, so CA is \code{"not_defined"} in two-level factorials. The
-curves are refitted in each simulation draw, so their uncertainty enters
-the intervals. A curve that does not decrease with dose makes the
-interaction \code{"not_applicable"}; in single draws it is taken as no dose
-equivalent. Doses tested alone with only zeros keep their means at the
-boundary and still inform the curves.
+\eqn{EC_i}{ECi} comes from a dose-response curve fitted by least squares
+to the relative responses at every dose of the stressor tested alone, with
+the other stressors at the reference (by default the two-parameter
+log-logistic \eqn{w = 1 / (1 + (x / EC_{50})^b)}{w = 1 / (1 + (x /
+EC50)^b)}; see \code{curve} and "Dose-response curves and ray designs"). At
+least two such doses are needed (three for a curve with a lower limit),
+so CA is \code{"not_defined"} in two-level factorials. The curves are refitted
+in each simulation draw, so their uncertainty enters the intervals. A
+curve that does not decrease with dose makes the interaction
+\code{"not_applicable"}; in single draws it is taken as no dose equivalent.
+Doses tested alone with only zeros keep their means at the boundary and
+still inform the curves.
 
 Both models give only the net interaction (the pure interaction of three or
 more stressors is \code{"not_defined"}), and their single and combined effects
 are those of BL.
+}
+
+\section{Dose-response curves and ray designs}{
+
+Each stressor's curve gives its response relative to the reference cell
+at dose x (the level minus the control), \eqn{w(x) = c + (1 - c) F(\alpha
++ \beta \log x)}{w(x) = c + (1 - c) F(alpha + beta log(x))}, with F the
+logistic distribution function (\code{"log-logistic"}, LL.2 and LL.3u in the
+drc package; Ritz et al. 2015) or \eqn{\exp(-\exp(-\eta))}{exp(-exp(-eta))}
+(\code{"weibull"}, the Weibull curve of type 1, W1.2 and W1.3u in drc), and c
+the lower limit: 0, or fitted between 0 and 1 by the curves with a lower
+limit (\code{"-lower"}), for responses that level off above zero at high doses
+(the growth of a plant, the activity of an enzyme). A two-parameter curve
+fitted to such a response falls to zero, so concentration addition then
+expects too low a response at high doses and finds spurious antagonism.
+Under concentration addition, a stressor whose curve never falls to the
+response w (w at or below its lower limit) contributes no dose
+equivalent at w.
+
+The curves also let concentration addition and Bliss independence
+estimate mixtures without each stressor tested alone at its dose in the
+mixture, as in ray designs (fixed-ratio mixtures at several total doses;
+see "Ray designs and dose-response curves" in \code{\link[=describe_design]{describe_design()}}), when
+the levels are numeric doses and each stressor was tested alone at two or
+more doses. Under BL, the relative responses of the stressors alone at
+their doses in the mixture then come from the curves: the single effects
+are the curves at those doses, minus 1, and the expectation is their
+product. The other null models need the observed cells (Madge Pimentel et
+al. 2025), so they are not estimated in those sets, and BL keeps the cells
+where the design has them: \code{expected_from} says which. A curve-based
+expectation borrows strength from the other doses through the shape of
+the curve, so it is only as good as the fit of that curve; the note
+\code{"curve_extrapolated"} marks the rows that evaluate a curve outside the
+doses tested alone: below the lowest dose or above the highest, at the
+doses of the mixture (single effects and BL) or at the dose equivalents of
+the response expected under CA. In the acifluorfen and diquat mixtures of
+the drc data set \code{acidiq} (seven rays), the CA expectations from the
+curves with a lower limit differed from those of drc's curves by 0.015 on
+average on the relative scale, and both analyses found antagonism.
 }
 
 \section{Equivalence}{
@@ -730,6 +789,10 @@ Lakens, D., Scheel, A. M., & Isager, P. M. (2018). Equivalence testing
 for psychological research: A tutorial. \emph{Advances in Methods and
 Practices in Psychological Science}, 1(2), 259–269.
 \doi{10.1177/2515245918770963}
+
+Ritz, C., Baty, F., Streibig, J. C., & Gerhard, D. (2015). Dose-response
+analysis using R. \emph{PLOS ONE}, 10(12), e0146021.
+\doi{10.1371/journal.pone.0146021}
 
 Satterthwaite, F. E. (1946). An approximate distribution of estimates of
 variance components. \emph{Biometrics Bulletin}, 2(6), 110–114.

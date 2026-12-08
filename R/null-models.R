@@ -78,104 +78,260 @@ sam_expected <- function(W, shape) {
   sam_survival(rowSums(stress), shape)
 }
 
-# Concentration addition (Loewe additivity) -------------------------------------
+# Dose-response curves of the stressors alone -----------------------------------
 #
-# Each stressor has a dose-response curve relative to the reference cell,
-# here a two-parameter log-logistic w(x) = 1 / (1 + (x / EC50)^b), that is
-# plogis(alpha + beta * log(x)) with beta = -b < 0 and alpha = b * log(EC50),
-# fitted to the relative responses at the doses tested alone. Under
-# concentration addition, the combination of doses x_i has the relative
-# response w at which sum_i x_i / EC_i(w) = 1, with EC_i(w) the dose of
-# stressor i alone that gives w (Loewe 1953; Tang et al. 2015, eq. 2).
+# The relative response of a stressor alone at dose x (its mean divided by
+# that of the reference cell) follows
+#   w(x) = c + (1 - c) F(alpha + beta * log(x)),
+# with F the logistic distribution function ("log-logistic"; LL.2 and LL.3u
+# in drc) or the Gumbel one, exp(-exp(-eta)) ("weibull", the Weibull curve of
+# type 1; W1.2 and W1.3u in drc), beta < 0 for a curve that decreases with
+# dose and c its lower limit: 0, or fitted in [0, 1) for the curves with a
+# lower limit ("-lower"), whose response levels off above zero. A curve is a
+# matrix with columns alpha, beta and lower, one row per evaluation (the
+# point estimate or a simulation draw).
 
-# Least-squares fit of plogis(alpha + beta * u) to the rows of W (one row
-# per evaluation, one column per dose; u = log(dose)): Gauss-Newton with
-# Levenberg damping, vectorised over rows. Returns the matrix (alpha, beta).
-fit_loglogistic <- function(W, u) {
+curve_families <- function() {
+  c("log-logistic", "log-logistic-lower", "weibull", "weibull-lower")
+}
+
+curve_has_lower <- function(family) {
+  endsWith(family, "-lower")
+}
+
+# Fewest doses alone that a curve of each family needs: one per parameter.
+curve_min_doses <- function(family) {
+  if (curve_has_lower(family)) 3L else 2L
+}
+
+curve_link <- function(family) {
+  if (startsWith(family, "weibull")) "gumbel" else "logistic"
+}
+
+curve_label <- function(family) {
+  switch(family,
+         "log-logistic" = "two-parameter log-logistic",
+         "log-logistic-lower" = "three-parameter log-logistic (with a lower limit)",
+         "weibull" = "two-parameter Weibull",
+         "weibull-lower" = "three-parameter Weibull (with a lower limit)")
+}
+
+curve_cdf <- function(eta, link) {
+  if (identical(link, "logistic")) stats::plogis(eta) else exp(-exp(-eta))
+}
+
+# Derivative of curve_cdf() with respect to eta.
+curve_pdf <- function(eta, link) {
+  if (identical(link, "logistic")) {
+    p <- stats::plogis(eta)
+    p * (1 - p)
+  } else {
+    exp(-eta - exp(-eta))
+  }
+}
+
+curve_quantile <- function(p, link) {
+  if (identical(link, "logistic")) stats::qlogis(p) else -log(-log(p))
+}
+
+# Least-squares fit of a curve to the rows of W (one row per evaluation, one
+# column per dose; u = log(dose)): Gauss-Newton with Levenberg damping,
+# vectorised over rows. Returns the matrix (alpha, beta, lower).
+fit_curve <- function(W, u, family = "log-logistic") {
   W <- as.matrix(W)
+  link <- curve_link(family)
   n <- nrow(W)
   U <- matrix(u, nrow = n, ncol = length(u), byrow = TRUE)
   ok <- is.finite(W)
-  # Start: least squares of the logits of the bounded responses on log dose.
-  z <- stats::qlogis(pmin(pmax(W, 0.02), 0.98))
-  z[!ok] <- 0
   wt <- ok * 1
-  sw <- rowSums(wt)
-  ub <- rowSums(wt * U) / sw
-  zb <- rowSums(wt * z) / sw
-  sxx <- rowSums(wt * (U - ub)^2)
-  beta <- rowSums(wt * (U - ub) * (z - zb)) / sxx
-  beta[!is.finite(beta)] <- 0
-  alpha <- zb - beta * ub
   W0 <- W
   W0[!ok] <- 0
-  sse <- function(a, b) {
-    p <- stats::plogis(a + b * U)
+  # Start: least squares of the linearised responses on log dose, for a
+  # lower limit (0, or the best of three guesses below the smallest response).
+  linearised <- function(lower) {
+    Z <- (W - lower) / (1 - lower)
+    z <- curve_quantile(pmin(pmax(Z, 0.02), 0.98), link)
+    z[!ok] <- 0
+    sw <- rowSums(wt)
+    ub <- rowSums(wt * U) / sw
+    zb <- rowSums(wt * z) / sw
+    sxx <- rowSums(wt * (U - ub)^2)
+    beta <- rowSums(wt * (U - ub) * (z - zb)) / sxx
+    beta[!is.finite(beta)] <- 0
+    cbind(alpha = zb - beta * ub, beta = beta, lower = lower)
+  }
+  sse <- function(a, b, lower) {
+    p <- lower + (1 - lower) * curve_cdf(a + b * U, link)
     rowSums(wt * (W0 - p)^2)
   }
-  current <- sse(alpha, beta)
+  start <- linearised(numeric(n))
+  if (curve_has_lower(family)) {
+    smallest <- apply(ifelse(ok, W, Inf), 1L, min)
+    smallest <- pmin(pmax(smallest, 0), 0.9)
+    best <- sse(start[, 1L], start[, 2L], start[, 3L])
+    for (share in c(0.5, 0.9)) {
+      guess <- linearised(share * smallest)
+      value <- sse(guess[, 1L], guess[, 2L], guess[, 3L])
+      better <- is.finite(value) & value < best
+      start[better, ] <- guess[better, ]
+      best[better] <- value[better]
+    }
+  }
+  alpha <- start[, 1L]
+  beta <- start[, 2L]
+  lower <- start[, 3L]
+  current <- sse(alpha, beta, lower)
   lambda <- rep(1e-3, n)
-  for (iter in seq_len(100L)) {
-    p <- stats::plogis(alpha + beta * U)
-    g <- p * (1 - p) * wt
-    r <- W0 - p
-    a11 <- rowSums(g^2)
-    a12 <- rowSums(g^2 * U)
-    a22 <- rowSums(g^2 * U^2)
-    b1 <- rowSums(g * r)
-    b2 <- rowSums(g * r * U)
-    d11 <- a11 * (1 + lambda) + 1e-12
-    d22 <- a22 * (1 + lambda) + 1e-12
-    det <- d11 * d22 - a12^2
-    step_a <- (d22 * b1 - a12 * b2) / det
-    step_b <- (d11 * b2 - a12 * b1) / det
+  free_lower <- curve_has_lower(family)
+  for (iter in seq_len(if (free_lower) 200L else 100L)) {
+    eta <- alpha + beta * U
+    g <- curve_pdf(eta, link) * (1 - lower) * wt
+    r <- W0 - lower - (1 - lower) * curve_cdf(eta, link)
+    if (!free_lower) {
+      a11 <- rowSums(g^2)
+      a12 <- rowSums(g^2 * U)
+      a22 <- rowSums(g^2 * U^2)
+      b1 <- rowSums(g * r)
+      b2 <- rowSums(g * r * U)
+      d11 <- a11 * (1 + lambda) + 1e-12
+      d22 <- a22 * (1 + lambda) + 1e-12
+      det <- d11 * d22 - a12^2
+      step_a <- (d22 * b1 - a12 * b2) / det
+      step_b <- (d11 * b2 - a12 * b1) / det
+      step_c <- numeric(n)
+    } else {
+      h <- (1 - curve_cdf(eta, link)) * wt
+      gu <- g * U
+      a11 <- rowSums(g^2) * (1 + lambda) + 1e-12
+      a22 <- rowSums(gu^2) * (1 + lambda) + 1e-12
+      a33 <- rowSums(h^2) * (1 + lambda) + 1e-12
+      a12 <- rowSums(g * gu)
+      a13 <- rowSums(g * h)
+      a23 <- rowSums(gu * h)
+      b1 <- rowSums(g * r)
+      b2 <- rowSums(gu * r)
+      b3 <- rowSums(h * r)
+      # Cramer's rule for the 3 x 3 damped normal equations.
+      det <- a11 * (a22 * a33 - a23^2) - a12 * (a12 * a33 - a23 * a13) +
+        a13 * (a12 * a23 - a22 * a13)
+      step_a <- (b1 * (a22 * a33 - a23^2) - a12 * (b2 * a33 - a23 * b3) +
+                   a13 * (b2 * a23 - a22 * b3)) / det
+      step_b <- (a11 * (b2 * a33 - a23 * b3) - b1 * (a12 * a33 - a23 * a13) +
+                   a13 * (a12 * b3 - b2 * a13)) / det
+      step_c <- (a11 * (a22 * b3 - b2 * a23) - a12 * (a12 * b3 - b2 * a13) +
+                   b1 * (a12 * a23 - a22 * a13)) / det
+    }
     step_a[!is.finite(step_a)] <- 0
     step_b[!is.finite(step_b)] <- 0
-    trial <- sse(alpha + step_a, beta + step_b)
+    step_c[!is.finite(step_c)] <- 0
+    new_lower <- if (free_lower) pmin(pmax(lower + step_c, 0), 0.99) else lower
+    trial <- sse(alpha + step_a, beta + step_b, new_lower)
     better <- is.finite(trial) & trial <= current
     alpha[better] <- alpha[better] + step_a[better]
     beta[better] <- beta[better] + step_b[better]
+    lower[better] <- new_lower[better]
     current[better] <- trial[better]
     lambda <- ifelse(better, lambda / 10, lambda * 10)
-    if (all(abs(step_a) + abs(step_b) < 1e-10 | lambda > 1e10)) {
+    if (all(abs(step_a) + abs(step_b) + abs(step_c) < 1e-10 | lambda > 1e10)) {
       break
     }
   }
-  cbind(alpha = alpha, beta = beta)
+  cbind(alpha = alpha, beta = beta, lower = lower)
 }
 
-# Relative response of a combination under concentration addition. `curves`
-# is a list with one (alpha, beta) matrix per stressor (rows: evaluations)
-# and `x` the doses of the combination. Curves that do not decrease with dose
-# (beta >= 0) contribute no dose equivalent. The root of
-# sum_i x_i exp((t - alpha_i) / -beta_i) = 1 in t = logit(w) is found by
-# bisection, vectorised over rows.
-ca_expected <- function(curves, x) {
+# The two-parameter log-logistic curve, as (alpha, beta).
+fit_loglogistic <- function(W, u) {
+  fit_curve(W, u, "log-logistic")[, c("alpha", "beta"), drop = FALSE]
+}
+
+curve_lower <- function(cv) {
+  if (ncol(cv) >= 3L) unname(cv[, 3L]) else numeric(nrow(cv))
+}
+
+# Relative response of a curve at dose x (> 0), for each row.
+curve_response <- function(cv, x, family = "log-logistic") {
+  lower <- curve_lower(cv)
+  unname(lower + (1 - lower) * curve_cdf(cv[, 1L] + cv[, 2L] * log(x), curve_link(family)))
+}
+
+# Dose at which a curve gives the relative response w (one per row): Inf
+# where the curve does not decrease or never falls to w (w at or below its
+# lower limit), 0 where w is at or above 1.
+curve_dose <- function(cv, w, family = "log-logistic") {
+  lower <- curve_lower(cv)
+  z <- (w - lower) / (1 - lower)
+  out <- rep(Inf, length(z))
+  inside <- is.finite(z) & z > 0 & z < 1 & is.finite(cv[, 2L]) & cv[, 2L] < 0
+  out[inside] <- exp((curve_quantile(z[inside], curve_link(family)) - cv[inside, 1L]) /
+                       cv[inside, 2L])
+  out[is.finite(z) & z >= 1] <- 0
+  out
+}
+
+# Concentration addition (Loewe additivity) -------------------------------------
+#
+# Under concentration addition, the combination of doses x_i has the relative
+# response w at which sum_i x_i / EC_i(w) = 1, with EC_i(w) the dose of
+# stressor i alone that gives w (Loewe 1953; Tang et al. 2015, eq. 2).
+# Stressors whose curve does not decrease, or never falls to w (w at or below
+# its lower limit), contribute no dose equivalent at w. The root is found in
+# t = logit(w) by bisection, vectorised over rows; the sum decreases with w
+# falling, so the root lies above the smallest lower limit.
+ca_expected <- function(curves, x, family = "log-logistic") {
   n <- nrow(curves[[1L]])
+  link <- curve_link(family)
   h <- function(t) {
     total <- numeric(n)
+    w <- stats::plogis(t)
+    w_c <- stats::plogis(-t)
     for (i in seq_along(curves)) {
       a <- curves[[i]][, 1L]
       b <- curves[[i]][, 2L]
-      active <- is.finite(a) & is.finite(b) & b < 0
+      lower <- curve_lower(curves[[i]])
+      active <- is.finite(a) & is.finite(b) & b < 0 & w > lower
       term <- numeric(n)
-      term[active] <- x[[i]] * exp((t[active] - a[active]) / -b[active])
+      if (any(active)) {
+        no_lower <- all(lower[active] == 0)
+        q <- if (identical(link, "logistic") && no_lower) {
+          t[active]
+        } else if (no_lower) {
+          # -log(-log(w)), with -log(w) = log(1 + exp(-t))
+          -log(log1p(exp(-t[active])))
+        } else if (identical(link, "logistic")) {
+          # logit((w - c) / (1 - c)) = log(w - c) - log(1 - w)
+          log(w[active] - lower[active]) - log(w_c[active])
+        } else {
+          # -log(-log((w - c) / (1 - c)))
+          -log(log(1 - lower[active]) - log(w[active] - lower[active]))
+        }
+        term[active] <- x[[i]] * exp((q - a[active]) / -b[active])
+      }
       total <- total + term
     }
     total - 1
   }
-  lower <- rep(-60, n)
+  low <- rep(-60, n)
   upper <- rep(60, n)
   for (iter in seq_len(60L)) {
-    mid <- (lower + upper) / 2
+    mid <- (low + upper) / 2
     above <- h(mid) > 0
     upper[above] <- mid[above]
-    lower[!above] <- mid[!above]
+    low[!above] <- mid[!above]
   }
-  w <- stats::plogis((lower + upper) / 2)
+  w <- stats::plogis((low + upper) / 2)
   decreasing <- lapply(curves, function(cv) is.finite(cv[, 2L]) & cv[, 2L] < 0)
   w[!Reduce(`|`, decreasing)] <- 1
   w
+}
+
+# Bliss independence from the curves: the product of the relative responses
+# of the stressors alone at their doses in the combination.
+bl_expected <- function(curves, x, family = "log-logistic") {
+  out <- rep(1, nrow(curves[[1L]]))
+  for (i in seq_along(curves)) {
+    out <- out * curve_response(curves[[i]], x[[i]], family)
+  }
+  out
 }
 
 # Bliss independence (Bliss 1939), with the measures of Beppler et al. (2016)
@@ -223,22 +379,54 @@ sam_contrast <- function(M, m, sp) {
   if (identical(sp$component, "expected")) predicted - 1 else W[, length(size)] - predicted
 }
 
-# Log-logistic curves of the stressors of a concentration-addition contrast,
-# from the relative means `W` of the cells of sp$cols (one row per
-# evaluation).
-ca_curves <- function(W, sp) {
-  lapply(seq_along(sp$ca$curve_cols), function(i) {
-    fit_loglogistic(W[, sp$ca$curve_cols[[i]], drop = FALSE], sp$ca$u[[i]])
+# Curves of the stressors of a curve-based contrast, from the relative means
+# `W` of the cells of sp$cols (one row per evaluation).
+contrast_curves <- function(W, sp) {
+  cache <- sp$curve$cache
+  lapply(seq_along(sp$curve$curve_cols), function(i) {
+    Wi <- W[, sp$curve$curve_cols[[i]], drop = FALSE]
+    if (is.null(cache)) {
+      return(fit_curve(Wi, sp$curve$u[[i]], sp$curve$family))
+    }
+    # The same relative means (the same draws of the same cells) give the same
+    # curve: the key is the family, the doses and a fingerprint of the means.
+    key <- paste(sp$curve$family, paste(signif(sp$curve$u[[i]], 12), collapse = ","),
+                 nrow(Wi), paste(sprintf("%.17g", Wi[1L, ]), collapse = ","),
+                 sprintf("%.17g", sum(Wi * seq_along(Wi), na.rm = TRUE)), sep = "|")
+    hit <- cache[[key]]
+    if (is.null(hit)) {
+      hit <- fit_curve(Wi, sp$curve$u[[i]], sp$curve$family)
+      assign(key, hit, envir = cache)
+    }
+    hit
   })
 }
 
-# Net concentration-addition interaction from the means of the cells of
-# sp$cols: the reference first, the combination last. The expected combined
-# effect uses the same cells without the combination.
-ca_contrast <- function(D, sp) {
+# Relative response that the null model of a curve-based contrast expects for
+# the combination: concentration addition or Bliss independence.
+curve_expected <- function(curves, sp) {
+  if (identical(sp$curve$model, "CA")) {
+    ca_expected(curves, sp$curve$x, sp$curve$family)
+  } else {
+    bl_expected(curves, sp$curve$x, sp$curve$family)
+  }
+}
+
+# A contrast from dose-response curves (sp$curve, see curve_layout()), from the
+# means of the cells of sp$cols: the reference first, then the doses of each
+# stressor tested alone and, for the interaction, the combination last. Single
+# effects are the responses of the curves at the doses of the combination,
+# minus 1; the expected combined effect, the response the null model predicts
+# for the combination, minus 1; the net interaction, the observed relative
+# response of the combination minus that prediction.
+curve_contrast <- function(D, sp) {
   D <- as.matrix(D)
   W <- D / D[, 1L]
-  predicted <- ca_expected(ca_curves(W, sp), sp$ca$x)
+  curves <- contrast_curves(W, sp)
+  if (identical(sp$component, "single")) {
+    return(curve_response(curves[[1L]], sp$curve$x[[1L]], sp$curve$family) - 1)
+  }
+  predicted <- curve_expected(curves, sp)
   if (identical(sp$component, "expected")) predicted - 1 else W[, ncol(W)] - predicted
 }
 
