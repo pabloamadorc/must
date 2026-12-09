@@ -1,5 +1,44 @@
 # must (development version)
 
+* New `simulate_design()` estimates, before an experiment, the power and the
+  type I error of a planned design. It simulates experiments with the
+  treatment combinations, replication and sampling times of the design, from
+  effects of the stressors alone that you set, a null model by which they
+  combine and a deviation from it, and analyses each experiment with
+  `fit_responses()` and `estimate_interactions()`, as the real data would be.
+  For each contrast set, sampling time (and the average over times) and null
+  model it returns how often an interaction was detected, with its Monte
+  Carlo error, the true interaction computed from the true means (so that a
+  rate is a type I error when that interaction is zero and a power
+  otherwise), the bias and coverage of the estimates and, with an
+  equivalence margin, how often each verdict was reached. The control mean
+  and the effects can change with the sampling time and the `by` group (a
+  stressor acts only after its baseline times), `deviation_weights` sets
+  which combinations, times and groups deviate and by how much (for
+  example, only the three-stressor combination), and `time_correlation`
+  makes the random effects of the units autoregressive over time. The
+  responses can be Gaussian, Poisson, negative binomial, gamma, lognormal,
+  Tweedie, binomial or beta-binomial, with random intercepts for units and
+  groups of units; effects given as functions of the dose also simulate
+  concentration addition and ray designs. With `sensitivity = TRUE`, an
+  increase in the response means sensitivity: proportions such as mortality
+  are simulated from the null models of their complement (survival) and
+  analysed with `sensitivity`, as `estimate_interactions()` does, and other
+  responses are simulated and analysed under the additive null model. `cores` analyses batches of
+  experiments in parallel R processes, with the same results as one.
+  `plot()` draws the rate against the simulated deviation for each null
+  model. In 2 x 2 Gaussian experiments its rates agreed with the power of
+  the exact t test, also for the average over two sampling times of the
+  same units.
+
+* Concentration addition is computed about three times faster: its
+  expectation is found from a bracket by the ITP method instead of by
+  bisection, the dose-response curves of the stressors alone stop iterating
+  each simulation draw once it has converged, and the expectation is
+  computed once for the interaction, the expected combined effect and the
+  relative deviation. The estimates agree with those of the previous
+  computation to within 1e-7.
+
 * Concentration addition (CA) and Bliss independence (BL) can now be
   estimated for mixtures without each stressor tested alone at its dose, as
   in ray designs (fixed-ratio mixtures at several total doses): with

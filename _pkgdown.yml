@@ -36,6 +36,13 @@ reference:
   - classify_interactions
   - compare_null_models
   - report_interactions
+- title: Planning an experiment
+  desc: >
+    Power and type I error of a planned design, from simulated experiments
+    analysed with the same workflow.
+  contents:
+  - simulate_design
+  - plot.must_simulation
 - title: "Data: Polazzo & Rico (2021)"
   desc: >
     Outdoor mesocosms with an insecticide, a herbicide and nutrients

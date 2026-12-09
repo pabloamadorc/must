@@ -370,6 +370,99 @@ without random effects have no variance to estimate and keep the normal
 distribution. `correction = "none"` gives the asymptotic procedure, for
 comparison with published analyses.
 
+## Planning an experiment: power and type I error
+
+How many replicates does a design need, and which combinations should it
+include? `simulate_design()` answers before the experiment. It simulates
+experiments with the treatment combinations and replication of a planned
+design, from effects of the stressors alone that you set, and analyses each
+one with `fit_responses()` and `estimate_interactions()`, as the real data
+would be. The effects are relative to the control mean (0.6 is 40% less);
+`truth` is the null model by which they combine in the simulated data, and
+each value of `deviation` is a scenario in which every combination deviates
+from it by that share of the control mean, on the scale of the relative
+deviation and of `margin`. Here, four jars per combination of a biomass with
+a coefficient of variation of 20%, under the multiplicative null model:
+
+```{r simulate}
+plan <- expand.grid(salinity = c("ambient", "high"), warming = c("no", "yes"),
+                    replicate = 1:4, stringsAsFactors = FALSE)
+plan$jar <- seq_len(nrow(plan))
+plan_design <- describe_design(plan, c("salinity", "warming"),
+  control = c(salinity = "ambient", warming = "no"), unit = "jar")
+rates <- simulate_design(plan, plan_design, control_mean = 10,
+  effects = list(salinity = c(high = 0.6), warming = c(yes = 0.8)),
+  family = "gamma", parameters = list(cv = 0.2), deviation = c(0, -0.2),
+  null_models = c("MU", "AD"), families = list(gamma = Gamma("log")),
+  n_experiments = 20, seed = 1, quiet = TRUE)
+rates
+```
+
+Each row is the share of the experiments in which the interaction was
+detected (adjusted p-value below `alpha`), with its Monte Carlo standard
+error. Whether that share is a type I error or a power depends on the true
+interaction under the null model analysed, which `true` gives from the true
+means: data that follow the multiplicative model have no MU interaction
+(type I error) but do have an AD one, because the multiplicative
+expectation is not the additive one. Twenty experiments per scenario only
+show the output; use 200 or more (the default) for rates to compare. To
+compare designs, simulate each one with the same effects, for example in a
+loop over the number of replicates:
+
+```{r simulate-replicates, eval = FALSE}
+by_replicates <- lapply(c(4, 6, 8), function(n) {
+  plan <- expand.grid(salinity = c("ambient", "high"), warming = c("no", "yes"),
+                      replicate = seq_len(n), stringsAsFactors = FALSE)
+  plan$jar <- seq_len(nrow(plan))
+  plan_design <- describe_design(plan, c("salinity", "warming"),
+    control = c(salinity = "ambient", warming = "no"), unit = "jar")
+  sim <- simulate_design(plan, plan_design, control_mean = 10,
+    effects = list(salinity = c(high = 0.6), warming = c(yes = 0.8)),
+    family = "gamma", parameters = list(cv = 0.2), deviation = c(0, -0.2),
+    null_models = "MU", families = list(gamma = Gamma("log")), seed = 1)
+  cbind(replicates = n, sim$results[, c("deviation", "quantity", "detected")])
+})
+do.call(rbind, by_replicates)
+```
+
+Interactions need far more replication than effects of single stressors.
+In 2 x 2 experiments with Gaussian responses whose standard deviation was
+10% of the control mean, analysed under AD (300 simulated experiments per
+design), a combination 25% of the control away from the additive
+expectation was detected in 66% of the experiments with four replicates,
+84% with six and 94% with eight, as the exact t test predicts (63%, 83% and
+93%); one 15% away, in 30%, 42% and 55%.
+
+With a `margin`, the shares of the four verdicts tell how often an
+experiment would show equivalence; `plot()` draws the share of detections
+against the deviation, a power curve for each null model. Effects given as
+functions of the dose (`function(x) 1 / (1 + (x / 10)^2)`) give the effect
+at any dose, which concentration addition needs as `truth` and ray designs
+need for the mixtures whose doses were not tested alone.
+
+Designs with sampling times are simulated as well, and each time after the
+baseline gets its rates, as does the average over times (`"overall"`). The
+control mean and the effects may change with the sampling time or the `by`
+group: give a data frame with the time or group column, such as
+`data.frame(day = c(7, 21), control_mean = c(10, 14))` or, for one
+stressor, `data.frame(level = "high", day = c(7, 21), effect = c(0.8,
+0.5))`, or a function of the dose with an argument named after that
+column. Before its baseline times a stressor has no effect. With repeated
+samplings of the same units, `random_sd` gives how much the units differ
+and `time_correlation` how much those differences persist from one time to
+the next. By default every combination of two or more stressors deviates
+by the same share of the control mean; `deviation_weights` says which
+combinations, times or groups deviate and by how much, for instance
+`data.frame(salinity = "high", warming = "yes", nutrients = "added", weight
+= 1)` for a deviation of the three-stressor combination alone, which is
+then the pure interaction. For a response whose increase means sensitivity,
+such as dead individuals, `sensitivity = TRUE` simulates it from the null
+models of its complement (survival), so `control_mean`, `effects` and
+`deviation` describe survival, and analyses it with `sensitivity` in
+`estimate_interactions()`. Each experiment is a model fit and its
+estimates, a fraction of a second for a 2 x 2 design; `cores` analyses
+batches of experiments in parallel R processes, with the same results.
+
 ## Testing by resampling the units
 
 For AD and MU there is a second way of testing the net interaction, which
@@ -928,6 +1021,13 @@ fit rather than from the REML refit.
 | Multiple testing | `p_adjust` | Benjamini–Hochberg |
 | Random numbers | `seed` | drawn and stored in `settings$seed` |
 | Why these null models | `justification` in `report_interactions()` | the criteria of `suggest_null_models()`, or none |
+| Effects, distribution and deviations to simulate | `control_mean`, `effects`, `family`, `parameters`, `deviation` in `simulate_design()` | none (required) |
+| How the simulated stressors combine | `truth` | the first of `null_models` |
+| Which simulated combinations deviate, and how much | `deviation_weights` | all, by the whole deviation |
+| Whether an increase in the simulated response means sensitivity (mortality) | `sensitivity` in `simulate_design()` | `FALSE` |
+| Persistence over time of the differences among simulated units | `time_correlation` | none (the same random intercept at every time) |
+| Simulated experiments per scenario | `n_experiments` | 200 |
+| R processes that analyse the simulated experiments | `cores` | 1 |
 
 ## What a class means
 

@@ -136,7 +136,9 @@ curve_quantile <- function(p, link) {
 
 # Least-squares fit of a curve to the rows of W (one row per evaluation, one
 # column per dose; u = log(dose)): Gauss-Newton with Levenberg damping,
-# vectorised over rows. Returns the matrix (alpha, beta, lower).
+# vectorised over rows. A row stops once its step is negligible (below 1e-10)
+# or its damping has grown past 1e10 (no step improves it); the others go on.
+# Returns the matrix (alpha, beta, lower).
 fit_curve <- function(W, u, family = "log-logistic") {
   W <- as.matrix(W)
   link <- curve_link(family)
@@ -160,9 +162,9 @@ fit_curve <- function(W, u, family = "log-logistic") {
     beta[!is.finite(beta)] <- 0
     cbind(alpha = zb - beta * ub, beta = beta, lower = lower)
   }
-  sse <- function(a, b, lower) {
-    p <- lower + (1 - lower) * curve_cdf(a + b * U, link)
-    rowSums(wt * (W0 - p)^2)
+  sse <- function(a, b, lower, Ws = W0, Us = U, ws = wt) {
+    p <- lower + (1 - lower) * curve_cdf(a + b * Us, link)
+    rowSums(ws * (Ws - p)^2)
   }
   start <- linearised(numeric(n))
   if (curve_has_lower(family)) {
@@ -183,28 +185,37 @@ fit_curve <- function(W, u, family = "log-logistic") {
   current <- sse(alpha, beta, lower)
   lambda <- rep(1e-3, n)
   free_lower <- curve_has_lower(family)
+  # Rows still iterating, and their data.
+  rows <- seq_len(n)
+  Ws <- W0
+  Us <- U
+  ws <- wt
   for (iter in seq_len(if (free_lower) 200L else 100L)) {
-    eta <- alpha + beta * U
-    g <- curve_pdf(eta, link) * (1 - lower) * wt
-    r <- W0 - lower - (1 - lower) * curve_cdf(eta, link)
+    a <- alpha[rows]
+    b <- beta[rows]
+    c0 <- lower[rows]
+    lam <- lambda[rows]
+    eta <- a + b * Us
+    g <- curve_pdf(eta, link) * (1 - c0) * ws
+    r <- Ws - c0 - (1 - c0) * curve_cdf(eta, link)
     if (!free_lower) {
       a11 <- rowSums(g^2)
-      a12 <- rowSums(g^2 * U)
-      a22 <- rowSums(g^2 * U^2)
+      a12 <- rowSums(g^2 * Us)
+      a22 <- rowSums(g^2 * Us^2)
       b1 <- rowSums(g * r)
-      b2 <- rowSums(g * r * U)
-      d11 <- a11 * (1 + lambda) + 1e-12
-      d22 <- a22 * (1 + lambda) + 1e-12
+      b2 <- rowSums(g * r * Us)
+      d11 <- a11 * (1 + lam) + 1e-12
+      d22 <- a22 * (1 + lam) + 1e-12
       det <- d11 * d22 - a12^2
       step_a <- (d22 * b1 - a12 * b2) / det
       step_b <- (d11 * b2 - a12 * b1) / det
-      step_c <- numeric(n)
+      step_c <- numeric(length(rows))
     } else {
-      h <- (1 - curve_cdf(eta, link)) * wt
-      gu <- g * U
-      a11 <- rowSums(g^2) * (1 + lambda) + 1e-12
-      a22 <- rowSums(gu^2) * (1 + lambda) + 1e-12
-      a33 <- rowSums(h^2) * (1 + lambda) + 1e-12
+      h <- (1 - curve_cdf(eta, link)) * ws
+      gu <- g * Us
+      a11 <- rowSums(g^2) * (1 + lam) + 1e-12
+      a22 <- rowSums(gu^2) * (1 + lam) + 1e-12
+      a33 <- rowSums(h^2) * (1 + lam) + 1e-12
       a12 <- rowSums(g * gu)
       a13 <- rowSums(g * h)
       a23 <- rowSums(gu * h)
@@ -224,16 +235,25 @@ fit_curve <- function(W, u, family = "log-logistic") {
     step_a[!is.finite(step_a)] <- 0
     step_b[!is.finite(step_b)] <- 0
     step_c[!is.finite(step_c)] <- 0
-    new_lower <- if (free_lower) pmin(pmax(lower + step_c, 0), 0.99) else lower
-    trial <- sse(alpha + step_a, beta + step_b, new_lower)
-    better <- is.finite(trial) & trial <= current
-    alpha[better] <- alpha[better] + step_a[better]
-    beta[better] <- beta[better] + step_b[better]
-    lower[better] <- new_lower[better]
-    current[better] <- trial[better]
-    lambda <- ifelse(better, lambda / 10, lambda * 10)
-    if (all(abs(step_a) + abs(step_b) + abs(step_c) < 1e-10 | lambda > 1e10)) {
+    new_lower <- if (free_lower) pmin(pmax(c0 + step_c, 0), 0.99) else c0
+    trial <- sse(a + step_a, b + step_b, new_lower, Ws, Us, ws)
+    better <- is.finite(trial) & trial <= current[rows]
+    moved <- rows[better]
+    alpha[moved] <- a[better] + step_a[better]
+    beta[moved] <- b[better] + step_b[better]
+    lower[moved] <- new_lower[better]
+    current[moved] <- trial[better]
+    lam <- ifelse(better, lam / 10, lam * 10)
+    lambda[rows] <- lam
+    done <- abs(step_a) + abs(step_b) + abs(step_c) < 1e-10 | lam > 1e10
+    if (all(done)) {
       break
+    }
+    if (any(done)) {
+      rows <- rows[!done]
+      Ws <- Ws[!done, , drop = FALSE]
+      Us <- Us[!done, , drop = FALSE]
+      ws <- ws[!done, , drop = FALSE]
     }
   }
   cbind(alpha = alpha, beta = beta, lower = lower)
@@ -274,53 +294,128 @@ curve_dose <- function(cv, w, family = "log-logistic") {
 # response w at which sum_i x_i / EC_i(w) = 1, with EC_i(w) the dose of
 # stressor i alone that gives w (Loewe 1953; Tang et al. 2015, eq. 2).
 # Stressors whose curve does not decrease, or never falls to w (w at or below
-# its lower limit), contribute no dose equivalent at w. The root is found in
-# t = logit(w) by bisection, vectorised over rows; the sum decreases with w
-# falling, so the root lies above the smallest lower limit.
+# its lower limit), contribute no dose equivalent at w. The sum increases with
+# t = logit(w), and the root is bracketed: the mixture responds at least as
+# much as each stressor alone at its dose (the smallest of those responses
+# is an upper end, where the sum is at least 1), and at most as much as each
+# stressor alone at 2k times its dose, with k stressors (the sum is at most
+# 1/2 below the smallest of those). The bracket is narrowed by the ITP method
+# (interpolate, truncate and project; Oliveira & Takahashi 2020), which takes
+# regula falsi steps but never more steps than bisection, vectorised over
+# rows, until it is at most 1e-12 wide in t.
 ca_expected <- function(curves, x, family = "log-logistic") {
   n <- nrow(curves[[1L]])
-  link <- curve_link(family)
-  h <- function(t) {
-    total <- numeric(n)
-    w <- stats::plogis(t)
-    w_c <- stats::plogis(-t)
-    for (i in seq_along(curves)) {
-      a <- curves[[i]][, 1L]
-      b <- curves[[i]][, 2L]
-      lower <- curve_lower(curves[[i]])
-      active <- is.finite(a) & is.finite(b) & b < 0 & w > lower
-      term <- numeric(n)
-      if (any(active)) {
-        no_lower <- all(lower[active] == 0)
-        q <- if (identical(link, "logistic") && no_lower) {
-          t[active]
-        } else if (no_lower) {
-          # -log(-log(w)), with -log(w) = log(1 + exp(-t))
-          -log(log1p(exp(-t[active])))
-        } else if (identical(link, "logistic")) {
+  gumbel <- !identical(curve_link(family), "logistic")
+  parts <- lapply(seq_along(curves), function(i) {
+    cv <- curves[[i]]
+    lower <- curve_lower(cv)
+    list(a = unname(cv[, 1L]), b = unname(cv[, 2L]), lower = lower, x = x[[i]],
+         ok = is.finite(cv[, 1L]) & is.finite(cv[, 2L]) & cv[, 2L] < 0 & x[[i]] > 0,
+         no_lower = all(lower == 0))
+  })
+  # w is needed only for curves with a lower limit (w is above 0 in [-60, 60]).
+  need_w <- !all(vapply(parts, `[[`, logical(1), "no_lower"))
+  # sum_i x_i / EC_i(w) - 1 at t, for the rows `r`: with q the linear
+  # predictor at which a curve gives w, EC_i(w) = exp((q - a) / b).
+  excess <- function(t, r) {
+    if (need_w) {
+      w <- stats::plogis(t)
+      wc <- stats::plogis(-t)
+    }
+    total <- numeric(length(r))
+    for (p in parts) {
+      if (p$no_lower) {
+        on <- p$ok[r]
+        if (!any(on)) next
+        # logit(w) = t; -log(-log(w)) = -log(log(1 + exp(-t))).
+        q <- if (!gumbel) t[on] else -log(log1p(exp(-t[on])))
+      } else {
+        lower <- p$lower[r]
+        on <- p$ok[r] & w > lower
+        if (!any(on)) next
+        lo <- lower[on]
+        free <- lo == 0
+        q <- numeric(sum(on))
+        if (!gumbel) {
           # logit((w - c) / (1 - c)) = log(w - c) - log(1 - w)
-          log(w[active] - lower[active]) - log(w_c[active])
+          q[free] <- t[on][free]
+          q[!free] <- log(w[on][!free] - lo[!free]) - log(wc[on][!free])
         } else {
           # -log(-log((w - c) / (1 - c)))
-          -log(log(1 - lower[active]) - log(w[active] - lower[active]))
+          q[free] <- -log(log1p(exp(-t[on][free])))
+          q[!free] <- -log(log(1 - lo[!free]) - log(w[on][!free] - lo[!free]))
         }
-        term[active] <- x[[i]] * exp((q - a[active]) / -b[active])
       }
-      total <- total + term
+      total[on] <- total[on] + p$x * exp((q - p$a[r][on]) / -p$b[r][on])
     }
     total - 1
   }
-  low <- rep(-60, n)
-  upper <- rep(60, n)
-  for (iter in seq_len(60L)) {
-    mid <- (low + upper) / 2
-    above <- h(mid) > 0
-    upper[above] <- mid[above]
-    low[!above] <- mid[!above]
+  usable <- Reduce(`|`, lapply(parts, `[[`, "ok"))
+  k <- sum(vapply(parts, function(p) p$x > 0, logical(1)))
+  high <- rep(Inf, n)
+  low <- rep(Inf, n)
+  for (i in seq_along(curves)) {
+    p <- parts[[i]]
+    if (!any(p$ok)) next
+    alone <- stats::qlogis(curve_response(curves[[i]], p$x, family))
+    far <- stats::qlogis(curve_response(curves[[i]], 2 * k * p$x, family))
+    high[p$ok] <- pmin(high[p$ok], alone[p$ok], na.rm = TRUE)
+    low[p$ok] <- pmin(low[p$ok], far[p$ok], na.rm = TRUE)
   }
-  w <- stats::plogis((low + upper) / 2)
-  decreasing <- lapply(curves, function(cv) is.finite(cv[, 2L]) & cv[, 2L] < 0)
-  w[!Reduce(`|`, decreasing)] <- 1
+  high <- pmin(pmax(high, -60), 60)
+  low <- pmin(pmax(low, -60), high)
+  t <- high
+  todo <- which(usable)
+  f_high <- f_low <- numeric(n)
+  if (length(todo) > 0L) {
+    f_high[todo] <- excess(high[todo], todo)
+    f_low[todo] <- excess(low[todo], todo)
+    # A lower end that rounding left at or above the root: from -60.
+    redo <- todo[f_low[todo] >= 0 & low[todo] > -60]
+    if (length(redo) > 0L) {
+      low[redo] <- -60
+      f_low[redo] <- excess(low[redo], redo)
+    }
+    # Ends at the root, or a root outside [-60, 60] (as at those ends).
+    at_high <- f_high[todo] <= 0
+    at_low <- !at_high & f_low[todo] >= 0
+    t[todo[at_low]] <- low[todo[at_low]]
+    todo <- todo[!at_high & !at_low]
+  }
+  # ITP with kappa1 = 0.2 / (initial width), kappa2 = 2 and n0 = 1.
+  eps <- 5e-13
+  n_max <- ceiling(log2(pmax((high - low) / (2 * eps), 1))) + 1
+  kappa <- 0.2 / pmax(high - low, eps)
+  for (j in 0:200) {
+    if (length(todo) == 0L) {
+      break
+    }
+    a <- low[todo]
+    b <- high[todo]
+    fa <- f_low[todo]
+    fb <- f_high[todo]
+    half <- (a + b) / 2
+    radius <- pmax(eps * 2^(n_max[todo] - j) - (b - a) / 2, 0)
+    delta <- kappa[todo] * (b - a)^2
+    interp <- (fb * a - fa * b) / (fb - fa)
+    interp[!is.finite(interp)] <- half[!is.finite(interp)]
+    toward <- sign(half - interp)
+    truncated <- ifelse(delta <= abs(half - interp), interp + toward * delta, half)
+    point <- ifelse(abs(truncated - half) <= radius, truncated, half - toward * radius)
+    value <- excess(point, todo)
+    up <- value > 0
+    down <- value < 0
+    high[todo[up]] <- point[up]
+    f_high[todo[up]] <- value[up]
+    low[todo[down]] <- point[down]
+    f_low[todo[down]] <- value[down]
+    root <- !up & !down
+    t[todo] <- ifelse(root, point, (low[todo] + high[todo]) / 2)
+    done <- root | high[todo] - low[todo] <= 2 * eps
+    todo <- todo[!done]
+  }
+  w <- stats::plogis(t)
+  w[!usable] <- 1
   w
 }
 
@@ -383,33 +478,55 @@ sam_contrast <- function(M, m, sp) {
 # `W` of the cells of sp$cols (one row per evaluation).
 contrast_curves <- function(W, sp) {
   cache <- sp$curve$cache
-  lapply(seq_along(sp$curve$curve_cols), function(i) {
+  k <- length(sp$curve$curve_cols)
+  curves <- vector("list", k)
+  keys <- character(k)
+  for (i in seq_len(k)) {
     Wi <- W[, sp$curve$curve_cols[[i]], drop = FALSE]
     if (is.null(cache)) {
-      return(fit_curve(Wi, sp$curve$u[[i]], sp$curve$family))
+      curves[[i]] <- fit_curve(Wi, sp$curve$u[[i]], sp$curve$family)
+      next
     }
     # The same relative means (the same draws of the same cells) give the same
     # curve: the key is the family, the doses and a fingerprint of the means.
-    key <- paste(sp$curve$family, paste(signif(sp$curve$u[[i]], 12), collapse = ","),
-                 nrow(Wi), paste(sprintf("%.17g", Wi[1L, ]), collapse = ","),
-                 sprintf("%.17g", sum(Wi * seq_along(Wi), na.rm = TRUE)), sep = "|")
-    hit <- cache[[key]]
+    keys[[i]] <- paste(sp$curve$family, paste(signif(sp$curve$u[[i]], 12), collapse = ","),
+                       nrow(Wi), paste(sprintf("%.17g", Wi[1L, ]), collapse = ","),
+                       sprintf("%.17g", sum(Wi * seq_along(Wi), na.rm = TRUE)), sep = "|")
+    hit <- cache[[keys[[i]]]]
     if (is.null(hit)) {
       hit <- fit_curve(Wi, sp$curve$u[[i]], sp$curve$family)
-      assign(key, hit, envir = cache)
+      assign(keys[[i]], hit, envir = cache)
     }
-    hit
-  })
+    curves[[i]] <- hit
+  }
+  if (!is.null(cache)) {
+    attr(curves, "keys") <- keys
+  }
+  curves
 }
 
 # Relative response that the null model of a curve-based contrast expects for
-# the combination: concentration addition or Bliss independence.
+# the combination: concentration addition or Bliss independence. The
+# concentration addition of the same curves (by their keys in the cache) at
+# the same doses is kept: the expected combined effect, the interaction and
+# its relative deviation all need it.
 curve_expected <- function(curves, sp) {
-  if (identical(sp$curve$model, "CA")) {
-    ca_expected(curves, sp$curve$x, sp$curve$family)
-  } else {
-    bl_expected(curves, sp$curve$x, sp$curve$family)
+  if (!identical(sp$curve$model, "CA")) {
+    return(bl_expected(curves, sp$curve$x, sp$curve$family))
   }
+  cache <- sp$curve$cache
+  keys <- attr(curves, "keys")
+  if (is.null(cache) || is.null(keys)) {
+    return(ca_expected(curves, sp$curve$x, sp$curve$family))
+  }
+  key <- paste("CA", paste(keys, collapse = "||"),
+               paste(sprintf("%.17g", unlist(sp$curve$x)), collapse = ","), sep = "##")
+  hit <- cache[[key]]
+  if (is.null(hit)) {
+    hit <- ca_expected(curves, sp$curve$x, sp$curve$family)
+    assign(key, hit, envir = cache)
+  }
+  hit
 }
 
 # A contrast from dose-response curves (sp$curve, see curve_layout()), from the

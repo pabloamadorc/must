@@ -45,7 +45,9 @@ Description: Detects and classifies non-additive effects of multiple stressors i
     (2018) <doi:10.1111/gcb.13852>, and all the taxa at once with
     multivariate generalised linear models. Interactions can be classified
     with the directional scheme of Piggott et al. (2015)
-    <doi:10.1002/ece3.1465>.
+    <doi:10.1002/ece3.1465>. Before an experiment, the power and type I
+    error of a planned design are estimated by simulating experiments from
+    effects set by the user and analysing each one with the same workflow.
 License: MIT + file LICENSE
 URL: https://pabloamadorc.github.io/must/, https://github.com/pabloamadorc/must
 BugReports: https://github.com/pabloamadorc/must/issues
@@ -58,6 +60,7 @@ Imports:
     glmmTMB,
     graphics,
     grDevices,
+    parallel,
     stats,
     utils,
     withr
