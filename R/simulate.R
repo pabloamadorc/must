@@ -951,7 +951,7 @@ sim_check_effects <- function(effects, spec, truth, places, data, call = sys.cal
       }
       for (i in on) {
         f <- sim_bind_dose_function(e, s, places, i, spec, data, call)
-        vals <- tryCatch(f(doses[-1L]), error = function(err) err)
+        vals <- tryCatch(f(doses[match(others, lv)]), error = function(err) err)
         if (inherits(vals, "error") || !is.numeric(vals) || length(vals) != length(others) ||
             any(!is.finite(vals)) || any(vals < 0)) {
           abort_input(sprintf(

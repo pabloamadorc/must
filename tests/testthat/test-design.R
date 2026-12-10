@@ -432,3 +432,131 @@ test_that("levels observed in only some `by` groups get a hint", {
                           by = "regime", shared = c(regime = "both"))
   expect_false("levels_by_group" %in% des2$checks$check)
 })
+
+# Latin hypercube over two stressors from 0 to 10, with `extra` rows appended
+hypercube <- function(n, extra = NULL, seed = 1) {
+  d <- withr::with_seed(seed, {
+    data.frame(A = 10 * (0.15 + 0.85 * (sample(n) - stats::runif(n)) / n),
+               B = 10 * (0.15 + 0.85 * (sample(n) - stats::runif(n)) / n))
+  })
+  d <- rbind(d, extra)
+  d$unit <- seq_len(nrow(d))
+  d
+}
+
+test_that("two numeric gradients are reported for fit_surfaces()", {
+  references <- data.frame(A = c(0, 0, 0, 0, 2.5, 5, 7.5, 10, 0, 0, 0, 0),
+                           B = c(0, 0, 0, 0, 0, 0, 0, 0, 2.5, 5, 7.5, 10))
+  des <- describe_design(hypercube(24, references), c("A", "B"), control = c(A = 0, B = 0),
+                         unit = "unit")
+  g <- des$checks[des$checks$check == "gradients", ]
+  expect_identical(g$severity, "info")
+  expect_match(g$message, paste(
+    "'A' and 'B' are gradients (29 and 29 numeric levels; 33 of the 841 combinations",
+    "of their levels observed; most combinations with a single unit): fit_surfaces()"
+  ), fixed = TRUE)
+  expect_match(g$message, "observed alone at 4 and 4 levels besides the control", fixed = TRUE)
+  # The checks of a factorial analysis that do not apply are left out, and
+  # the others say that they treat the levels as categories
+  expect_false(any(c("many_levels", "missing_combinations", "replication") %in%
+                     des$checks$check))
+  expect_match(des$checks$message[des$checks$check == "identifiable_sets"],
+               "^With each level as a category \\(fit_responses\\(\\)\\), no combination")
+  expect_output(print(des), "are gradients")
+})
+
+test_that("a gradient never observed alone is a warning, not a problem for surfaces", {
+  controls <- data.frame(A = c(0, 0, 0, 0), B = c(0, 0, 0, 0))
+  des <- describe_design(hypercube(32, controls), c("A", "B"), control = c(A = 0, B = 0),
+                         unit = "unit")
+  g <- des$checks[des$checks$check == "gradients", ]
+  expect_identical(g$severity, "warning")
+  expect_match(g$message, "Neither stressor is observed alone (with the other at its control)",
+               fixed = TRUE)
+  expect_match(g$message, "or estimate only local interactions (type = \"local\")",
+               fixed = TRUE)
+  # fit_responses() refuses it, the surface functions do not
+  sets <- des$checks[des$checks$check == "identifiable_sets", ]
+  expect_identical(sets$severity, "problem")
+  expect_match(sets$message, "^With each level as a category")
+  expect_true(surf_check_problems(des))
+  d <- hypercube(32, controls)
+  d$y <- 1
+  expect_error(fit_responses(d, "y", des, residual_checks = FALSE, quiet = TRUE),
+               "no group of cells identifies an interaction", class = "must_error_input")
+  # One stressor alone only
+  alone_a <- data.frame(A = c(0, 0, 2.5, 5, 7.5, 10), B = 0)
+  des <- describe_design(hypercube(30, alone_a), c("A", "B"), control = c(A = 0, B = 0),
+                         unit = "unit")
+  expect_match(des$checks$message[des$checks$check == "gradients"],
+               "'B' is never observed alone (with 'A' at its control)", fixed = TRUE)
+  # Problems that also invalidate a surface still stop it
+  bad <- hypercube(24, data.frame(A = c(0, 0, 5, 0), B = c(0, 0, 0, 5)))
+  bad$unit[2:3] <- bad$unit[1]
+  bad_des <- describe_design(bad, c("A", "B"), control = c(A = 0, B = 0), unit = "unit")
+  expect_error(surf_check_problems(bad_des), "more than one treatment combination",
+               class = "must_error_input")
+})
+
+test_that("unreplicated grids are gradients and replicated factorials are not", {
+  grid <- expand.grid(A = seq(0, 10, 2), B = seq(0, 10, 2))
+  grid$unit <- seq_len(nrow(grid))
+  des <- describe_design(grid, c("A", "B"), control = c(A = 0, B = 0), unit = "unit")
+  expect_match(des$checks$message[des$checks$check == "gradients"],
+               "(6 and 6 numeric levels; each combination with a single unit)", fixed = TRUE)
+  expect_false("replication" %in% des$checks$check)
+  replicated <- expand.grid(A = seq(0, 8, 2), B = seq(0, 8, 2), rep = 1:3)
+  replicated$unit <- seq_len(nrow(replicated))
+  des <- describe_design(replicated, c("A", "B"), control = c(A = 0, B = 0), unit = "unit")
+  expect_false("gradients" %in% des$checks$check)
+  expect_match(des$checks$message[des$checks$check == "identifiable_sets"],
+               "^Identifiable contrast sets")
+  factorial <- describe_design(two_by_two_gaussian(), c("a", "b"),
+                               control = c(a = "0", b = "0"), unit = "id")
+  expect_false("gradients" %in% factorial$checks$check)
+})
+
+test_that("a gradient without its control is a surface for local interactions only", {
+  lhs <- hypercube(36)
+  des <- describe_design(lhs, c("A", "B"), control = c(A = 0, B = 0), unit = "unit")
+  g <- des$checks[des$checks$check == "gradients", ]
+  expect_identical(g$severity, "warning")
+  expect_match(g$message, "The controls of 'A' (0) and 'B' (0) are not in the data",
+               fixed = TRUE)
+  expect_match(g$message, "only estimate local interactions (type = \"local\")", fixed = TRUE)
+  expect_identical(control_observed(des$spec), c(A = FALSE, B = FALSE))
+  expect_false("0" %in% des$spec$levels$A)
+  expect_length(des$spec$levels$A, 36L)
+  expect_true(all(des$cells$n_stressed == 2L))
+  expect_output(print(des), "A (0, not in the data), B (0, not in the data)", fixed = TRUE)
+  expect_true(surf_check_problems(des))
+  # One control observed
+  one <- lhs
+  one$A[1:3] <- 0
+  des <- describe_design(one, c("A", "B"), control = c(A = 0, B = 0), unit = "unit")
+  expect_identical(control_observed(des$spec), c(A = TRUE, B = FALSE))
+  expect_match(des$checks$message[des$checks$check == "gradients"],
+               "The control of 'B' (0) is not in the data", fixed = TRUE)
+  # The same number written otherwise is the observed level
+  des <- describe_design(one, c("A", "B"), control = c(A = "0.0", B = 0), unit = "unit")
+  expect_identical(des$spec$control[["A"]], "0")
+  expect_identical(control_observed(des$spec), c(A = TRUE, B = FALSE))
+  # Other designs without their control are errors that say what can be analysed
+  three <- cbind(lhs, C = withr::with_seed(2, stats::runif(36)))
+  expect_error(
+    describe_design(three, c("A", "B", "C"), control = c(A = 0, B = 0, C = 0), unit = "unit"),
+    "can only be analysed as a response surface over two numeric gradients",
+    class = "must_error_input"
+  )
+  replicated <- expand.grid(A = c(1, 2, 3), B = c(1, 2, 3), rep = 1:3)
+  replicated$unit <- seq_len(nrow(replicated))
+  expect_error(
+    describe_design(replicated, c("A", "B"), control = c(A = 0, B = 1), unit = "unit"),
+    "The control level '0' of 'A' is not in the data", class = "must_error_input"
+  )
+  # Not for a few categories
+  d <- two_by_two_gaussian()
+  err <- expect_error(describe_design(d, c("a", "b"), control = c(a = "none", b = "0")),
+                      class = "must_error_input")
+  expect_false(grepl("surface", conditionMessage(err)))
+})

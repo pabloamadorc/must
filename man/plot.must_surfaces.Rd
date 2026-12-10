@@ -21,7 +21,8 @@
 \item{x}{A \code{must_surfaces} object from \code{\link[=estimate_surfaces]{estimate_surfaces()}}.}
 
 \item{type}{\code{"interaction"} (default) for the estimate, \code{"relative"} for
-the relative deviation, or \code{"class"} for the classes.}
+the relative deviation (net deviations only), or \code{"class"} for the
+classes.}
 
 \item{response, null_model, context, time}{The surface to draw. Defaults:
 the first of each in \code{x$surfaces}; for \code{time}, \code{"overall"} when there
@@ -42,9 +43,10 @@ Invisibly, the rows of \code{x$grid} that were drawn.
 \description{
 Draws, for one response, null model and surface (\code{by} group and sampling
 time), the interaction estimated by \code{\link[=estimate_surfaces]{estimate_surfaces()}} over the two
-gradients as a heat map with isolines (contour lines of equal
-interaction), outlining the regions where the simultaneous band excludes
-zero; or the class of \code{\link[=classify_interactions]{classify_interactions()}} at every point.
+gradients (net deviations or local interactions) as a heat map with
+isolines (contour lines of equal interaction), outlining the regions where
+the simultaneous band excludes zero; or the class of
+\code{\link[=classify_interactions]{classify_interactions()}} at every point.
 }
 \details{
 Negative interactions are red and positive ones blue, on a

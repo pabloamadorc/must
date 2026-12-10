@@ -24,17 +24,24 @@
   test of no interaction anywhere. Each point also gets the class of Piggott
   et al. (2015) and, with an equivalence margin, a verdict; surfaces at
   several times are averaged, and responses whose increase means
-  sensitivity are analysed through their complement. Points far from every
-  tested combination are left out. `plot()` draws the interaction as a heat
+  sensitivity are analysed through their complement. Points of the grid
+  beyond the region that the design covers (farther from every observed
+  combination than any point inside their convex hull) are left out, so that
+  a complete grid or a Latin hypercube is kept whole and an untested corner
+  is not. `plot()` draws the interaction as a heat
   map with isolines (as `gratia::draw()` does for smooths), outlining the
   regions where it was detected, the relative deviation, or the map of
   classes. By default the interaction smooth is penalized towards a product
   of linear trends of the two stressors (`interaction = "smooth"`), which
   detects interactions more often but can mark regions somewhat larger
   than the true ones, towards the controls; `interaction = "shrink"`
-  penalizes it towards no interaction, which in simulations kept the
-  detected regions within the true ones at the cost of power. mgcv moves
-  from Suggests to Imports.
+  penalizes it towards no interaction on the scale of the link, which in
+  simulations kept the detected regions within the true ones at the cost of
+  power when the null model is the one of that scale (the multiplicative
+  model with a log link). Under other null models it finds interactions that
+  do not exist (in simulations with weak effects, a quarter of the
+  experiments under simple addition with a log link), and
+  `estimate_surfaces()` warns. mgcv moves from Suggests to Imports.
 
 * New `simulate_surfaces()` estimates the power of a planned gradient design:
   it simulates experiments from effects of the stressors alone given as
@@ -46,6 +53,32 @@
   the true interaction is zero or of the other sign, the coverage of the
   simultaneous bands and a map of power at every point of the grid, which
   `plot()` draws.
+
+* `describe_design()` recognises two numeric stressors spread over many
+  levels or combinations (an unreplicated grid, a Latin hypercube with
+  control units and each stressor alone) as gradients for `fit_surfaces()`:
+  one check says so, the checks of a factorial analysis that do not apply
+  are left out, and a stressor never observed alone is a warning. Two such
+  gradients may lack control units (a Latin hypercube): the check says that
+  only local interactions can be estimated, and a control written otherwise
+  than in the data (`"0.0"` for 0) is that level.
+  `fit_surfaces()` and `simulate_surfaces()` accept designs whose only
+  problem is the lack of contrast sets for a factorial analysis, and
+  `fit_surfaces()` refuses units that receive more than one treatment
+  combination.
+
+* `estimate_surfaces(type = "local")` estimates the local interaction of
+  Madge Pimentel et al. (2025) at every point of the surface: with the point
+  as the control and a small increase of each stressor as its stress, the
+  cross derivative of the surface on the scale of the null model (the
+  response under the simple addition model, its logarithm under the
+  multiplicative one), with the same simultaneous bands, classes from the
+  local slopes of each stressor, and its average over the observations with
+  an interval. It needs neither the control nor each stressor alone, so a
+  Latin hypercube without control units can be analysed; the net deviations
+  (`type = "net"`, the default) refuse such a design. `simulate_surfaces()`
+  simulates local interactions with `estimate_args = list(type = "local")`
+  and reports the type I error, power and coverage of their average too.
 
 * New `simulate_design()` estimates, before an experiment, the power and the
   type I error of a planned design. It simulates experiments with the

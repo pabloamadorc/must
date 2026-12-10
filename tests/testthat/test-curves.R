@@ -80,8 +80,10 @@ test_that("describe_design() finds fixed-ratio rays and the sets that curves ide
   expect_match(des$checks$message[des$checks$check == "rays"],
                "3 fixed-ratio rays of a:b \\(25:75, 50:50, 75:25\\), each at 3 doses")
   expect_false("missing_combinations" %in% des$checks$check)
+  # A ray design is analysed from the curves, not as a surface
+  expect_false("gradients" %in% des$checks$check)
   expect_match(des$checks$message[des$checks$check == "identifiable_sets"],
-               "can be estimated under concentration addition")
+               "^No combination has each stressor tested alone")
   expect_output(print(des), "9 more from dose-response curves")
   expect_output(print(des), "Rays: 3 fixed-ratio mixture\\(s\\) of a:b")
   # A factorial has no rays, and its sets need the cells

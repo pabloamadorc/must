@@ -26,8 +26,11 @@ the design and the responses.}
 \item{responses}{Names of the response columns (numeric).}
 
 \item{design}{The output of \code{\link[=describe_design]{describe_design()}} for \code{data}, with two
-stressors whose levels are numbers (doses, temperatures) and one or more
-observations along each of them with the other at its control. The
+stressors whose levels are numbers (doses, temperatures). The net
+deviations of \code{\link[=estimate_surfaces]{estimate_surfaces()}} also need the control and
+observations along each stressor with the other at its control; its
+local interactions need neither (a Latin hypercube without control units
+will do). The
 \code{unit}, \code{groups}, \code{by}, \code{time} and a \code{baseline} common to both
 stressors are used; rows shared among \code{by} groups (\code{shared}) are not.}
 
@@ -45,8 +48,10 @@ scientific choice: see "Interaction smooth"): \code{"smooth"} (default)
 towards its smoothest form, a product of linear trends of the two
 stressors, which finds interactions more often but can mark regions
 somewhat larger than the true ones; or \code{"shrink"} towards no
-interaction, which keeps the detected regions within the true ones but
-misses more interactions.}
+interaction on the scale of the link, which keeps the detected regions
+within the true ones but misses more interactions, and suits only the
+null model of that scale (the multiplicative model with a log link,
+simple addition with an identity link).}
 
 \item{k}{\code{NULL} (default) or a named list with the starting basis
 dimensions of the smooths: \code{s} for the smooth of each stressor (default
@@ -136,8 +141,25 @@ the experiments and \code{"shrink"} in 47\%, but \code{"smooth"} marked points w
 the true interaction was zero in 12\% of the experiments with a weak
 interaction confined to high doses, against none with \code{"shrink"}, and its
 simultaneous bands contained the whole true surface in 72\% to 96\% of the
-experiments (88\% to 99\% with \code{"shrink"}). Use \code{\link[=simulate_surfaces]{simulate_surfaces()}} to
-compare them for a planned design.
+experiments (88\% to 99\% with \code{"shrink"}). Both penalties act on the
+scale of the link, and no interaction on that scale is the null model of
+the scale: the multiplicative model for a log link, simple addition for
+an identity link, neither for a logit link. Under any other null model,
+\code{"shrink"} pulls a weak or null interaction towards the deviation that
+the null model of the scale implies: in the same design with a log link
+and data with no interaction under simple addition, \code{"shrink"} found one
+in 25\% of the experiments when the effects were weak (each stressor alone
+reducing the response by up to a third), against 4\% with \code{"smooth"}
+(with stronger effects, which the penalty cannot pull to zero, 7\% and
+6\%), and \code{\link[=estimate_surfaces]{estimate_surfaces()}} warns when a null model does not match the
+scale.
+The local interactions of \code{\link[=estimate_surfaces]{estimate_surfaces()}} are affected the most:
+in a Latin hypercube of 40 units, \code{"shrink"} found an average local
+interaction in 32\% of the experiments without one under simple addition
+(6\% with \code{"smooth"}), and under the multiplicative model, with
+combinations up to 15\% of the control below its expectation, it found it
+in 16\% (50\% with \code{"smooth"}). Use \code{\link[=simulate_surfaces]{simulate_surfaces()}} to compare them
+for a planned design.
 
 \strong{Default candidates.} Responses with \code{trials} are binomial (logit link);
 when the Pearson dispersion of the binomial fit exceeds 1, the quasi-

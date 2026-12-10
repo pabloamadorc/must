@@ -16,7 +16,11 @@
 #' @param control Named character vector (or list) with, for every stressor,
 #'   the level that represents its absence (control or ambient), e.g.
 #'   `c(temperature = "20", nitrate = "0")`. There is no default: which level
-#'   means "no stressor" is a scientific decision.
+#'   means "no stressor" is a scientific decision. A number written otherwise
+#'   than in the data (`"0.0"` for 0) is that level. In a response surface
+#'   over two numeric gradients ([fit_surfaces()]) the control may be absent
+#'   from the data, as in a Latin hypercube without control units:
+#'   [estimate_surfaces()] can then only estimate local interactions.
 #' @param unit Name of the column that identifies the experimental
 #'   (replication) unit, or `NULL` (default) if every row is an independent
 #'   unit. Required when `time` is given.
@@ -72,7 +76,7 @@
 #'
 #' @return An object of class `must_design`, a list with:
 #'   * `spec`: the arguments used, with the observed levels of each stressor
-#'     (control first).
+#'     (control first; a control absent from the data is not among them).
 #'   * `cells`: data frame with one row per observed treatment combination
 #'     within each `by` group: `context` (label of the `by` group, `""` without
 #'     `by`), the `by` columns and the stressor columns (as text), `cell`
@@ -198,7 +202,18 @@
 #'   independent: the design cannot reveal a shared incubator or water supply
 #'   that is not recorded in the data.
 #' * Levels are categories. A gradient with many levels and few replicates is
-#'   analysed level by level, not as a continuous predictor.
+#'   analysed level by level, not as a continuous predictor. Two numeric
+#'   stressors spread over more than five levels, over fewer than half of the
+#'   combinations of their levels or with a single unit in most combinations
+#'   (a gradient grid, a Latin hypercube with control units and each stressor
+#'   alone, but not a ray design) are reported as gradients for
+#'   [fit_surfaces()]: the checks of a
+#'   factorial analysis that do not apply to them are left out, and the
+#'   others say that they treat each level as a category. A stressor never
+#'   observed alone is a warning, because [estimate_surfaces()] computes the
+#'   net deviation under every null model from its effect alone, and so is a
+#'   control absent from the data, which leaves only the local interactions
+#'   (Madge Pimentel et al. 2025).
 #'
 #' @section Missing values and zeros:
 #' Missing values in the stressor, `unit`, `time`, `by` or `groups` columns
@@ -279,6 +294,15 @@ describe_design <- function(data, stressors, control, unit = NULL, time = NULL,
   sets$sets$confounded <- flag_confounded(sets$sets, sets$set_cells, cells, group_info)
   rays <- find_rays(spec, cells, pools, sets$sets)
   sets$sets$ray <- rays$set_ray
+  # Without control units, only a response surface of two gradients (its
+  # local interactions) can be analysed.
+  absent <- spec$stressors[!control_observed(spec)]
+  if (length(absent) > 0L && is.null(gradient_design(spec, cells, missing_cells, rays$rays))) {
+    s <- absent[[1L]]
+    abort_input(control_absent_message(spec$control[[s]], s,
+                                       unique(as.character(data[[s]])),
+                                       surface_hint = TRUE))
+  }
   checks <- design_checks(spec, keys, cells, missing_cells, sets, group_info,
                           nested = nested_group_labels(data, spec, keys),
                           labels = label_checks(data, spec, cells, pools),
@@ -419,23 +443,27 @@ validate_design_spec <- function(data, stressors, control, unit, time, by,
     }
     value <- as.character(value)
     observed <- unique(as.character(data[[s]]))
-    if (!value %in% observed) {
-      abort_input(
-        sprintf(
-          "The control level '%s' of '%s' is not in the data. Observed levels: %s.",
-          value, s, format_items(quote_items(sort(observed)), max = 20L)
-        ),
-        call = call
-      )
+    absent <- !value %in% observed
+    if (absent) {
+      # The same number written differently ("0.0" for "0") is that level.
+      same <- observed[numeric_equal(observed, value)]
+      if (length(same) == 1L) {
+        value <- same
+        absent <- FALSE
+      } else if (!all(is_number_text(c(value, observed)))) {
+        abort_input(control_absent_message(value, s, observed), call = call)
+      }
+      # A numeric gradient without control units: describe_design() keeps it
+      # only for a response surface of two gradients.
     }
-    if (length(observed) < 2L) {
+    if (!absent && length(observed) < 2L) {
       abort_input(
         sprintf("Stressor '%s' only has its control level: it is not a stressor here.", s),
         call = call
       )
     }
     control_chr[[s]] <- value
-    levels_list[[s]] <- stressor_levels(data[[s]], value)
+    levels_list[[s]] <- stressor_levels(data[[s]], if (absent) character() else value)
   }
   if (is.null(max_order)) {
     max_order <- length(stressors)
@@ -464,6 +492,42 @@ validate_design_spec <- function(data, stressors, control, unit, time, by,
     baseline_by = baseline$by_stressor,
     background = background,
     shared = shared
+  )
+}
+
+# TRUE for the elements of a character vector that are finite numbers.
+is_number_text <- function(x) {
+  is.finite(suppressWarnings(as.numeric(x)))
+}
+
+# TRUE for the elements of `x` that are the same number as `value`.
+numeric_equal <- function(x, value) {
+  a <- suppressWarnings(as.numeric(x))
+  b <- suppressWarnings(as.numeric(value))
+  is.finite(a) & is.finite(b) & a == b
+}
+
+# Whether the control level of each stressor was observed: a numeric
+# gradient may lack it (a response surface for local interactions only).
+control_observed <- function(spec) {
+  vapply(spec$stressors, function(s) spec$control[[s]] %in% spec$levels[[s]], logical(1))
+}
+
+control_absent_message <- function(value, s, observed, surface_hint = FALSE) {
+  sprintf(
+    "The control level '%s' of '%s' is not in the data. Observed levels: %s.%s",
+    value, s, format_items(quote_items(sort(observed)), max = 20L),
+    if (surface_hint) {
+      paste(
+        " Without control units, a design can only be analysed as a response surface",
+        "over two numeric gradients (fit_surfaces() and the local interactions of",
+        "estimate_surfaces()): two stressors with three or more levels each, spread over",
+        "more than five levels, over fewer than half of the combinations of their levels",
+        "or with a single unit in most combinations."
+      )
+    } else {
+      ""
+    }
   )
 }
 
@@ -1380,6 +1444,21 @@ design_checks <- function(spec, keys, cells, missing_cells, sets, group_info = l
       check = check, severity = severity, message = message, stringsAsFactors = FALSE
     )
   }
+  # Two numeric gradients: the design of a response surface. The checks of a
+  # factorial analysis that do not apply to it are left out, and those that
+  # remain say that they treat each level as a category.
+  gradient <- gradient_design(spec, cells, missing_cells, rays)
+  as_categories <- function(message) {
+    if (is.null(gradient)) {
+      return(message)
+    }
+    paste0("With each level as a category (fit_responses()), ",
+           tolower(substr(message, 1L, 1L)), substring(message, 2L))
+  }
+  if (!is.null(gradient)) {
+    add("gradients", if (any(gradient$alone == 0L)) "warning" else "info",
+        gradient_message(gradient, spec))
+  }
   # Replication unit and treatment constancy
   if (is.null(spec$unit)) {
     add("replication_unit", "info", paste(
@@ -1416,7 +1495,9 @@ design_checks <- function(spec, keys, cells, missing_cells, sets, group_info = l
   # Replication per cell
   few <- cells$n_units < 2L
   single <- short_cells(cells$cell[few], spec$control, cells$context[few])
-  if (length(single) > 0L) {
+  if (length(single) > 0L && isTRUE(gradient$unreplicated)) {
+    # Said by the gradients check: a surface needs no replicates.
+  } else if (length(single) > 0L) {
     add("replication", "warning", sprintf(
       paste(
         "%d treatment combination(s) have a single experimental unit (%s):",
@@ -1530,6 +1611,8 @@ design_checks <- function(spec, keys, cells, missing_cells, sets, group_info = l
   if (missing_cells$enumerated && length(ray_contexts) > 0L &&
         all(missing_contexts %in% ray_contexts)) {
     # Explained by the rays.
+  } else if (isTRUE(gradient$sparse)) {
+    # Said by the gradients check: a surface needs no full factorial.
   } else if (!missing_cells$enumerated) {
     add("missing_combinations", "info", sprintf(
       "The full factorial has %s combinations; missing combinations were not listed.",
@@ -1550,15 +1633,15 @@ design_checks <- function(spec, keys, cells, missing_cells, sets, group_info = l
   ok <- sets$sets[sets$sets$net_identifiable, , drop = FALSE]
   curve_only <- sum(!sets$sets$net_identifiable & sets$sets$curve_identifiable)
   if (nrow(ok) == 0L && curve_only == 0L) {
-    add("identifiable_sets", "problem", paste(
+    add("identifiable_sets", "problem", as_categories(paste(
       "No group of cells identifies an interaction. Each interaction needs, in",
       "the same `by` group (or among the rows shared with it), the control,",
       "each stressor alone and their combination; under concentration addition",
       "and Bliss independence, instead of each stressor alone at its level, two",
       "or more numeric doses of each stressor alone."
-    ))
+    )))
   } else if (nrow(ok) == 0L) {
-    add("identifiable_sets", "info", sprintf(
+    add("identifiable_sets", "info", as_categories(sprintf(
       paste(
         "No combination has each stressor tested alone at its level, so AD, MU, DO",
         "and SAM cannot be estimated. %d contrast set(s) can be estimated under",
@@ -1567,12 +1650,12 @@ design_checks <- function(spec, keys, cells, missing_cells, sets, group_info = l
         "`sets$curve_identifiable`)."
       ),
       curve_only
-    ))
+    )))
   } else {
     by_order <- table(ok$order)
     pieces <- sprintf("%d with %s stressors", as.integer(by_order), names(by_order))
     n_bg <- sum(nzchar(ok$background))
-    add("identifiable_sets", "info", sprintf(
+    add("identifiable_sets", "info", as_categories(sprintf(
       "Identifiable contrast sets (net deviation): %s%s.%s", paste(pieces, collapse = "; "),
       if (n_bg > 0L) {
         sprintf(" (%d of them with other stressors away from control)", n_bg)
@@ -1588,7 +1671,7 @@ design_checks <- function(spec, keys, cells, missing_cells, sets, group_info = l
       } else {
         ""
       }
-    ))
+    )))
   }
   partial <- ok[ok$order >= 3L & !ok$pure_identifiable %in% TRUE, , drop = FALSE]
   if (nrow(partial) > 0L) {
@@ -1661,7 +1744,7 @@ design_checks <- function(spec, keys, cells, missing_cells, sets, group_info = l
   for (nl in nested) {
     add(nl$check, nl$severity, nl$message)
   }
-  many <- spec$stressors[lengths(spec$levels) > 5L]
+  many <- setdiff(spec$stressors[lengths(spec$levels) > 5L], gradient$stressors)
   for (s in many) {
     add("many_levels", "info", sprintf(
       paste(
@@ -1678,6 +1761,103 @@ design_checks <- function(spec, keys, cells, missing_cells, sets, group_info = l
   checks
 }
 
+# Two numeric stressors spread over many levels or combinations (more than
+# five levels of either, fewer than half of the combinations of their levels
+# observed, or most combinations with a single unit): the design of a response
+# surface (fit_surfaces()) rather than of a factorial analysis. Not a ray
+# design, whose mixtures are analysed from dose-response curves. NULL for
+# other designs; otherwise the numbers that the gradients check reports.
+gradient_design <- function(spec, cells, missing_cells, rays = NULL) {
+  if (length(spec$stressors) != 2L || !is.null(spec$shared) || nrow(cells) == 0L ||
+        (!is.null(rays) && nrow(rays) > 0L)) {
+    return(NULL)
+  }
+  numeric_levels <- vapply(spec$levels, function(l) {
+    !anyNA(suppressWarnings(as.numeric(l)))
+  }, logical(1))
+  n_levels <- lengths(spec$levels)
+  if (!all(numeric_levels) || any(n_levels < 3L)) {
+    return(NULL)
+  }
+  n_single <- sum(cells$n_units < 2L)
+  sparse <- nrow(cells) < missing_cells$n_full / 2
+  unreplicated <- n_single > nrow(cells) / 2
+  if (!sparse && !unreplicated && all(n_levels <= 5L)) {
+    return(NULL)
+  }
+  s <- spec$stressors
+  at_control <- function(x) cells[[x]] == spec$control[[x]]
+  alone <- c(
+    length(unique(cells[[s[[1L]]]][at_control(s[[2L]]) & !at_control(s[[1L]])])),
+    length(unique(cells[[s[[2L]]]][at_control(s[[1L]]) & !at_control(s[[2L]])]))
+  )
+  names(alone) <- s
+  list(stressors = s, n_levels = unname(n_levels), n_cells = nrow(cells),
+       n_full = missing_cells$n_full, n_single = n_single, sparse = sparse,
+       unreplicated = unreplicated, alone = alone)
+}
+
+gradient_message <- function(gradient, spec) {
+  s <- gradient$stressors
+  facts <- sprintf("%d and %d numeric levels", gradient$n_levels[[1L]], gradient$n_levels[[2L]])
+  if (gradient$sparse) {
+    facts <- c(facts, sprintf("%d of the %s combinations of their levels observed",
+                              gradient$n_cells, format(gradient$n_full, big.mark = ",")))
+  }
+  if (gradient$unreplicated) {
+    facts <- c(facts, if (gradient$n_single == gradient$n_cells) {
+      "each combination with a single unit"
+    } else {
+      "most combinations with a single unit"
+    })
+  }
+  absent <- s[!control_observed(spec)[s]]
+  if (length(absent) > 0L) {
+    return(sprintf(
+      paste(
+        "'%s' and '%s' are gradients (%s): fit_surfaces() models them as continuous.",
+        "The control%s of %s %s not in the data, so estimate_surfaces() can only",
+        "estimate local interactions (type = \"local\"): how the effect of each",
+        "stressor changes with the level of the other at each point of the surface",
+        "(Madge Pimentel et al. 2025). The net deviations of the combinations from",
+        "the null models need control units and units with each stressor alone. The",
+        "other checks treat each level as a category."
+      ),
+      s[[1L]], s[[2L]], paste(facts, collapse = "; "),
+      if (length(absent) > 1L) "s" else "",
+      and_list(sprintf("'%s' (%s)", absent, spec$control[absent])),
+      if (length(absent) > 1L) "are" else "is"
+    ))
+  }
+  message <- sprintf(
+    paste(
+      "'%s' and '%s' are gradients (%s): fit_surfaces() models them as continuous",
+      "and estimate_surfaces() compares the response surface with the null",
+      "models. The other checks treat each level as a category."
+    ),
+    s[[1L]], s[[2L]], paste(facts, collapse = "; ")
+  )
+  never <- s[gradient$alone == 0L]
+  extrapolated <- paste(
+    "estimate_surfaces() would extrapolate from the combinations the effects",
+    "of each stressor alone, from which it computes the net deviation under every",
+    "null model. Add units with each stressor alone at several levels, or estimate",
+    "only local interactions (type = \"local\"), which need neither."
+  )
+  if (length(never) == 2L) {
+    paste(message, "Neither stressor is observed alone (with the other at its control):",
+          extrapolated)
+  } else if (length(never) == 1L) {
+    paste(message, sprintf("'%s' is never observed alone (with '%s' at its control):",
+                           never, setdiff(s, never)), extrapolated)
+  } else {
+    paste(message, sprintf(
+      "Each stressor is observed alone at %d and %d levels besides the control.",
+      gradient$alone[[1L]], gradient$alone[[2L]]
+    ))
+  }
+}
+
 #' @export
 print.must_design <- function(x, ...) {
   spec <- x$spec
@@ -1685,7 +1865,8 @@ print.must_design <- function(x, ...) {
     "<must_design> %d rows, %d stressors, %d observed treatment combinations\n",
     x$n_rows, length(spec$stressors), nrow(x$cells)
   ))
-  ctrl <- paste0(spec$stressors, " (", spec$control, ")")
+  ctrl <- paste0(spec$stressors, " (", spec$control,
+                 ifelse(control_observed(spec), "", ", not in the data"), ")")
   cat("Stressors (control): ", paste(ctrl, collapse = ", "), "\n", sep = "")
   cat(sprintf(
     "Unit: %s | Time: %s | By: %s | Groups: %s\n",

@@ -908,6 +908,14 @@ surfaces <- estimate_surfaces(surface_fit, null_models = c("MU", "AD"),
 surfaces
 ```
 
+With more levels, fewer replicates or a space-filling design (a Latin
+hypercube with control units and each stressor alone), `describe_design()`
+reports the two stressors as gradients for `fit_surfaces()` and leaves out
+the checks of a factorial analysis that do not apply; a stressor never
+observed alone is a warning, because `estimate_surfaces()` computes the
+net deviation under every null model from its effect alone. Designs without
+them can still be analysed through their local interactions (below).
+
 The interactions are tested simultaneously over the whole surface: the
 coefficients are drawn from their approximate posterior, with the
 covariance corrected for the uncertainty of the smoothing parameters (Wood
@@ -928,9 +936,54 @@ Each sampling time after the baseline gets its own surface (with random
 intercepts linking the samplings of each unit), and so does each `by`
 group; `overall` averages the surfaces over times, and `sensitivity`
 analyses mortality through survival, as in `estimate_interactions()`.
-Points far from every tested combination are left out, so the corner of a
-design that was never tested is not extrapolated, and the interaction is
-zero by definition on the lines where one stressor is at its control.
+Points beyond the region that the design covers are left out, so the corner
+of a design that was never tested is not extrapolated, and the interaction
+is zero by definition on the lines where one stressor is at its control.
+
+These net deviations compare each combination with the control and with each
+stressor alone at its level. Madge Pimentel et al. (2025) propose, for two
+gradients, a local interaction instead: at each point, the observed levels
+play the control and a small increase of each stressor the stress, and the
+interaction of those four means, per unit of each stressor, is the rate at
+which the slope of one stressor changes with the level of the other (the
+cross derivative of the surface, on the response scale under AD and on the
+log scale under MU). It is zero everywhere when the null model holds, and it
+needs neither the control nor each stressor alone, so a Latin hypercube
+without control units can be analysed; its average over the observations
+summarises the whole design. Here, 60 jars spread over the two gradients,
+none at the control, from the same kind of surface as above:
+
+```{r surface-local}
+set.seed(4)
+spread <- data.frame(temperature = 0.5 + 7.5 * (sample(60) - runif(60)) / 60,
+                     copper = 2 + 38 * (sample(60) - runif(60)) / 60)
+spread$biomass <- rgamma(60, shape = 25,
+  scale = 100 * exp(-0.06 * spread$temperature - 0.02 * spread$copper -
+                      0.003 * spread$temperature * spread$copper) / 25)
+spread$jar <- seq_len(60)
+hypercube <- describe_design(spread, c("temperature", "copper"),
+  control = c(temperature = "0", copper = "0"), unit = "jar")
+hypercube_fit <- fit_surfaces(spread, "biomass", hypercube, residual_checks = FALSE,
+                              seed = 1, quiet = TRUE)
+local <- estimate_surfaces(hypercube_fit, null_models = c("MU", "AD"), type = "local",
+                           n_grid = 30, seed = 1)
+local
+```
+
+`describe_design()` warns that without the controls only local interactions
+can be estimated, and `estimate_surfaces()` refuses the net deviations. The
+data were simulated with a local interaction of -0.003 on the log scale at
+every point (the coefficient of the product of temperature and copper): the
+`average` under MU estimates it, and its interval, from the same draws,
+excludes zero, while the simultaneous band, which must hold at every point
+of the surface at once, excludes it nowhere (`detected` is 0%): the average
+pools the whole design. Where a band does exclude zero, the classes come
+from the local slopes of each stressor: a negative local interaction where
+both stressors reduce biomass steepens their decline (`-S`). Under AD the
+local interaction of the same surface is
+of either sign: the null model decides what counts as an interaction, for
+local interactions as for net deviations. `simulate_surfaces()` estimates
+the power of a design for them with `estimate_args = list(type = "local")`.
 
 How the interaction smooth is penalized is a scientific choice, set with
 `interaction` in `fit_surfaces()`. By default (`"smooth"`) it is pulled

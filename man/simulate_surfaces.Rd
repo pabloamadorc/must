@@ -147,7 +147,7 @@ needs DHARMa 0.5.1 or later.}
 
 \item{fit_args, estimate_args}{Named lists of further arguments for
 \code{\link[=fit_surfaces]{fit_surfaces()}} (\code{interaction}, \code{k}, \code{adapt_k} or \code{n_sim_residuals})
-and \code{\link[=estimate_surfaces]{estimate_surfaces()}} (such as \code{n_grid},
+and \code{\link[=estimate_surfaces]{estimate_surfaces()}} (such as \code{type}, \code{n_grid},
 \code{n_sim}, \code{too_far}, \code{overall} or \code{sam_shape}). Unless given here,
 \code{n_grid = 20} and \code{n_sim = 1000}, which make each experiment several
 times faster than the defaults of \code{\link[=estimate_surfaces]{estimate_surfaces()}} with little
@@ -175,7 +175,8 @@ An object of class \code{must_surface_simulation}, a list with:
 \item \code{results}: one row per scenario, null model, surface (\code{context} and
 the \code{by} columns, \code{time}): \code{deviation}, \code{truth}, \code{null_model},
 \code{true_max} and \code{true_relative_max} (the largest absolute true
-interaction and relative deviation over the points of the grid),
+interaction and relative deviation over the points of the grid; local
+interactions have no relative deviation),
 \code{quantity} (\code{"type I error"} when the true interaction is zero
 everywhere, \code{"power"} otherwise), \code{n_experiments}, \code{n_estimated}
 (experiments in which the surface was estimated), \code{detected} (share
@@ -188,7 +189,12 @@ interaction at some point where the true interaction is zero or has
 the other sign), \code{coverage} (share of the experiments whose
 simultaneous band contained the true interaction at every point) and,
 with a \code{margin}, \code{share_equivalent} (average share of the surface
-found equivalent to the null model).
+found equivalent to the null model). For local interactions, also
+\code{true_average} (the true average local interaction over the
+observations), \code{mean_average} (the mean of its estimates),
+\code{average_detected} (share of the experiments whose average differs
+from zero: its type I error or power) and \code{average_coverage} (share
+whose interval contained the true average).
 \item \code{power}: one row per scenario, null model, surface and point of the
 grid where the interaction is estimated, with the two stressor
 columns, \code{true_estimate}, \code{n_estimated}, \code{detected} (share of the
@@ -196,7 +202,9 @@ experiments in which the interaction at that point was detected),
 \code{detected_positive}, \code{detected_negative} and \code{mean_estimate}.
 \item \code{experiments}: one row per simulated experiment, null model and
 surface, with \code{p_global}, \code{detected}, \code{share_detected}, \code{covered},
-\code{false_detected}, \code{status} and the \code{family} selected.
+\code{false_detected}, \code{status} and the \code{family} selected; for local
+interactions, also \code{average}, \code{average_lower}, \code{average_upper} and
+\code{average_detected}.
 \item \code{truth}: the true mean of every treatment combination of the design
 in each scenario, as in \code{\link[=simulate_design]{simulate_design()}}.
 \item \code{design}, \code{settings} (the arguments, the seed and the versions of
@@ -216,6 +224,9 @@ of the surface was detected, how often an interaction was detected where
 there is none or with the wrong sign, and whether the simultaneous bands
 contained the true surface; and, at every point of the grid, how often the
 interaction there was detected: a map of power over the two gradients.
+With \code{estimate_args = list(type = "local")}, the same for the local
+interactions, and for their average over the observations; designs
+without control units (a Latin hypercube) are simulated only so.
 }
 \details{
 \strong{How the data are generated.} As in \code{\link[=simulate_design]{simulate_design()}}: the mean of a
@@ -225,7 +236,12 @@ times its weight times the control mean, and the responses are drawn
 from \code{family} with the random intercepts of \code{random_sd}. The true
 interaction at each point of the grid comes from the same rule applied
 to the functions of \code{effects} at the doses of that point, with the
-formulas of \code{\link[=estimate_surfaces]{estimate_surfaces()}}; the average over times (\code{time = "overall"}) is the average of the true interactions at each time.
+formulas of \code{\link[=estimate_surfaces]{estimate_surfaces()}} (for local interactions, the cross
+derivative of that true surface, by the same central differences; it is
+exactly zero where \code{truth} is the null model and \code{deviation} is zero);
+the average over times (\code{time = "overall"}) is the average of the true
+interactions at each time. Without control units, \code{control_mean} is the
+mean that the design would have at the control.
 
 \strong{What is counted.} An interaction is detected on a surface when the
 global test of \code{\link[=estimate_surfaces]{estimate_surfaces()}} (\code{p_global}, the largest

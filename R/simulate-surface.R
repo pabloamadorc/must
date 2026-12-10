@@ -11,6 +11,9 @@
 #' there is none or with the wrong sign, and whether the simultaneous bands
 #' contained the true surface; and, at every point of the grid, how often the
 #' interaction there was detected: a map of power over the two gradients.
+#' With `estimate_args = list(type = "local")`, the same for the local
+#' interactions, and for their average over the observations; designs
+#' without control units (a Latin hypercube) are simulated only so.
 #'
 #' @inheritParams simulate_design
 #' @param data The planned layout: a data frame with one row per observation
@@ -68,7 +71,7 @@
 #'   needs DHARMa 0.5.1 or later.
 #' @param fit_args,estimate_args Named lists of further arguments for
 #'   [fit_surfaces()] (`interaction`, `k`, `adapt_k` or `n_sim_residuals`)
-#'   and [estimate_surfaces()] (such as `n_grid`,
+#'   and [estimate_surfaces()] (such as `type`, `n_grid`,
 #'   `n_sim`, `too_far`, `overall` or `sam_shape`). Unless given here,
 #'   `n_grid = 20` and `n_sim = 1000`, which make each experiment several
 #'   times faster than the defaults of [estimate_surfaces()] with little
@@ -84,7 +87,8 @@
 #'   * `results`: one row per scenario, null model, surface (`context` and
 #'     the `by` columns, `time`): `deviation`, `truth`, `null_model`,
 #'     `true_max` and `true_relative_max` (the largest absolute true
-#'     interaction and relative deviation over the points of the grid),
+#'     interaction and relative deviation over the points of the grid; local
+#'     interactions have no relative deviation),
 #'     `quantity` (`"type I error"` when the true interaction is zero
 #'     everywhere, `"power"` otherwise), `n_experiments`, `n_estimated`
 #'     (experiments in which the surface was estimated), `detected` (share
@@ -97,7 +101,12 @@
 #'     the other sign), `coverage` (share of the experiments whose
 #'     simultaneous band contained the true interaction at every point) and,
 #'     with a `margin`, `share_equivalent` (average share of the surface
-#'     found equivalent to the null model).
+#'     found equivalent to the null model). For local interactions, also
+#'     `true_average` (the true average local interaction over the
+#'     observations), `mean_average` (the mean of its estimates),
+#'     `average_detected` (share of the experiments whose average differs
+#'     from zero: its type I error or power) and `average_coverage` (share
+#'     whose interval contained the true average).
 #'   * `power`: one row per scenario, null model, surface and point of the
 #'     grid where the interaction is estimated, with the two stressor
 #'     columns, `true_estimate`, `n_estimated`, `detected` (share of the
@@ -105,7 +114,9 @@
 #'     `detected_positive`, `detected_negative` and `mean_estimate`.
 #'   * `experiments`: one row per simulated experiment, null model and
 #'     surface, with `p_global`, `detected`, `share_detected`, `covered`,
-#'     `false_detected`, `status` and the `family` selected.
+#'     `false_detected`, `status` and the `family` selected; for local
+#'     interactions, also `average`, `average_lower`, `average_upper` and
+#'     `average_detected`.
 #'   * `truth`: the true mean of every treatment combination of the design
 #'     in each scenario, as in [simulate_design()].
 #'   * `design`, `settings` (the arguments, the seed and the versions of
@@ -120,8 +131,12 @@
 #' from `family` with the random intercepts of `random_sd`. The true
 #' interaction at each point of the grid comes from the same rule applied
 #' to the functions of `effects` at the doses of that point, with the
-#' formulas of [estimate_surfaces()]; the average over times (`time =
-#' "overall"`) is the average of the true interactions at each time.
+#' formulas of [estimate_surfaces()] (for local interactions, the cross
+#' derivative of that true surface, by the same central differences; it is
+#' exactly zero where `truth` is the null model and `deviation` is zero);
+#' the average over times (`time = "overall"`) is the average of the true
+#' interactions at each time. Without control units, `control_mean` is the
+#' mean that the design would have at the control.
 #'
 #' **What is counted.** An interaction is detected on a surface when the
 #' global test of [estimate_surfaces()] (`p_global`, the largest
@@ -174,13 +189,7 @@ simulate_surfaces <- function(data, design, control_mean, effects, family, param
   data <- as_plain_data_frame(data)
   check_design_object(design)
   spec <- design$spec
-  problems <- design$checks[design$checks$severity == "problem", , drop = FALSE]
-  if (nrow(problems) > 0L) {
-    abort_input(paste(
-      "The design has problems that make the model invalid; fix them first:",
-      paste0("\n* ", problems$message, collapse = "")
-    ))
-  }
+  surf_check_problems(design, call = sys.call())
   surf_check_design(design, call = sys.call())
   frame <- design_model_frame(data, design)
   family <- sim_check_family(family)
@@ -194,7 +203,11 @@ simulate_surfaces <- function(data, design, control_mean, effects, family, param
     ))
   }
   deviation <- sim_check_deviation(deviation)
-  null_models <- surf_check_null_models(null_models, call = sys.call())
+  type <- if (is.null(estimate_args$type)) "net" else estimate_args$type
+  check_choice(type, c("net", "local"), arg = "estimate_args$type")
+  null_models <- surf_check_null_models(null_models, type, call = sys.call())
+  surf_check_control(design, type, how = "`estimate_args = list(type = \"local\")`",
+                     call = sys.call())
   truth <- if (is.null(truth)) null_models[[1L]] else truth
   check_choice(truth, c("AD", "MU", "BL", "DO", "SAM", "CA"))
   if (sensitivity && !complement && (!identical(truth, "AD") || !all(null_models == "AD"))) {
@@ -205,6 +218,13 @@ simulate_surfaces <- function(data, design, control_mean, effects, family, param
     ))
   }
   check_number(margin, lower = 0, include_lower = FALSE, allow_null = TRUE)
+  if (identical(type, "local") && !is.null(margin)) {
+    abort_input(paste(
+      "`margin` is a margin for the relative deviation of the net deviations; local",
+      "interactions (`estimate_args = list(type = \"local\")`) have no relative scale:",
+      "leave it NULL."
+    ))
+  }
   check_number(alpha, lower = 0, upper = 0.5, include_lower = FALSE, include_upper = FALSE)
   check_number(n_experiments, lower = 1)
   if (n_experiments != round(n_experiments)) {
@@ -282,6 +302,12 @@ simulate_surfaces <- function(data, design, control_mean, effects, family, param
     truth = lapply(true_grid, function(t) t[, c("key", "true", "zero")])
   )
   analysed <- sim_analyse_jobs(jobs, shared, cores, deviation, n_experiments, quiet)
+  shrink <- bind_rows_base(lapply(analysed, `[[`, "shrink"))
+  if (!is.null(shrink)) {
+    shrink$response <- NA_character_
+    warning(warningCondition(surf_shrink_message(unique(shrink)),
+                             class = "must_warning_shrink", call = sys.call()))
+  }
   experiments <- bind_rows_base(lapply(analysed, `[[`, "experiments"))
   summary <- simsurf_summarise(analysed, experiments, true_grid, design, deviation,
                                null_models, truth, n_experiments, margin)
@@ -335,7 +361,8 @@ simsurf_options <- function(estimate_args) {
     if (is.null(estimate_args[[name]])) default else estimate_args[[name]]
   }
   opts <- list(n_grid = as.integer(get("n_grid", 40L)), too_far = estimate_args$too_far,
-               overall = isTRUE(get("overall", TRUE)), sam_shape = get("sam_shape", 3.2))
+               overall = isTRUE(get("overall", TRUE)), sam_shape = get("sam_shape", 3.2),
+               type = get("type", "net"))
   check_number(opts$n_grid, lower = 5, arg = "estimate_args$n_grid")
   check_number(opts$too_far, lower = 0, include_lower = FALSE, allow_null = TRUE,
                arg = "estimate_args$too_far")
@@ -373,16 +400,29 @@ simsurf_key <- function(context, time, null_model, x1, x2) {
 # True interactions at the points of the grid of each surface, in each
 # scenario: a list (one data frame per scenario) with `context`, the `by`
 # columns, `time`, `null_model`, the two stressor columns, `key`, `true`,
-# `true_relative` and `zero` (whether the true interaction is zero).
+# `true_relative` and `zero` (whether the true interaction is zero). For the
+# local interactions, the cross derivatives of the true surface on the scale
+# of each null model, by the central differences of estimate_surfaces(); zero
+# exactly where the null model's expectation is additive on its scale and
+# there is no deviation. Their average over the observations of each surface
+# is the attribute "average" of each data frame (`key` and `true_average`).
 simsurf_truth <- function(setup, design, sframe, data, opts, deviation, null_models, truth,
                           weight_fun, scale) {
   spec <- design$spec
   s <- spec$stressors
+  local <- identical(opts$type, "local")
   c1 <- as.numeric(spec$control[[1L]])
   c2 <- as.numeric(spec$control[[2L]])
   combos <- attr(sframe, "surfaces")
   places <- setup$places
   out <- lapply(deviation, function(d) list())
+  averages <- lapply(deviation, function(d) list())
+  effect_at <- function(f, dose) {
+    w <- rep(1, length(dose))
+    away <- dose != 0
+    if (any(away)) w[away] <- f(dose[away])
+    w
+  }
   for (ctx in unique(combos$context)) {
     here_combos <- combos[combos$context == ctx & !combos$before, , drop = FALSE]
     if (nrow(here_combos) == 0L) next
@@ -394,57 +434,99 @@ simsurf_truth <- function(setup, design, sframe, data, opts, deviation, null_mod
     K <- nrow(here_combos)
     labels <- c(here_combos$time, if (opts$overall && K >= 2L) "overall")
     per_time <- lapply(seq_along(deviation), function(k) vector("list", K))
+    per_time_average <- lapply(seq_along(deviation), function(k) vector("list", K))
     for (k in seq_len(K)) {
       i <- match(paste_key(ctx, here_combos$time[[k]]), places$key)
       control <- setup$control[[i]]
-      effect_at <- function(f, dose) {
-        w <- rep(1, length(dose))
-        away <- dose != 0
-        if (any(away)) w[away] <- f(dose[away])
-        w
-      }
       fa <- setup$effects$funs[[s[[1L]]]][[i]]
       fb <- setup$effects$funs[[s[[2L]]]][[i]]
-      wa <- effect_at(fa, grid$g1 - c1)[pts$i[est]]
-      wb <- effect_at(fb, grid$g2 - c2)[pts$j[est]]
+      # Relative responses alone, expectation and weight of the deviation at
+      # the doses (x1, x2).
+      at <- function(x1, x2) {
+        wa <- effect_at(fa, x1 - c1)
+        wb <- effect_at(fb, x2 - c2)
+        expected <- switch(
+          truth,
+          AD = wa + wb - 1,
+          MU = , BL = wa * wb,
+          DO = pmin(wa, wb),
+          SAM = sam_expected(cbind(wa, wb), opts$sam_shape),
+          CA = vapply(seq_along(x1), function(p) {
+            sim_ca_relative(list(fa, fb), c(x1[[p]] - c1, x2[[p]] - c2))
+          }, numeric(1))
+        )
+        weight <- if (is.null(weight_fun)) {
+          abs(1 - wa) * abs(1 - wb) / scale
+        } else {
+          table <- data.frame(stats::setNames(list(as.character(x1), as.character(x2)), s),
+                              stringsAsFactors = FALSE)
+          if (!is.null(spec$time)) {
+            table[[spec$time]] <- sim_place_value(data, places, i, spec$time)
+          }
+          for (b in spec$by) table[[b]] <- places[[b]][[i]]
+          table$n_stressed <- 2L
+          table$expected <- expected
+          value <- tryCatch(weight_fun(table), error = function(e) e)
+          if (inherits(value, "error") || !is.numeric(value) || length(value) != nrow(table) ||
+              any(!is.finite(value))) {
+            abort_input(paste(
+              "The function given in `deviation_weights` must return one finite weight for",
+              "each row of the table it receives, also at the doses between the levels of",
+              "the design."
+            ))
+          }
+          as.numeric(value)
+        }
+        list(wa = wa, wb = wb, expected = expected, weight = weight)
+      }
       x1 <- pts$x1[est]
       x2 <- pts$x2[est]
-      expected <- switch(
-        truth,
-        AD = wa + wb - 1,
-        MU = , BL = wa * wb,
-        DO = pmin(wa, wb),
-        SAM = sam_expected(cbind(wa, wb), opts$sam_shape),
-        CA = vapply(seq_along(x1), function(p) {
-          sim_ca_relative(list(fa, fb), c(x1[[p]] - c1, x2[[p]] - c2))
-        }, numeric(1))
-      )
-      weight <- if (is.null(weight_fun)) {
-        abs(1 - wa) * abs(1 - wb) / scale
-      } else {
-        table <- data.frame(stats::setNames(list(as.character(x1), as.character(x2)), s),
-                            stringsAsFactors = FALSE)
-        if (!is.null(spec$time)) table[[spec$time]] <- sim_place_value(data, places, i, spec$time)
-        for (b in spec$by) table[[b]] <- places[[b]][[i]]
-        table$n_stressed <- 2L
-        table$expected <- expected
-        value <- tryCatch(weight_fun(table), error = function(e) e)
-        if (inherits(value, "error") || !is.numeric(value) || length(value) != nrow(table) ||
-            any(!is.finite(value))) {
-          abort_input(paste(
-            "The function given in `deviation_weights` must return one finite weight for",
-            "each row of the table it receives, also at the doses between the levels of",
-            "the design."
-          ))
+      if (local) {
+        # The corners of the stencil of estimate_surfaces() around each point
+        # of the grid and each observed combination.
+        h <- 5e-4 * c(diff(grid$r1), diff(grid$r2))
+        corners <- function(x1, x2) {
+          a <- pmin(pmax(x1, grid$r1[[1L]] + h[[1L]]), grid$r1[[2L]] - h[[1L]])
+          b <- pmin(pmax(x2, grid$r2[[1L]] + h[[2L]]), grid$r2[[2L]] - h[[2L]])
+          list(pp = at(a + h[[1L]], b + h[[2L]]), pm = at(a + h[[1L]], b - h[[2L]]),
+               mp = at(a - h[[1L]], b + h[[2L]]), mm = at(a - h[[1L]], b - h[[2L]]))
         }
-        as.numeric(value)
-      }
-      for (j in seq_along(deviation)) {
-        mean <- control * expected + deviation[[j]] * weight * control
-        per_time[[j]][[k]] <- lapply(stats::setNames(null_models, null_models), function(nm) {
-          q <- surf_quantities(nm, control, control * wa, control * wb, mean, opts$sam_shape)
-          list(true = q$interaction, relative = q$relative)
-        })
+        on_grid <- corners(x1, x2)
+        obs <- here[here$.surf == here_combos$surface[[k]], c(".s1", ".s2"), drop = FALSE]
+        key <- paste_key(sprintf("%.17g", obs$.s1), sprintf("%.17g", obs$.s2))
+        first <- !duplicated(key)
+        weight <- as.numeric(table(factor(key, levels = key[first])))
+        weight <- weight / sum(weight)
+        on_obs <- corners(obs$.s1[first], obs$.s2[first])
+        local_truth <- function(cr, nm, j) {
+          additive <- deviation[[j]] == 0 &&
+            (identical(nm, truth) || (identical(nm, "MU") && identical(truth, "BL")))
+          if (additive) {
+            return(rep(0, length(cr$pp$expected)))
+          }
+          values <- lapply(cr, function(v) {
+            m <- control * v$expected + deviation[[j]] * v$weight * control
+            if (identical(nm, "MU")) ifelse(m > 0, log(pmax(m, 0)), NaN) else m
+          })
+          surf_local_differences(values, h)$interaction
+        }
+        for (j in seq_along(deviation)) {
+          per_time[[j]][[k]] <- lapply(stats::setNames(null_models, null_models), function(nm) {
+            list(true = local_truth(on_grid, nm, j), relative = rep(NA_real_, length(x1)))
+          })
+          per_time_average[[j]][[k]] <- lapply(stats::setNames(null_models, null_models),
+                                               function(nm) sum(weight * local_truth(on_obs, nm, j)))
+        }
+      } else {
+        v <- at(x1, x2)
+        for (j in seq_along(deviation)) {
+          mean <- control * v$expected + deviation[[j]] * v$weight * control
+          per_time[[j]][[k]] <- lapply(stats::setNames(null_models, null_models), function(nm) {
+            q <- surf_quantities(nm, control, control * v$wa, control * v$wb, mean,
+                                 opts$sam_shape)
+            list(true = q$interaction, relative = q$relative)
+          })
+        }
       }
     }
     for (j in seq_along(deviation)) {
@@ -454,6 +536,21 @@ simsurf_truth <- function(setup, design, sframe, data, opts, deviation, null_mod
           list(true = Reduce(`+`, lapply(times[seq_len(K)], function(t) t[[nm]]$true)) / K,
                relative = Reduce(`+`, lapply(times[seq_len(K)], function(t) t[[nm]]$relative)) / K)
         })
+      }
+      if (local) {
+        avg <- per_time_average[[j]]
+        if (length(labels) > K) {
+          avg[[K + 1L]] <- lapply(stats::setNames(null_models, null_models), function(nm) {
+            mean(vapply(avg[seq_len(K)], `[[`, numeric(1), nm))
+          })
+        }
+        for (k in seq_along(labels)) {
+          averages[[j]][[length(averages[[j]]) + 1L]] <- data.frame(
+            key = paste_key(ctx, labels[[k]], null_models),
+            true_average = vapply(null_models, function(nm) avg[[k]][[nm]], numeric(1)),
+            stringsAsFactors = FALSE
+          )
+        }
       }
       for (k in seq_along(labels)) {
         for (nm in null_models) {
@@ -472,11 +569,14 @@ simsurf_truth <- function(setup, design, sframe, data, opts, deviation, null_mod
       }
     }
   }
-  lapply(out, function(rows) {
-    t <- bind_rows_base(rows)
+  lapply(seq_along(out), function(j) {
+    t <- bind_rows_base(out[[j]])
     if (!is.null(t)) {
       tol <- 1e-9 * max(1, max(abs(t$true), na.rm = TRUE))
       t$zero <- is.finite(t$true) & abs(t$true) <= tol
+      if (local) {
+        attr(t, "average") <- bind_rows_base(averages[[j]])
+      }
     }
     t
   })
@@ -517,15 +617,24 @@ sim_analyse_surface_job <- function(job, shared) {
   truth <- shared$truth[[job$scenario]]
   experiments <- list()
   counts <- NULL
+  shrink <- NULL
   for (r in seq_along(responses)[ok]) {
     one <- fit
     one$fits <- fit$fits[r]
-    est <- do.call(estimate_surfaces, c(list(
-      fit = one, null_models = shared$null_models, margin = shared$margin,
-      alpha = shared$alpha,
-      sensitivity = if (isTRUE(shared$sensitivity)) responses[[r]] else NULL,
-      seed = (job$estimate_seed + r) %% .Machine$integer.max
-    ), shared$estimate_args))
+    # The warning about `interaction = "shrink"` is given once by
+    # simulate_surfaces(), whose rates show its consequences.
+    est <- withCallingHandlers(
+      do.call(estimate_surfaces, c(list(
+        fit = one, null_models = shared$null_models, margin = shared$margin,
+        alpha = shared$alpha,
+        sensitivity = if (isTRUE(shared$sensitivity)) responses[[r]] else NULL,
+        seed = (job$estimate_seed + r) %% .Machine$integer.max
+      ), shared$estimate_args)),
+      must_warning_shrink = function(w) invokeRestart("muffleWarning")
+    )
+    if (!is.null(est$settings$shrink_mismatch)) {
+      shrink <- unique(rbind(shrink, est$settings$shrink_mismatch))
+    }
     g <- est$grid
     key <- simsurf_key(g$context, g$time, g$null_model, g[[spec$stressors[[1L]]]],
                        g[[spec$stressors[[2L]]]])
@@ -553,6 +662,13 @@ sim_analyse_surface_job <- function(job, shared) {
     if (!is.null(shared$margin)) {
       rows$share_equivalent <- s$share_equivalent
     }
+    if ("average" %in% names(s)) {
+      rows$average <- s$average
+      rows$average_lower <- s$average_lower
+      rows$average_upper <- s$average_upper
+      rows$average_detected <- ifelse(s$status == "ok" & is.finite(s$average_p_value),
+                                      s$average_p_value < shared$alpha, NA)
+    }
     rows$family <- family_of[[r]]
     experiments[[length(experiments) + 1L]] <- rows
     tab <- rowsum(cbind(n_estimated = as.numeric(point), detected = as.numeric(detected),
@@ -563,7 +679,7 @@ sim_analyse_surface_job <- function(job, shared) {
     counts <- if (is.null(counts)) tab else simsurf_add_counts(counts, tab)
   }
   list(scenario = job$scenario, experiments = bind_rows_base(experiments), counts = counts,
-       failed = failed, selected = unname(family_of[ok]),
+       failed = failed, selected = unname(family_of[ok]), shrink = shrink,
        elapsed = proc.time()[["elapsed"]] - started)
 }
 
@@ -615,12 +731,17 @@ simsurf_summarise <- function(analysed, experiments, true_grid, design, deviatio
       tested <- e[!is.na(e$detected), , drop = FALSE]
       n_tested <- nrow(tested)
       rate <- if (n_tested > 0L) mean(tested$detected) else NA_real_
-      true_max <- max(abs(tg$true[in_tg]), na.rm = TRUE)
+      largest <- function(v) if (all(is.na(v))) NA_real_ else max(abs(v), na.rm = TRUE)
       row <- cbind(data.frame(deviation = deviation[[j]], truth = truth,
                               stringsAsFactors = FALSE), sf)
       zero <- all(tg$zero[in_tg])
-      row$true_max <- if (zero) 0 else true_max
-      row$true_relative_max <- if (zero) 0 else max(abs(tg$true_relative[in_tg]), na.rm = TRUE)
+      row$true_max <- if (zero) 0 else largest(tg$true[in_tg])
+      # Local interactions have no relative deviation.
+      row$true_relative_max <- if (zero && !all(is.na(tg$true_relative[in_tg]))) {
+        0
+      } else {
+        largest(tg$true_relative[in_tg])
+      }
       row$quantity <- if (zero) "type I error" else "power"
       row$n_experiments <- n_experiments
       row$n_estimated <- n_tested
@@ -631,6 +752,28 @@ simsurf_summarise <- function(analysed, experiments, true_grid, design, deviatio
       row$coverage <- if (n_tested > 0L) mean(tested$covered) else NA_real_
       if (!is.null(margin)) {
         row$share_equivalent <- if (n_tested > 0L) mean(tested$share_equivalent) else NA_real_
+      }
+      average <- attr(tg, "average")
+      if (!is.null(average)) {
+        # The average interaction over the observations (local interactions).
+        true_average <- average$true_average[match(
+          paste_key(sf$context, sf$time, sf$null_model), average$key
+        )]
+        with_average <- tested[!is.na(tested$average_detected), , drop = FALSE]
+        n_average <- nrow(with_average)
+        row$true_average <- true_average
+        row$mean_average <- if (n_average > 0L) mean(with_average$average) else NA_real_
+        row$average_detected <- if (n_average > 0L) {
+          mean(with_average$average_detected)
+        } else {
+          NA_real_
+        }
+        row$average_coverage <- if (n_average > 0L && is.finite(true_average)) {
+          mean(with_average$average_lower <= true_average &
+                 true_average <= with_average$average_upper)
+        } else {
+          NA_real_
+        }
       }
       results[[length(results) + 1L]] <- row
     }
@@ -668,7 +811,9 @@ print.must_surface_simulation <- function(x, n = 12L, ...) {
               } else {
                 " (times the weights given)"
               }))
-  cat(sprintf("Analysis: fit_surfaces() and estimate_surfaces(); null models %s; simultaneous tests at %s\n",
+  local <- identical(s$estimate_args$type, "local")
+  cat(sprintf("Analysis: fit_surfaces() and estimate_surfaces()%s; null models %s; simultaneous tests at %s\n",
+              if (local) " (local interactions)" else "",
               paste(s$null_models, collapse = ", "), format_number(s$alpha)))
   failed <- nrow(x$diagnostics$failed)
   if (failed > 0L) {
@@ -684,7 +829,7 @@ print.must_surface_simulation <- function(x, n = 12L, ...) {
                      stringsAsFactors = FALSE)
   if (length(spec$by) > 0L) show$context <- res$context
   if (!all(is.na(res$time))) show$time <- res$time
-  show$true_max <- format_number(signif(res$true_relative_max, 3))
+  show$true_max <- format_number(signif(if (local) res$true_max else res$true_relative_max, 3))
   show$rate <- res$quantity
   fmt <- function(v) ifelse(is.na(v), "-", sprintf("%.3f", v))
   show$detected <- fmt(res$detected)
@@ -692,18 +837,33 @@ print.must_surface_simulation <- function(x, n = 12L, ...) {
   show$share <- fmt(res$share_detected)
   show$false <- fmt(res$false_detected)
   show$coverage <- fmt(res$coverage)
+  if (local && "average_detected" %in% names(res)) {
+    show$average <- fmt(res$average_detected)
+  }
   show$n <- res$n_estimated
   cat("\n")
   print(utils::head(show, n), row.names = FALSE)
   if (nrow(show) > n) {
     cat(sprintf("... %d more rows in $results\n", nrow(show) - n))
   }
-  cat(paste(
-    "true_max: largest true relative deviation on the surface; detected: share of",
+  cat(paste0(paste(
+    if (local) {
+      "true_max: largest true local interaction on the surface (in absolute value);"
+    } else {
+      "true_max: largest true relative deviation on the surface;"
+    },
+    "detected: share of",
     "experiments with an interaction detected somewhere; share: average share of the",
     "surface detected; false: detections where the truth is zero or of the other sign;",
-    "coverage: simultaneous bands containing the whole true surface.\n"
-  ))
+    "coverage: simultaneous bands containing the whole true surface"
+  ), if (local) {
+    paste(
+      "; average: share of experiments whose average local interaction over the",
+      "observations differs from zero.\n"
+    )
+  } else {
+    ".\n"
+  }))
   invisible(x)
 }
 
@@ -783,14 +943,21 @@ plot.must_surface_simulation <- function(x, deviation = NULL, null_model = NULL,
   } else {
     time <- NULL
   }
-  g1 <- sort(unique(c(p[[s1]], as.numeric(spec$control[[1L]]))))
-  g2 <- sort(unique(c(p[[s2]], as.numeric(spec$control[[2L]]))))
+  local <- identical(x$settings$estimate_args$type, "local")
+  # On the control lines the net deviation is zero and never detected; local
+  # interactions are estimated there too.
+  lines <- if (local) numeric() else as.numeric(unlist(spec$control[c(s1, s2)]))
+  g1 <- sort(unique(c(p[[s1]], lines[1L])))
+  g2 <- sort(unique(c(p[[s2]], lines[2L])))
+  g1 <- g1[!is.na(g1)]
+  g2 <- g2[!is.na(g2)]
   z <- matrix(NA_real_, length(g1), length(g2))
   value <- if (identical(type, "power")) p$detected else p$true_estimate
   z[cbind(match(p[[s1]], g1), match(p[[s2]], g2))] <- value
-  # On the control lines the interaction is zero and never detected.
-  z[g1 == as.numeric(spec$control[[1L]]), ] <- 0
-  z[, g2 == as.numeric(spec$control[[2L]])] <- 0
+  if (!local) {
+    z[g1 == lines[[1L]], ] <- 0
+    z[, g2 == lines[[2L]]] <- 0
+  }
   pal <- plot_palette()
   if (is.null(main)) {
     main <- paste0(null_model_name(null_model), ", deviation ", format_number(deviation),
@@ -843,6 +1010,8 @@ plot.must_surface_simulation <- function(x, deviation = NULL, null_model = NULL,
   graphics::mtext(if (identical(type, "power")) {
     sprintf("Share of %d experiments detecting the interaction at each point (simultaneous %s%%)",
             x$settings$n_experiments, format(100 * (1 - x$settings$alpha)))
+  } else if (local) {
+    "True local interaction"
   } else {
     "True interaction"
   }, side = 3, line = 0.3, adj = 0, cex = 0.75, col = pal$soft)
@@ -852,7 +1021,10 @@ plot.must_surface_simulation <- function(x, deviation = NULL, null_model = NULL,
                   xlab = "", ylab = "", useRaster = FALSE)
   graphics::axis(4, las = 1, cex.axis = 0.8, col = pal$soft, col.axis = pal$ink)
   graphics::box(col = pal$soft)
-  graphics::mtext(if (identical(type, "power")) "Power" else surf_scale_label("interaction", null_model),
-                  side = 4, line = 2.6, cex = 0.75, col = pal$ink)
+  graphics::mtext(if (identical(type, "power")) {
+    "Power"
+  } else {
+    surf_scale_label("interaction", null_model, local)
+  }, side = 4, line = 2.6, cex = 0.75, col = pal$ink)
   invisible(p)
 }

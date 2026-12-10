@@ -73,6 +73,19 @@ test_that("fit_surfaces() builds one smooth surface per response", {
   expect_match(shrink$fits$biomass$formula, "ti(.s1, .s2, k = c(4, 4), bs = \"cs\")",
                fixed = TRUE)
   expect_output(print(shrink), "towards no interaction")
+  # "shrink" pulls towards no interaction on the scale of the log link: the
+  # multiplicative model's; simple addition is biased, and a warning says so
+  expect_warning(
+    est <- estimate_surfaces(shrink, null_models = c("AD", "MU"), n_grid = 5, n_sim = 200,
+                             seed = 1),
+    "not the scale of AD for 'biomass' (log link)", fixed = TRUE,
+    class = "must_warning_shrink"
+  )
+  expect_identical(est$settings$shrink_mismatch$null_model, "AD")
+  expect_output(print(est), "Note: The surfaces were fitted with `interaction = \"shrink\"`",
+                fixed = TRUE)
+  expect_silent(estimate_surfaces(shrink, null_models = "MU", n_grid = 5, n_sim = 200, seed = 1))
+  expect_null(surf_shrink_mismatch(fit, c("AD", "MU"), NULL))
   # Counts get the negative binomial; repeated samplings of a jar a random
   # intercept
   counts <- jars
@@ -383,6 +396,16 @@ test_that("surfaces follow sampling times and by groups, with their average", {
   no_overall <- estimate_surfaces(fit, null_models = "MU", n_grid = 6, n_sim = 200, seed = 2,
                                   overall = FALSE)
   expect_false(any(no_overall$surfaces$time == "overall"))
+  # Local interactions: the average over times of the surfaces and of their
+  # averages over the observations
+  loc <- estimate_surfaces(fit, null_models = "MU", type = "local", n_grid = 6, n_sim = 200,
+                           seed = 2)
+  g <- loc$grid[loc$grid$status == "ok" & loc$grid$context == "site=lake", ]
+  expect_equal(at("overall"), (at("7") + at("14")) / 2)
+  a <- loc$surfaces[loc$surfaces$context == "site=lake", ]
+  expect_equal(a$average[a$time == "overall"],
+               mean(a$average[a$time %in% c("7", "14")]))
+  expect_identical(a$n_observations, c(25L, 25L, 50L))
   pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   drawn <- plot(surf, context = "site=river", time = "7")
@@ -418,6 +441,178 @@ test_that("deaths analysed with sensitivity are the survivors analysed without",
   # A response that is not a proportion: only the additive model applies
   b <- surf$surfaces[surf$surfaces$response == "biomass", ]
   expect_identical(b$status, c("ok", "not_applicable"))
+  # The same for the local interactions, on the scale of the survivors
+  loc <- estimate_surfaces(fit, null_models = c("AD", "MU"), type = "local", n_grid = 8,
+                           n_sim = 300, sensitivity = c("dead", "biomass"), seed = 3)
+  g <- loc$grid
+  for (nm in c("AD", "MU")) {
+    dead <- g[g$response == "dead" & g$null_model == nm, ]
+    alive <- g[g$response == "survivors" & g$null_model == nm, ]
+    expect_equal(dead$estimate, alive$estimate, info = nm)
+  }
+  b <- loc$surfaces[loc$surfaces$response == "biomass", ]
+  expect_identical(b$status, c("ok", "not_applicable"))
+  expect_true(all(g$status[g$response == "biomass" & g$null_model == "MU"] %in%
+                    c("not_applicable", "outside")))
+})
+
+test_that("local interactions are the cross derivatives of the fitted surface", {
+  # Central differences of a polynomial
+  f <- function(a, b) a^2 * b^3
+  h <- c(1e-3, 2e-3)
+  v <- list(pp = f(2 + h[[1L]], 3 + h[[2L]]), pm = f(2 + h[[1L]], 3 - h[[2L]]),
+            mp = f(2 - h[[1L]], 3 + h[[2L]]), mm = f(2 - h[[1L]], 3 - h[[2L]]))
+  d <- surf_local_differences(v, h)
+  expect_equal(d$interaction, 6 * 2 * 3^2, tolerance = 1e-5)
+  expect_equal(d$slope_a, 2 * 2 * 3^3, tolerance = 1e-5)
+  expect_equal(d$slope_b, 2^2 * 3 * 3^2, tolerance = 1e-5)
+  # Proportions near 0 and 1 keep their precision on the log scale
+  logit <- stats::binomial()
+  expect_equal(surf_local_scale("MU", 40, logit, complement = TRUE), -40)
+  expect_equal(surf_local_scale("MU", -40, logit, complement = FALSE), -40)
+  expect_equal(surf_local_scale("AD", 40, logit, complement = TRUE), stats::plogis(-40))
+  expect_equal(surf_local_scale("MU", c(0.5, 2), stats::gaussian(), FALSE), c(log(0.5), log(2)))
+  expect_true(is.nan(surf_local_scale("MU", -1, stats::gaussian(), FALSE)))
+  m <- surf_local_scale("MU", matrix(1:4, 2), stats::poisson(), FALSE)
+  expect_identical(dim(m), c(2L, 2L))
+  # A surface whose local interaction is the same everywhere
+  grid <- expand.grid(A = seq(0, 10, length.out = 9), B = seq(0, 40, length.out = 9))
+  grid$id <- seq_len(nrow(grid))
+  withr::with_seed(1, {
+    grid$y <- 50 + 2 * grid$A + 0.5 * grid$B - 0.05 * grid$A * grid$B +
+      stats::rnorm(nrow(grid), 0, 1e-6)
+  })
+  design <- describe_design(grid, c("A", "B"), control = c(A = 0, B = 0), unit = "id")
+  fit <- fit_surfaces(grid, "y", design, families = list(gaussian = stats::gaussian()),
+                      residual_checks = FALSE, seed = 1, quiet = TRUE)
+  loc <- estimate_surfaces(fit, null_models = "AD", type = "local", n_grid = 7, n_sim = 200,
+                           seed = 1)
+  g <- loc$grid
+  expect_true(all(g$status == "ok"))
+  expect_equal(g$estimate, rep(-0.05, nrow(g)), tolerance = 1e-4)
+  # At the edges, the centre of the stencil stays a half step inside
+  b <- pmin(pmax(g$B, 0.02), 40 - 0.02)
+  a <- pmin(pmax(g$A, 0.005), 10 - 0.005)
+  expect_equal(g$slope_a, 2 - 0.05 * b, tolerance = 1e-4)
+  expect_equal(g$slope_b, 0.5 - 0.05 * a, tolerance = 1e-4)
+  # Positive slopes that flatten: antagonism
+  expect_true(all(g$class %in% c("+A", "-S")))
+  expect_gt(mean(g$class == "+A"), 0.9)
+  expect_equal(loc$surfaces$average, -0.05, tolerance = 1e-4)
+  expect_identical(loc$surfaces$n_observations, 81L)
+  # The estimate is the cross difference of the fitted means
+  jars <- surface_jars()
+  fit <- fit_surfaces(jars, "biomass", surface_design(jars), families = gamma_only,
+                      residual_checks = FALSE, seed = 1, quiet = TRUE)
+  loc <- estimate_surfaces(fit, null_models = c("AD", "MU"), type = "local", n_grid = 6,
+                           n_sim = 200, seed = 1)
+  model <- fit$fits$biomass$model
+  g <- loc$grid
+  point <- g$temperature[which.min(abs(g$temperature - 4.8))]
+  point <- c(point, g$copper[which.min(abs(g$copper - 16))])
+  pick <- g[g$temperature == point[[1L]] & g$copper == point[[2L]], ]
+  h <- 5e-4 * c(8, 40)
+  at <- expand.grid(a = point[[1L]] + c(1, -1) * h[[1L]], b = point[[2L]] + c(1, -1) * h[[2L]])
+  mu <- stats::predict(model, data.frame(.s1 = at$a, .s2 = at$b), type = "response")
+  cross <- function(v) (v[[1L]] - v[[3L]] - v[[2L]] + v[[4L]]) / (4 * h[[1L]] * h[[2L]])
+  expect_equal(pick$estimate[pick$null_model == "AD"], cross(mu), tolerance = 1e-6)
+  expect_equal(pick$estimate[pick$null_model == "MU"], cross(log(mu)), tolerance = 1e-6)
+})
+
+test_that("local interactions need no control and are averaged over the observations", {
+  withr::with_seed(7, {
+    lhs <- data.frame(A = 10 * (stats::runif(1) + sample(60) - 1) / 60,
+                      B = 40 * (stats::runif(1) + sample(60) - 1) / 60)
+    lhs$A <- 0.5 + 0.95 * lhs$A
+    lhs$B <- 2 + 0.95 * lhs$B
+    lhs$biomass <- stats::rgamma(60, shape = 100, scale = 100 * exp(
+      -0.06 * lhs$A - 0.02 * lhs$B - 0.004 * lhs$A * lhs$B) / 100)
+  })
+  lhs$jar <- seq_len(60)
+  design <- describe_design(lhs, c("A", "B"), control = c(A = 0, B = 0), unit = "jar")
+  fit <- fit_surfaces(lhs, "biomass", design, families = gamma_only, residual_checks = FALSE,
+                      seed = 1, quiet = TRUE)
+  expect_error(estimate_surfaces(fit), "Estimate local interactions instead",
+               class = "must_error_input")
+  loc <- estimate_surfaces(fit, type = "local", n_grid = 12, n_sim = 400, seed = 1)
+  s <- loc$surfaces
+  expect_identical(s$null_model, c("AD", "MU"))
+  expect_identical(s$n_observations, c(60L, 60L))
+  # The whole hull of the hypercube is kept
+  expect_gt(mean(loc$grid$status == "ok"), 0.9)
+  mu <- s[s$null_model == "MU", ]
+  expect_lt(mu$average_lower, -0.004)
+  expect_gt(mu$average_upper, -0.004)
+  expect_lt(mu$average_p_value, 0.05)
+  expect_lt(mu$p_global, 0.05)
+  expect_gt(mu$share_minusS, 0)
+  expect_identical(loc$settings$type, "local")
+  expect_false(any(c("relative", "single_a", "combined", "verdict") %in% names(loc$grid)))
+  expect_output(print(loc), "local interactions over A x B")
+  expect_output(print(loc), "average")
+  pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_silent(plot(loc, null_model = "MU"))
+  expect_silent(plot(loc, type = "class", null_model = "MU"))
+  expect_error(plot(loc, type = "relative"), "no relative deviation",
+               class = "must_error_input")
+  # Null models without a local interaction, and the margin
+  expect_error(estimate_surfaces(fit, null_models = "BL", type = "local"), "use \"MU\"",
+               class = "must_error_input")
+  expect_error(estimate_surfaces(fit, null_models = c("AD", "DO"), type = "local"),
+               "dominance model", class = "must_error_input")
+  expect_error(estimate_surfaces(fit, null_models = "SAM", type = "local"),
+               "stress addition", class = "must_error_input")
+  expect_error(estimate_surfaces(fit, type = "local", margin = 0.1), "no relative scale",
+               class = "must_error_input")
+  expect_error(estimate_surfaces(fit, type = "both"), class = "must_error_input")
+})
+
+test_that("a response whose model failed keeps its row in the summary", {
+  jars <- surface_jars()
+  jars$other <- jars$biomass * 1.1
+  fit <- fit_surfaces(jars, c("biomass", "other"), surface_design(jars), families = gamma_only,
+                      residual_checks = FALSE, seed = 1, quiet = TRUE)
+  fit$fits$other$status <- "failed"
+  fit$fits$other$reason <- "it did not converge."
+  for (type in c("net", "local")) {
+    s <- estimate_surfaces(fit, null_models = "MU", type = type, n_grid = 5, n_sim = 200,
+                           seed = 1)
+    expect_identical(s$surfaces$status, c("ok", "not_estimable"), info = type)
+    expect_match(s$surfaces$reason[[2L]], "The model failed: it did not converge.",
+                 fixed = TRUE)
+    expect_true(all(s$grid$response == "biomass"))
+    expect_output(print(s), "other")
+  }
+})
+
+test_that("the default distance keeps the region that the design covers", {
+  # A complete grid: half the diagonal of its widest cell
+  g <- seq(0, 1, length.out = 5)
+  full <- expand.grid(x = g, y = g)
+  grid <- seq(0, 1, length.out = 21)
+  expect_equal(surf_default_distance(full$x, full$y, c(0, 1), c(0, 1), grid, grid),
+               0.5 * sqrt(2 * 0.25^2), tolerance = 1e-6)
+  # A Latin hypercube: every point of the grid inside its hull
+  withr::with_seed(2, {
+    u <- (sample(30) - stats::runif(30)) / 30
+    v <- (sample(30) - stats::runif(30)) / 30
+  })
+  r1 <- range(u)
+  r2 <- range(v)
+  g1 <- seq(r1[[1L]], r1[[2L]], length.out = 25)
+  g2 <- seq(r2[[1L]], r2[[2L]], length.out = 25)
+  dist <- surf_default_distance(u, v, r1, r2, g1, g2)
+  expect_gt(dist, 0.5 * sqrt(2) * 2 / 30)
+  q <- expand.grid(x = g1, y = g2)
+  hull <- grDevices::chull(u, v)
+  inside <- surf_in_hull(q$x, q$y, u[hull], v[hull])
+  expect_gt(mean(inside), 0.5)
+  expect_false(any(surf_too_far(q$x[inside], q$y[inside], u, v, r1, r2, dist)))
+  # A grid without one corner leaves the corner out
+  corner <- full[!(full$x == 1 & full$y == 1), ]
+  dist <- surf_default_distance(corner$x, corner$y, c(0, 1), c(0, 1), grid, grid)
+  expect_true(surf_too_far(1, 1, corner$x, corner$y, c(0, 1), c(0, 1), dist))
 })
 
 test_that("the surface plots draw heat maps, outlines and classes", {
@@ -464,6 +659,66 @@ test_that("the true surfaces of a simulation follow the generating null model", 
   t1 <- truth[[2L]]
   corner <- t1$null_model == "MU" & t1$temperature == 8 & t1$copper == 40
   expect_equal(t1$true_relative[corner], -0.1)
+  # Local interactions: cross derivatives of the true surface, at every point
+  # of the grid (the control lines included)
+  local <- simsurf_truth(setup, design, surf_frame(jars, design), jars,
+                         c(opts, list(type = "local")), c(0, -0.1), c("MU", "AD"), "MU", NULL,
+                         w$scale)
+  l0 <- local[[1L]]
+  expect_identical(sum(l0$null_model == "AD"), 36L)
+  expect_true(all(l0$true[l0$null_model == "MU"] == 0))
+  expect_true(all(l0$zero[l0$null_model == "MU"]))
+  expect_true(all(is.na(l0$true_relative)))
+  ad <- l0[l0$null_model == "AD", ]
+  a <- pmin(pmax(ad$temperature, 0.004), 8 - 0.004)
+  b <- pmin(pmax(ad$copper, 0.02), 40 - 0.02)
+  expect_equal(ad$true, 100 * 0.06 * exp(-0.06 * a) * 0.02 * exp(-0.02 * b), tolerance = 1e-5)
+  l1 <- local[[2L]]
+  expect_false(all(l1$zero[l1$null_model == "MU"]))
+  expect_true(all(l1$true[l1$null_model == "MU"] <= 1e-12))
+})
+
+test_that("simulate_surfaces() simulates local interactions without a control", {
+  skip_on_cran()
+  withr::with_seed(8, {
+    lhs <- data.frame(A = 0.5 + 9.5 * (sample(30) - stats::runif(30)) / 30,
+                      B = 2 + 38 * (sample(30) - stats::runif(30)) / 30)
+  })
+  lhs$jar <- seq_len(30)
+  design <- describe_design(lhs, c("A", "B"), control = c(A = 0, B = 0), unit = "jar")
+  effects <- list(A = function(x) exp(-0.06 * x), B = function(x) exp(-0.02 * x))
+  run <- function(...) {
+    simulate_surfaces(lhs, design, control_mean = 100, effects = effects, family = "gamma",
+                      parameters = list(cv = 0.2), null_models = "MU",
+                      families = gamma_only, n_experiments = 2, seed = 1, quiet = TRUE, ...)
+  }
+  sim <- run(deviation = c(0, -0.1),
+             estimate_args = list(type = "local", n_grid = 6, n_sim = 200))
+  r <- sim$results
+  expect_identical(r$quantity, c("type I error", "power"))
+  expect_true(all(is.na(r$true_relative_max)))
+  expect_gt(r$true_max[[2L]], 0)
+  expect_true(all(r$n_estimated == 2L))
+  expect_output(print(sim), "(local interactions)", fixed = TRUE)
+  pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_silent(plot(sim))
+  expect_silent(plot(sim, type = "truth"))
+  expect_error(run(deviation = 0), "estimate_args = list\\(type", class = "must_error_input")
+  # One warning for the experiments fitted with a penalty on another scale
+  expect_warning(
+    simulate_surfaces(lhs, design, control_mean = 100,
+                      effects = list(A = function(x) exp(-0.03 * x),
+                                     B = function(x) exp(-0.01 * x)),
+                      family = "gamma", parameters = list(cv = 0.2), null_models = "AD",
+                      deviation = 0,
+                      families = gamma_only, n_experiments = 2, seed = 1, quiet = TRUE,
+                      fit_args = list(interaction = "shrink"),
+                      estimate_args = list(type = "local", n_grid = 5, n_sim = 200)),
+    "not the scale of AD (log link)", fixed = TRUE, class = "must_warning_shrink"
+  )
+  expect_error(run(deviation = 0, margin = 0.1, estimate_args = list(type = "local")),
+               "no relative scale", class = "must_error_input")
 })
 
 test_that("simulate_surfaces() estimates rates over the surface and a map of power", {

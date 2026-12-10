@@ -29,7 +29,11 @@ is treated as a level (a category, not a gradient).}
 \item{control}{Named character vector (or list) with, for every stressor,
 the level that represents its absence (control or ambient), e.g.
 \code{c(temperature = "20", nitrate = "0")}. There is no default: which level
-means "no stressor" is a scientific decision.}
+means "no stressor" is a scientific decision. A number written otherwise
+than in the data (\code{"0.0"} for 0) is that level. In a response surface
+over two numeric gradients (\code{\link[=fit_surfaces]{fit_surfaces()}}) the control may be absent
+from the data, as in a Latin hypercube without control units:
+\code{\link[=estimate_surfaces]{estimate_surfaces()}} can then only estimate local interactions.}
 
 \item{unit}{Name of the column that identifies the experimental
 (replication) unit, or \code{NULL} (default) if every row is an independent
@@ -95,7 +99,7 @@ each value one of its levels.}
 An object of class \code{must_design}, a list with:
 \itemize{
 \item \code{spec}: the arguments used, with the observed levels of each stressor
-(control first).
+(control first; a control absent from the data is not among them).
 \item \code{cells}: data frame with one row per observed treatment combination
 within each \code{by} group: \code{context} (label of the \code{by} group, \code{""} without
 \code{by}), the \code{by} columns and the stressor columns (as text), \code{cell}
@@ -236,7 +240,18 @@ than others, declared in \code{baseline} by stressor.
 independent: the design cannot reveal a shared incubator or water supply
 that is not recorded in the data.
 \item Levels are categories. A gradient with many levels and few replicates is
-analysed level by level, not as a continuous predictor.
+analysed level by level, not as a continuous predictor. Two numeric
+stressors spread over more than five levels, over fewer than half of the
+combinations of their levels or with a single unit in most combinations
+(a gradient grid, a Latin hypercube with control units and each stressor
+alone, but not a ray design) are reported as gradients for
+\code{\link[=fit_surfaces]{fit_surfaces()}}: the checks of a
+factorial analysis that do not apply to them are left out, and the
+others say that they treat each level as a category. A stressor never
+observed alone is a warning, because \code{\link[=estimate_surfaces]{estimate_surfaces()}} computes the
+net deviation under every null model from its effect alone, and so is a
+control absent from the data, which leaves only the local interactions
+(Madge Pimentel et al. 2025).
 }
 }
 

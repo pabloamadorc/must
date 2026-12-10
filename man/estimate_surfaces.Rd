@@ -7,6 +7,7 @@
 estimate_surfaces(
   fit,
   null_models = c("AD", "MU"),
+  type = "net",
   n_grid = 40L,
   n_sim = 2000L,
   alpha = 0.05,
@@ -22,11 +23,21 @@ estimate_surfaces(
 \item{fit}{A \code{must_surface_fit} object from \code{\link[=fit_surfaces]{fit_surfaces()}}.}
 
 \item{null_models}{Null models: any of \code{"AD"}, \code{"MU"}, \code{"BL"}, \code{"DO"}
-and \code{"SAM"}, as in \code{\link[=estimate_interactions]{estimate_interactions()}}. Default \code{c("AD", "MU")}.}
+and \code{"SAM"}, as in \code{\link[=estimate_interactions]{estimate_interactions()}}; with \code{type = "local"},
+\code{"AD"} and \code{"MU"} (see "Local interactions"). Default \code{c("AD", "MU")}.}
+
+\item{type}{\code{"net"} (default) for the net deviation of each combination
+from the null models, measured from the control, or \code{"local"} for the
+local interaction at each point (see "Local interactions"), which also
+suits designs without control units, such as a Latin hypercube. Which
+one answers the question is a scientific decision: the net deviation
+says how the combination differs from what the stressors alone predict,
+the local interaction how the effect of each stressor changes with the
+other.}
 
 \item{n_grid}{Number of levels of each stressor in the grid, from its
-smallest to its largest observed level (the control is added if it
-falls between). Default 40.}
+smallest to its largest observed level (for the net deviations, the
+control is added if it falls between). Default 40.}
 
 \item{n_sim}{Number of draws from the approximate posterior distribution
 of the model coefficients. Default 2000.}
@@ -36,9 +47,10 @@ interaction when the simultaneous \code{1 - alpha} band excludes zero.
 Default 0.05.}
 
 \item{margin}{\code{NULL} (default) or a positive equivalence margin for the
-relative deviation: a point is equivalent to the null model when the
-simultaneous \verb{1 - 2 alpha} band of its relative deviation lies within
-\verb{(-margin, margin)}.}
+relative deviation of the net deviations: a point is equivalent to the
+null model when the simultaneous \verb{1 - 2 alpha} band of its relative
+deviation lies within \verb{(-margin, margin)}. Local interactions have no
+relative scale and take no margin.}
 
 \item{sensitivity}{\code{NULL} (default) or the names of responses whose
 increase means sensitivity (mortality, damage), as in
@@ -52,12 +64,14 @@ sampling times after the baseline, adds the average over those times
 \item{too_far}{\code{NULL} (default) or a positive number: points of the grid
 farther than this from every observed combination of levels, with both
 gradients scaled to the unit interval (as in \code{\link[mgcv:exclude.too.far]{mgcv::exclude.too.far()}}),
-are left out (status \code{"outside"}), and so are the points whose control
-lines are. With \code{NULL}, the distance is half the diagonal of the widest
-gaps between consecutive levels of each stressor, so that nothing is
-left out of a complete grid of combinations, while regions of an
-incomplete design far from any observation (a corner that was not
-tested, the space between rays) are.}
+are left out (status \code{"outside"}), and, for the net deviations, so are
+the points whose control lines are. With \code{NULL}, the distance is the
+largest distance from a point of the grid inside the convex hull of the
+observed combinations to the nearest of them (and at least half the
+diagonal of the widest gaps between consecutive levels of each
+stressor): nothing is left out of the region that the design covers (a
+complete grid of combinations, a Latin hypercube), while regions beyond
+it (a corner that was not tested) are.}
 
 \item{sam_shape}{Shape of the stress addition model, as in
 \code{\link[=estimate_interactions]{estimate_interactions()}}. Default 3.2.}
@@ -74,14 +88,16 @@ and grid point: \code{response}, \code{context} and the \code{by} columns, \code
 (\code{NA} without sampling times, \code{"overall"} for the average), the two
 stressor columns, \code{null_model}, \code{scale}, \code{status} (\code{"ok"},
 \code{"control"} on the lines where a stressor is at its control and the
-interaction is zero, \code{"outside"}, \code{"not_estimable"} or
+net deviation is zero, \code{"outside"}, \code{"not_estimable"} or
 \code{"not_applicable"}), \code{estimate}, \code{se}, \code{lower} and \code{upper} (the
 simultaneous band), \code{lower_pointwise} and \code{upper_pointwise},
-\code{p_value} (pointwise) and \code{p_simultaneous}, \code{relative} (the relative
-deviation), \code{single_a}, \code{single_b} and \code{combined} (the effects that
-\code{\link[=classify_interactions]{classify_interactions()}} codes), \code{code_a}, \code{code_b},
-\code{code_combined}, \code{code_interaction}, \code{class} and, with a \code{margin},
-\code{verdict}.
+\code{p_value} (pointwise) and \code{p_simultaneous}; for the net deviations,
+\code{relative} (the relative deviation), \code{single_a}, \code{single_b} and
+\code{combined} (the effects that \code{\link[=classify_interactions]{classify_interactions()}} codes),
+\code{code_a}, \code{code_b}, \code{code_combined}, \code{code_interaction}, \code{class} and,
+with a \code{margin}, \code{verdict}; for the local interactions, \code{slope_a} and
+\code{slope_b} (the slope of each stressor at the point, on the scale of
+the null model), \code{code_a}, \code{code_b}, \code{code_interaction} and \code{class}.
 \item \code{surfaces}: one row per response, group, time and null model, with
 the number of points estimated (\code{n_points}), the simultaneous
 critical value (\code{critical}), \code{p_global} (the test that there is no
@@ -90,20 +106,30 @@ detected interaction (\code{detected}, \code{detected_positive},
 \code{detected_negative}), the share in each class (\code{share_AD},
 \code{share_plusS}, \code{share_minusS}, \code{share_plusA}, \code{share_minusA}) and,
 with a \code{margin}, in each verdict, and the largest interaction
-(\code{max_estimate} and where it is), with \code{status} and \code{reason}.
-\item \code{fit}, \code{settings} (the arguments and the seed).
+(\code{max_estimate} and where it is), with \code{status} and \code{reason}. For the
+local interactions, also the average interaction over the
+observations (\code{average}, \code{average_se}, \code{average_lower},
+\code{average_upper} and \code{average_p_value}: a \code{1 - alpha} interval and a
+two-sided p-value) and the number of observations averaged
+(\code{n_observations}).
+\item \code{fit}, \code{settings} (the arguments, with \code{type}, and the seed).
 }
 }
 \description{
 Estimates, at every point of a grid over the two stressor gradients, the
 interaction under each null model, from the surfaces fitted by
-\code{\link[=fit_surfaces]{fit_surfaces()}}: at a point with levels x1 and x2, from the fitted means
-of the control (c1, c2), of each stressor alone (x1, c2) and (c1, x2) and
-of their combination (x1, x2), with the formulas of
-\code{\link[=estimate_interactions]{estimate_interactions()}}. Intervals and tests are simultaneous over the
-surface, so that the regions where an interaction is detected hold as a
-whole, and each point gets the class of Piggott et al. (2015) and, with
-an equivalence margin, a verdict.
+\code{\link[=fit_surfaces]{fit_surfaces()}}. The net deviation at a point with levels x1 and x2
+(the default) comes from the fitted means of the control (c1, c2), of
+each stressor alone (x1, c2) and (c1, x2) and of their combination (x1,
+x2), with the formulas of \code{\link[=estimate_interactions]{estimate_interactions()}}. The local
+interaction (\code{type = "local"}, Madge Pimentel et al. 2025) takes the
+point itself as the control and a small increase of each stressor as its
+stress: it measures how the effect of each stressor changes with the
+level of the other there, needs neither the control nor each stressor
+alone, and is summarised by its average over the observations. Intervals
+and tests are simultaneous over the surface, so that the regions where an
+interaction is detected hold as a whole, and each point gets the class of
+Piggott et al. (2015) and, with an equivalence margin, a verdict.
 }
 \details{
 \strong{Interaction at each point.} At a point (x1, x2) the four means of a
@@ -114,6 +140,42 @@ combined effect minus the sum of the single effects; MU: the same on the
 log scale; BL and SAM: on the scale relative to the control; DO: the
 combination compared with its strongest stressor). Where one stressor is
 at its control the interaction is zero (status \code{"control"}).
+
+\strong{Local interactions.} For two gradients, Madge Pimentel et al. (2025)
+take the observed levels as the control and a small increase of each
+stressor as its stress: the interaction of those four means, divided by
+the product of the increases, tends to the cross derivative of the
+surface, the rate at which the slope of each stressor changes with the
+level of the other, on the response scale under AD and on the log scale
+under MU. It is zero everywhere when the null model holds over the
+surface, it needs neither the control nor each stressor alone, so that it
+suits a Latin hypercube or any other design spread over the two
+gradients, and it is in units of that scale per unit of each stressor.
+It is computed by central differences with increases of 0.1\% of the
+observed range of each stressor (Madge Pimentel et al. use forward
+increases of 0.01\%; both approximate the same derivative), and the slope
+of each stressor from the same four means; near the edges of the
+observed ranges the four means stay within them. A negative local
+interaction where both slopes are negative steepens the decline of each
+stressor as the other increases: with the codes of the slopes as the
+single effects, the classes of \code{\link[=classify_interactions]{classify_interactions()}} say so (\code{"-S"}),
+and a positive one there flattens it (\code{"-A"}). The average of the local
+interactions at the observations (each combination weighted by its
+number of observations; over the times, the average of those of each
+time) is the summary that Madge Pimentel et al. recommend, with its
+interval from the same draws. Bliss independence (BL) has the same local
+interaction as MU. The dominance model (DO) has none: for two gradients
+its estimate is the slope of the weaker stressor divided by the increase
+of the other, so its size depends on the increase. Nor has the stress
+addition model (SAM), whose general stress is not differentiable at the
+reference.
+
+Net deviations and local interactions answer different questions. Under
+AD and MU, the net deviation of a combination is the local interaction
+accumulated over the rectangle between the control and that combination:
+a local interaction confined to high doses makes the net deviations of
+all the combinations beyond them differ from zero, and a net deviation
+can be detected where the local interaction is not.
 
 \strong{Simultaneous inference.} The coefficients are drawn from their
 approximate posterior distribution (multivariate normal with the
@@ -146,9 +208,25 @@ detected region may extend somewhat beyond an abrupt edge of the true
 one. How far the bands can be trusted also depends on how
 \code{\link[=fit_surfaces]{fit_surfaces()}} penalizes the interaction (its \code{interaction}
 argument).
-\item The control lines (one stressor at its control along the gradient of
-the other) must be observed: the interaction at a point is measured
-against them.
+\item With \code{interaction = "shrink"} in \code{\link[=fit_surfaces]{fit_surfaces()}}, only the null model
+of the scale of the link (the multiplicative model for a log link,
+simple addition for an identity link) is tested without bias; for the
+others a warning says so (see "Interaction smooth" there).
+\item For the net deviations, the control lines (one stressor at its
+control along the gradient of the other) must be observed: the
+interaction at a point is measured against them. The local
+interactions do not use them.
+\item Local interactions are derivatives of a penalized smooth: where the
+true surface bends sharply, the smooth flattens them, and their bands
+contain the whole true surface less often than those of the net
+deviations. Under a null model other than the one of the scale of the
+link (simple addition with a log link), they also depend on how well
+the interaction smooth follows the curvature that the null model
+implies on that scale: in simulated Latin hypercubes of 40 units with
+strong effects, the simultaneous band marked a point where there was no
+interaction in 16\% of the experiments. Their average over the
+observations is the more robust summary (2.5\% there), and
+\code{\link[=simulate_surfaces]{simulate_surfaces()}} tells how a planned design behaves.
 \item Intervals are approximately Bayesian (Marra and Wood 2012) and
 conditional on the random effects at zero.
 }
@@ -170,8 +248,22 @@ surf <- estimate_surfaces(fit, null_models = c("AD", "MU"), n_grid = 20,
                           n_sim = 500, seed = 1)
 surf
 plot(surf, null_model = "MU")
+
+# Local interactions: how the effect of each stressor changes with the
+# level of the other at each point, and their average over the jars
+local <- estimate_surfaces(fit, null_models = "MU", type = "local", n_grid = 20,
+                           n_sim = 500, seed = 1)
+local$surfaces[, c("null_model", "p_global", "average", "average_lower",
+                   "average_upper")]
+plot(local)
 }
 \references{
+Madge Pimentel, I., Albini, D., Beermann, A. J., Leese, F., Macaulay, S.
+J., Matthaei, C. D., Orr, J. A., Piggott, J. J., & Schäfer, R. B. (2025).
+Hypothesis-driven research on multiple stressors: An analytical framework
+for stressor interactions. \emph{Ecology and Evolution}, 15, e71959.
+\doi{10.1002/ece3.71959}
+
 Marra, G., & Wood, S. N. (2012). Coverage properties of confidence
 intervals for generalized additive model components. \emph{Scandinavian
 Journal of Statistics}, 39(1), 53-74.
