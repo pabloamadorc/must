@@ -62,6 +62,15 @@ fitted models.
 the works cited, and a table of every decision behind it, from the
 settings of the objects.
 
+Before the experiment, `simulate_design()` estimates the power and the
+type I error of a planned design: it simulates experiments with its
+treatment combinations, replication and sampling times, from the effects
+of the stressors alone, the null model by which they combine and the
+deviation from it that should be detected, and analyses each one with
+`fit_responses()` and `estimate_interactions()`, as the real data would
+be. Comparing designs with the same effects tells how many replicates
+and samplings they need and which combinations to include.
+
 Orr et al. (2020) name the use of null models as a major unresolved
 issue in multiple-stressor research and ask researchers to know the
 alternatives and how each relates to a statistical test; must is built
