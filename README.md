@@ -62,6 +62,14 @@ fitted models.
 the works cited, and a table of every decision behind it, from the
 settings of the objects.
 
+When two stressors are applied along gradients (many levels, few
+replicates), `fit_surfaces()` fits a smooth response surface to each
+response, a generalised additive model with a smooth of each stressor
+and of their interaction (Wood 2017), and `estimate_surfaces()` maps the
+interaction under each null model over the two gradients, with bands
+that hold simultaneously over the whole surface, the classes of Piggott
+et al. (2015) at every point and `plot()` as a heat map with isolines.
+
 Before the experiment, `simulate_design()` estimates the power and the
 type I error of a planned design: it simulates experiments with its
 treatment combinations, replication and sampling times, from the effects
@@ -70,6 +78,8 @@ deviation from it that should be detected, and analyses each one with
 `fit_responses()` and `estimate_interactions()`, as the real data would
 be. Comparing designs with the same effects tells how many replicates
 and samplings they need and which combinations to include.
+`simulate_surfaces()` does the same for gradient designs, with a map of
+where on the gradients an interaction would be found.
 
 Orr et al. (2020) name the use of null models as a major unresolved
 issue in multiple-stressor research and ask researchers to know the
@@ -138,6 +148,10 @@ it.
 ``` r
 fits <- fit_responses(zoo, c("total_density", "cyclopoida", "daphnia"), design,
                       residual_checks = FALSE, seed = 1, quiet = TRUE)
+#> Warning in check_dep_version(dep_pkg = "TMB"): package version mismatch: 
+#> glmmTMB was built with TMB package version 1.9.25
+#> Current TMB package version is 1.9.27
+#> Please re-install glmmTMB from source or restore original 'TMB' package (see '?reinstalling' for more information)
 fits
 #> <must_fit> 3 response(s); time structure: interaction; dispersion: common; random effects: (1 | .unit)
 #> Residual checks: not run; seed: 1
@@ -492,6 +506,10 @@ Thompson, P. L., MacLennan, M. M., & Vinebrooke, R. D. (2018). An
 improved null model for assessing the net effects of multiple stressors
 on communities. *Global Change Biology*, 24(1), 517–525.
 <https://doi.org/10.1111/gcb.13852>
+
+Wood, S. N. (2017). *Generalized Additive Models: An Introduction with
+R* (2nd ed.). Chapman and Hall/CRC.
+<https://doi.org/10.1201/9781315370279>
 
 ## Funding
 
