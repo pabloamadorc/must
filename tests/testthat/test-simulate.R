@@ -373,6 +373,11 @@ test_that("simulate_design() refuses inputs it cannot simulate", {
   expect_error(run(deviation = c(0, 0)), "repeat", class = "must_error_input")
   expect_error(run(time_correlation = 0.5), "needs sampling times", class = "must_error_input")
   expect_error(run(cores = 1.5), "whole number", class = "must_error_input")
+  local({
+    local_mocked_bindings(is_installed = function(pkg, ...) FALSE)
+    expect_error(run(residual_checks = TRUE), "residual_checks = FALSE",
+                 class = "must_error_missing_package")
+  })
   expect_error(run(control_mean = data.frame(day = 1, control_mean = 2)),
                "can only have the columns", class = "must_error_input")
   expect_error(run(deviation_weights = data.frame(salinity = "high", weight = "a")),

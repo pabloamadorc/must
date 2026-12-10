@@ -163,7 +163,8 @@ time (the structure that \code{\link[=fit_responses]{fit_responses()}} fits by d
 \code{families = NULL} (default), the candidate distributions are those
 \code{\link[=fit_responses]{fit_responses()}} chooses from the values of each response, as with
 real data. \code{residual_checks = FALSE} (default) skips the DHARMa checks,
-which take most of the time of a fit.}
+which take most of the time of a fit; \code{TRUE} needs DHARMa 0.5.1 or
+later.}
 
 \item{fit_args, estimate_args}{Named lists of further arguments for
 \code{\link[=fit_responses]{fit_responses()}} (such as \code{time_structure}, \code{dispersion} or \code{random})
@@ -394,12 +395,12 @@ design <- describe_design(jars, c("salinity", "warming"),
 # lowers it by 40\% and warming alone by 20\%. Under the multiplicative null
 # model, how often is no interaction (deviation 0) wrongly flagged, and how
 # often is a combination 20\% of the control below the expectation found?
-# (5 experiments per scenario only show the output; use 200 or more)
+# (3 experiments per scenario only show the output; use 200 or more)
 sim <- simulate_design(jars, design, control_mean = 10,
   effects = list(salinity = c(high = 0.6), warming = c(yes = 0.8)),
   family = "gamma", parameters = list(cv = 0.2), deviation = c(0, -0.2),
   null_models = "MU", families = list(gamma = stats::Gamma("log")),
-  n_experiments = 5, seed = 1, quiet = TRUE)
+  n_experiments = 3, seed = 1, quiet = TRUE)
 sim
 \donttest{
 # More experiments, and the additive null model as well

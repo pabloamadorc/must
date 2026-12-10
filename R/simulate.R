@@ -126,7 +126,8 @@
 #'   `families = NULL` (default), the candidate distributions are those
 #'   [fit_responses()] chooses from the values of each response, as with
 #'   real data. `residual_checks = FALSE` (default) skips the DHARMa checks,
-#'   which take most of the time of a fit.
+#'   which take most of the time of a fit; `TRUE` needs DHARMa 0.5.1 or
+#'   later.
 #' @param fit_args,estimate_args Named lists of further arguments for
 #'   [fit_responses()] (such as `time_structure`, `dispersion` or `random`)
 #'   and for [estimate_interactions()] (such as `inference`, `n_sim`,
@@ -339,12 +340,12 @@
 #' # lowers it by 40% and warming alone by 20%. Under the multiplicative null
 #' # model, how often is no interaction (deviation 0) wrongly flagged, and how
 #' # often is a combination 20% of the control below the expectation found?
-#' # (5 experiments per scenario only show the output; use 200 or more)
+#' # (3 experiments per scenario only show the output; use 200 or more)
 #' sim <- simulate_design(jars, design, control_mean = 10,
 #'   effects = list(salinity = c(high = 0.6), warming = c(yes = 0.8)),
 #'   family = "gamma", parameters = list(cv = 0.2), deviation = c(0, -0.2),
 #'   null_models = "MU", families = list(gamma = stats::Gamma("log")),
-#'   n_experiments = 5, seed = 1, quiet = TRUE)
+#'   n_experiments = 3, seed = 1, quiet = TRUE)
 #' sim
 #' \donttest{
 #' # More experiments, and the additive null model as well
@@ -440,6 +441,13 @@ simulate_design <- function(data, design, control_mean, effects, family, paramet
   random_sd <- sim_check_random_sd(random_sd, spec)
   time_correlation <- sim_check_time_correlation(time_correlation, spec, random_sd)
   check_flag(residual_checks)
+  if (residual_checks) {
+    check_installed(
+      "DHARMa",
+      "run the residual checks (or set `residual_checks = FALSE` to skip them)",
+      version = dharma_version
+    )
+  }
   fit_args <- sim_check_args(fit_args, "fit_args", c("data", "responses", "design", "trials",
                                                      "families", "residual_checks", "seed",
                                                      "quiet"))
@@ -726,15 +734,15 @@ sim_check_time_correlation <- function(time_correlation, spec, random_sd, call =
   time_correlation
 }
 
-sim_check_args <- function(args, arg, reserved, call = sys.call(-1)) {
+sim_check_args <- function(args, arg, reserved, fun = "simulate_design()", call = sys.call(-1)) {
   if (!is.list(args) || (length(args) > 0L && (is.null(names(args)) || any(!nzchar(names(args)))))) {
     abort_input(sprintf("`%s` must be a named list.", arg), call = call)
   }
   taken <- intersect(names(args), reserved)
   if (length(taken) > 0L) {
     abort_input(sprintf(
-      "`%s` cannot set %s: simulate_design() sets %s.",
-      arg, format_items(quote_items(taken), max = Inf),
+      "`%s` cannot set %s: %s sets %s.",
+      arg, format_items(quote_items(taken), max = Inf), fun,
       if (length(taken) == 1L) "it" else "them"
     ), call = call)
   }
@@ -1720,8 +1728,12 @@ sim_draw_jobs <- function(deviation, setup, frame, family, parameters, random_sd
   jobs
 }
 
-# One batch: fit_responses() and estimate_interactions() on its responses.
+# One batch: fit_responses() and estimate_interactions() on its responses
+# (fit_surfaces() and estimate_surfaces() for simulate_surfaces()).
 sim_analyse_job <- function(job, shared) {
+  if (identical(shared$analysis, "surface")) {
+    return(sim_analyse_surface_job(job, shared))
+  }
   started <- proc.time()[["elapsed"]]
   ids <- job$ids
   responses <- paste0(shared$prefix, formatC(ids, width = shared$digits, flag = "0"))

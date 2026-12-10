@@ -86,7 +86,7 @@ glmmTMB.}
 
 \item{residual_checks}{If \code{TRUE} (default), simulation-based residual
 checks of the DHARMa package (uniformity, dispersion and zero inflation)
-decide which candidates may be selected. Needs DHARMa installed.}
+decide which candidates may be selected. Needs DHARMa 0.5.1 or later.}
 
 \item{n_sim_residuals}{Number of simulations for the residual checks.
 Default 500.}
@@ -203,7 +203,16 @@ Terms given in \code{random} are never removed.
 definite Hessian are discarded, and so are the default Poisson for counts
 when the negative binomial is left and the default binomial when the
 beta-binomial is left. With \code{residual_checks = TRUE}, a candidate
-passes when the three DHARMa tests give p >= 0.05; if at least one
+passes when the three DHARMa tests give p >= 0.05. Its residuals are
+simulated conditional on the fitted random effects (\code{simulateREs = "conditional"}, the default of DHARMa since version 0.5.0), so the tests
+concern the distribution of the observations around the means of their
+units, which is what the candidates differ in. Random effects whose values
+each rest on a single observation, such as an \code{ar1()} term over the times
+of units sampled once at each time, are simulated anew instead:
+conditional on them almost no residual variation is left, and correct
+models fail the checks (three in four correct Gaussian models with
+first-order autoregressive errors did in simulations, none when that term
+was simulated anew). If at least one
 candidate passes, only those compete, and otherwise those passing the
 most tests (\code{checks_passed = FALSE}: inspect that model before using
 it). The candidate with the lowest AIC is selected. Candidates whose AIC

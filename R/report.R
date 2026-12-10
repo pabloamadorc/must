@@ -315,7 +315,8 @@ bib_full <- function(b) {
     if (length(publisher) > 0L) sprintf("%s.", paste(publisher, collapse = ", ")),
     link
   )
-  paste(pieces, collapse = " ")
+  # Titles of package citations can break lines (DHARMa's does)
+  gsub("[[:space:]]+", " ", paste(pieces, collapse = " "))
 }
 
 # Text of a field of a bibentry. From R 4.6, the citation of R gives its

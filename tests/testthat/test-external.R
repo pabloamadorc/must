@@ -361,7 +361,7 @@ test_that("models fitted outside must are checked against the design", {
 test_that("emmeans is required for models fitted outside must", {
   d <- two_by_two_counts()
   model <- stats::glm(count ~ a * b, family = stats::poisson(), data = d)
-  local_mocked_bindings(is_installed = function(pkg) FALSE)
+  local_mocked_bindings(is_installed = function(pkg, ...) FALSE)
   expect_error(estimate_interactions(model, design_2x2(d)), "emmeans",
                class = "must_error_missing_package")
 })

@@ -181,20 +181,27 @@ test_that("resampling replaces the tests of the net interactions under AD and MU
 
 test_that("resampling tests use the family of the fitted model", {
   d <- community_counts()
+  # Counts overdispersed within tanks, so that the negative binomial keeps a
+  # finite dispersion (the species of community_counts() vary only between
+  # tanks, which the random intercept absorbs)
+  d$nb <- withr::with_seed(4, stats::rnbinom(nrow(d), size = 2,
+    mu = 30 * ifelse(d$a == "1", 0.5, 1) * ifelse(d$b == "1", 0.7, 1)))
   des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "tank",
                          time = "day")
-  fit <- fit_responses(d, "sp1", des, residual_checks = FALSE, quiet = TRUE,
-                       families = list(sp1 = list(nbinom2 = glmmTMB::nbinom2())))
+  fit <- fit_responses(d, "nb", des, residual_checks = FALSE, quiet = TRUE,
+                       families = list(nb = list(nbinom2 = glmmTMB::nbinom2())))
+  expect_identical(fit$fits$nb$status, "ok")
   res <- estimate_interactions(fit, null_models = "MU", inference = "resampling",
                                n_sim = 1000, n_boot = 99, seed = 2, overall = FALSE)
   day7 <- d[d$day == 7, ]
   row <- res$estimates$component == "interaction" & res$estimates$time == "7"
-  theta <- unname(stats::sigma(fit$fits$sp1$model))
+  theta <- unname(stats::sigma(fit$fits$nb$model))
+  expect_true(theta > 1 && theta < 10)
   env <- data.frame(.s1 = factor(day7$a == "1", levels = c(FALSE, TRUE)),
                     .s2 = factor(day7$b == "1", levels = c(FALSE, TRUE)))
   layout <- rs_layout(env, c(".s1", ".s2"), all_times = FALSE)
   direct <- withr::with_seed(2, {
-    rs_test(matrix(day7$sp1, ncol = 1L), NULL, layout, factor(day7$tank),
+    rs_test(matrix(day7$nb, ncol = 1L), NULL, layout, factor(day7$tank),
             list(rs_family("nbinom2", theta = theta)), "MU", n_boot = 99)
   })
   expect_true(is.finite(res$estimates$p_value[row]))

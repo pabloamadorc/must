@@ -36,13 +36,24 @@ reference:
   - classify_interactions
   - compare_null_models
   - report_interactions
+- title: Gradients and response surfaces
+  desc: >
+    Two stressors at many levels: smooth response surfaces (generalised
+    additive models) and the interaction under each null model at every
+    point, with simultaneous bands and classes.
+  contents:
+  - fit_surfaces
+  - estimate_surfaces
+  - plot.must_surfaces
 - title: Planning an experiment
   desc: >
     Power and type I error of a planned design, from simulated experiments
-    analysed with the same workflow.
+    analysed with the same workflow, for factorial and for gradient designs.
   contents:
   - simulate_design
   - plot.must_simulation
+  - simulate_surfaces
+  - plot.must_surface_simulation
 - title: "Data: Polazzo & Rico (2021)"
   desc: >
     Outdoor mesocosms with an insecticide, a herbicide and nutrients

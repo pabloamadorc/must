@@ -26,6 +26,20 @@ test_that("check_installed() explains how to install a missing package", {
   expect_identical(err$package, "mustnotapackage")
 })
 
+test_that("check_installed() asks for a newer version when one is required", {
+  expect_true(check_installed("stats", "fit models", version = "1.0"))
+  err <- expect_error(check_installed("stats", "fit models", version = "999.0"),
+                      class = "must_error_missing_package")
+  expect_match(conditionMessage(err), "Package 'stats' (>= 999.0) is required to fit models; version",
+               fixed = TRUE)
+  expect_match(conditionMessage(err), "is installed. Update it with install.packages(\"stats\")",
+               fixed = TRUE)
+  err <- expect_error(check_installed("mustnotapackage", "draw the figure", version = "1.0"),
+                      class = "must_error_missing_package")
+  expect_match(conditionMessage(err),
+               "'mustnotapackage' (>= 1.0) is required to draw the figure. Install it", fixed = TRUE)
+})
+
 test_that("format_items() abbreviates long lists", {
   expect_identical(format_items(character()), "")
   expect_identical(format_items(letters[1:3]), "a, b, c")

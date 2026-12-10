@@ -64,16 +64,17 @@ test_that("repeated measures get a random intercept per unit", {
 
 test_that("residual checks need DHARMa and say how to skip them", {
   d <- two_by_two_gaussian()
-  local_mocked_bindings(is_installed = function(pkg) FALSE)
-  expect_error(fit_responses(d, "y", design_2x2(d), quiet = TRUE),
-               "residual_checks = FALSE", class = "must_error_missing_package")
+  local_mocked_bindings(is_installed = function(pkg, ...) FALSE)
+  err <- expect_error(fit_responses(d, "y", design_2x2(d), quiet = TRUE),
+                      "residual_checks = FALSE", class = "must_error_missing_package")
+  expect_match(conditionMessage(err), "'DHARMa' (>= 0.5.1) is required", fixed = TRUE)
 })
 
 test_that("candidates that pass the residual checks are preferred", {
   d <- two_by_two_gaussian()
   fams <- list(gaussian = stats::gaussian(), gaussian_log = stats::gaussian(link = "log"))
   local_mocked_bindings(
-    is_installed = function(pkg) TRUE,
+    is_installed = function(pkg, ...) TRUE,
     residual_tests = function(model, n_sim) {
       ok <- identical(stats::family(model)$link, "log")
       list(p_uniformity = if (ok) 0.5 else 0.01, p_dispersion = 0.5,
@@ -89,7 +90,7 @@ test_that("if no candidate passes, the lowest AIC is kept and flagged", {
   d <- two_by_two_gaussian()
   fams <- list(gaussian = stats::gaussian(), gaussian_log = stats::gaussian(link = "log"))
   local_mocked_bindings(
-    is_installed = function(pkg) TRUE,
+    is_installed = function(pkg, ...) TRUE,
     residual_tests = function(model, n_sim) {
       list(p_uniformity = 0.01, p_dispersion = 0.5, p_zero_inflation = 0.5,
            ok = FALSE, message = "")
@@ -419,6 +420,77 @@ test_that("residual checks run with DHARMa when it is installed", {
   expect_false(is.na(fit$fits$count$checks_passed))
   again <- fit_responses(d, "count", design_2x2(d), seed = 1, n_sim_residuals = 250, quiet = TRUE)
   expect_identical(again$fits$count$selection, sel)
+})
+
+test_that("residuals are simulated conditional on the fitted random effects", {
+  skip_if_not_installed("DHARMa", "0.5.1")
+  # Tanks that differ clearly (random intercept with SD 0.5 on the log scale)
+  d <- withr::with_seed(4, {
+    tanks <- expand.grid(a = c("0", "1"), b = c("0", "1"), rep = 1:4, stringsAsFactors = FALSE)
+    tanks$tank <- paste0("T", seq_len(nrow(tanks)))
+    tanks$u <- stats::rnorm(nrow(tanks), 0, 0.5)
+    d <- tanks[rep(seq_len(nrow(tanks)), times = 3), ]
+    d$day <- rep(c(7, 14, 21), each = nrow(tanks))
+    d$count <- stats::rpois(nrow(d), 30 * ifelse(d$a == "1", 0.6, 1) *
+                              ifelse(d$b == "1", 0.5, 1) * exp(d$u))
+    d
+  })
+  des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "tank",
+                         time = "day")
+  fit <- fit_responses(d, "count", des, families = list(poisson = stats::poisson()),
+                       n_sim_residuals = 250, seed = 1, quiet = TRUE)
+  f <- fit$fits$count
+  expect_match(f$formula, "(1 | .unit)", fixed = TRUE)
+  direct <- function(how) {
+    sim <- DHARMa::simulateResiduals(f$model, n = 250, simulateREs = how, plot = FALSE)
+    c(DHARMa::testUniformity(sim, plot = FALSE)$p.value,
+      DHARMa::testDispersion(sim, plot = FALSE)$p.value)
+  }
+  checked <- unlist(f$selection[f$selection$selected, c("p_uniformity", "p_dispersion")])
+  expect_equal(unname(checked), direct("conditional"))
+  # Re-simulating the tank effects would give other residuals
+  expect_false(isTRUE(all.equal(unname(checked), direct("unconditional"))))
+})
+
+test_that("random effects with one observation per value are found", {
+  d <- autocorrelated_gaussian()
+  des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "tank",
+                         time = "day")
+  fit <- fit_responses(d, "y", des, families = list(gaussian = stats::gaussian()),
+                       random = "(1 | .unit) + ar1(.time + 0 | .unit)",
+                       residual_checks = FALSE, quiet = TRUE)
+  m <- fit$fits$y$model
+  # The tank intercepts rest on six samplings each, the autoregressive values
+  # on one
+  expect_identical(unname(single_observation_terms(m)), c(FALSE, TRUE))
+  Z <- m$obj$env$data$Z
+  per_column <- observations_per_column(Z)
+  expect_equal(sum(per_column), 2 * nrow(d))
+  expect_identical(observations_per_column(as(Z, "CsparseMatrix")), per_column)
+  expect_null(observations_per_column(matrix(1, 2, 2)))
+})
+
+test_that("autoregressive terms are simulated anew in the residual checks", {
+  skip_if_not_installed("DHARMa", "0.5.1")
+  d <- autocorrelated_gaussian()
+  des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "tank",
+                         time = "day")
+  fit <- fit_responses(d, "y", des, families = list(gaussian = stats::gaussian()),
+                       random = "ar1(.time + 0 | .unit)", n_sim_residuals = 250, seed = 1,
+                       quiet = TRUE)
+  f <- fit$fits$y
+  # Conditional on the autoregressive values, the correct model fails
+  conditional <- DHARMa::simulateResiduals(f$model, n = 250, simulateREs = "conditional",
+                                           plot = FALSE)
+  expect_lt(DHARMa::testUniformity(conditional, plot = FALSE)$p.value, 0.05)
+  expect_true(f$checks_passed)
+  expect_gte(f$selection$p_uniformity, 0.05)
+  # The simulation codes of the model are left as they were
+  codes <- function() lapply(f$model$obj$env$data$terms, function(t) t$simCode)
+  before <- codes()
+  checks <- residual_tests(f$model, 50)
+  expect_identical(codes(), before)
+  expect_identical(checks$message, "")
 })
 
 test_that("the default Poisson for counts is selected only if the negative binomial fails", {

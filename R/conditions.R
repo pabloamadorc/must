@@ -47,25 +47,50 @@ abort_internal <- function(message, call = sys.call(-1)) {
 # Optional dependencies (Suggests) ------------------------------------------
 
 # Thin wrapper so that tests can simulate a missing package with
-# testthat::local_mocked_bindings(is_installed = function(pkg) FALSE)
-# (needs testthat >= 3.1.7).
-is_installed <- function(pkg) {
-  requireNamespace(pkg, quietly = TRUE)
+# testthat::local_mocked_bindings(is_installed = function(pkg, ...) FALSE)
+# (needs testthat >= 3.1.7). With `version`, an older installed version
+# counts as missing.
+is_installed <- function(pkg, version = NULL) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    return(FALSE)
+  }
+  is.null(version) || utils::packageVersion(pkg) >= version
 }
 
-# Stop with an informative message when an optional package is missing.
+# Stop with an informative message when an optional package is missing or,
+# with `version`, older than that version (one minimum for all of `pkg`).
 # `purpose` completes the sentence "Package 'x' is required to ...".
-check_installed <- function(pkg, purpose, call = sys.call(-1)) {
-  missing <- pkg[!vapply(pkg, is_installed, logical(1))]
+check_installed <- function(pkg, purpose, version = NULL, call = sys.call(-1)) {
+  ok <- vapply(pkg, function(p) {
+    if (is.null(version)) is_installed(p) else is_installed(p, version)
+  }, logical(1))
+  missing <- pkg[!ok]
   if (length(missing) == 0L) {
     return(invisible(TRUE))
   }
+  # Installed versions older than the one required, for the message
+  older <- vapply(missing, function(p) {
+    v <- tryCatch(utils::packageVersion(p), error = function(e) NULL)
+    if (is.null(version) || is.null(v) || v >= version) NA_character_ else as.character(v)
+  }, character(1))
+  installed <- if (all(is.na(older))) {
+    ""
+  } else if (length(missing) == 1L) {
+    sprintf("; version %s is installed", older)
+  } else {
+    paste0("; installed: ", paste0(quote_items(missing[!is.na(older)]), " ",
+                                   older[!is.na(older)], collapse = ", "))
+  }
   stop(errorCondition(
     sprintf(
-      "%s %s required to %s. Install %s with install.packages(%s).",
+      "%s %s %s required to %s%s. %s %s with install.packages(%s).",
       if (length(missing) == 1L) "Package" else "Packages",
-      paste0(quote_items(missing), collapse = " and "),
+      paste0(quote_items(missing), if (is.null(version)) "" else paste0(" (>= ", version, ")"),
+             collapse = " and "),
+      if (length(missing) == 1L) "is" else "are",
       purpose,
+      installed,
+      if (all(!is.na(older))) "Update" else "Install",
       if (length(missing) == 1L) "it" else "them",
       if (length(missing) == 1L) {
         paste0("\"", missing, "\"")

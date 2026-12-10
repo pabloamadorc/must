@@ -872,6 +872,107 @@ the note `"curve_extrapolated"`. AD and MU are not taken from curves: they
 compare observed cells, so in a ray design they analyse only the mixtures
 whose doses were also tested alone.
 
+## Gradients: interaction surfaces
+
+When two stressors are applied along gradients, with many levels and few
+replicates (or none) per combination, the question is no longer whether a
+handful of combinations deviate, but where on the two gradients they do.
+`fit_surfaces()` fits to each response a generalised additive model with a
+smooth of each stressor and a smooth of their interaction,
+`s(x1) + s(x2) + ti(x1, x2)` (Wood 2017), and `estimate_surfaces()`
+evaluates the interaction under each null model at every point of a grid,
+from the fitted means of the control, of each stressor alone along its
+gradient and of their combination, with the same formulas as
+`estimate_interactions()`. The distribution of each response is chosen as
+in `fit_responses()`, among candidates that suit its values, by
+convergence, the DHARMa residual checks and AIC, and a smooth whose basis
+proves too small is given a larger one (see `?fit_surfaces`). Here, biomass
+in jars at five temperatures and five copper concentrations, two jars per
+combination, with a combined effect below the multiplicative expectation
+that grows with both stressors (the residual checks are switched off only
+because the vignette must build without DHARMa):
+
+```{r surface}
+jars <- expand.grid(temperature = c(0, 2, 4, 6, 8),
+                    copper = c(0, 5, 10, 20, 40), jar = 1:2)
+set.seed(1)
+jars$biomass <- rgamma(nrow(jars), shape = 25,
+  scale = 100 * exp(-0.06 * jars$temperature - 0.02 * jars$copper -
+                      0.003 * jars$temperature * jars$copper) / 25)
+gradient <- describe_design(jars, c("temperature", "copper"),
+  control = c(temperature = "0", copper = "0"))
+surface_fit <- fit_surfaces(jars, "biomass", gradient, residual_checks = FALSE,
+                            seed = 1, quiet = TRUE)
+surfaces <- estimate_surfaces(surface_fit, null_models = c("MU", "AD"),
+                              n_grid = 30, seed = 1)
+surfaces
+```
+
+The interactions are tested simultaneously over the whole surface: the
+coefficients are drawn from their approximate posterior, with the
+covariance corrected for the uncertainty of the smoothing parameters (Wood
+et al. 2016), and the band around the estimate uses the largest
+standardized deviation over all the points (Ruppert et al. 2003; Simpson
+2018). `p_global` tests that there is no interaction anywhere; `detected`
+is the share of the surface where the band excludes zero, and the classes
+of Piggott et al. (2015) are given point by point. `plot()` draws the
+interaction as a heat map with isolines, outlining the region where it was
+detected, or the map of classes:
+
+```{r surface-plot, fig.width = 7, fig.height = 5}
+plot(surfaces, null_model = "MU")
+plot(surfaces, null_model = "MU", type = "class")
+```
+
+Each sampling time after the baseline gets its own surface (with random
+intercepts linking the samplings of each unit), and so does each `by`
+group; `overall` averages the surfaces over times, and `sensitivity`
+analyses mortality through survival, as in `estimate_interactions()`.
+Points far from every tested combination are left out, so the corner of a
+design that was never tested is not extrapolated, and the interaction is
+zero by definition on the lines where one stressor is at its control.
+
+How the interaction smooth is penalized is a scientific choice, set with
+`interaction` in `fit_surfaces()`. By default (`"smooth"`) it is pulled
+towards a product of linear trends of the two stressors, which the penalty
+keeps free: interactions are found more often, but when the fit settles on
+that simple shape the bands are too narrow, as Marra and Wood (2012) found
+for smooths close to a plane, and a detected region can extend towards the
+controls, where the true interaction is small or zero. The default prefers
+marking a region where an interaction may not exist to missing one that
+does, so the edges of a detected region are uncertain. `"shrink"` pulls the
+interaction towards none instead, which in simulations kept the detected
+regions within the true ones at the cost of power (see `?fit_surfaces`).
+`simulate_surfaces()` tells which a planned design can afford. It
+simulates gradient experiments from effects of the stressors alone given as
+functions of the dose and analyses each one in the same way; by default the
+deviation grows with the product of the single effects and equals
+`deviation`, as a share of the control mean, where both act most strongly:
+
+```{r surface-simulate}
+plan <- expand.grid(temperature = c(0, 2, 4, 6, 8),
+                    copper = c(0, 5, 10, 20, 40), jar = 1:2)
+plan_gradient <- describe_design(plan, c("temperature", "copper"),
+  control = c(temperature = "0", copper = "0"))
+power <- simulate_surfaces(plan, plan_gradient, control_mean = 100,
+  effects = list(temperature = function(x) exp(-0.06 * x),
+                 copper = function(x) exp(-0.02 * x)),
+  family = "gamma", parameters = list(cv = 0.2), deviation = c(0, -0.15),
+  null_models = "MU", families = list(gamma = Gamma("log")),
+  n_experiments = 10, estimate_args = list(n_grid = 10, n_sim = 500),
+  seed = 1, quiet = TRUE)
+power$results[, c("deviation", "quantity", "detected", "share_detected",
+                  "false_detected", "coverage")]
+```
+
+`detected` is the share of experiments that found an interaction somewhere
+on the surface, `false_detected` the share that marked a point where the
+true interaction is zero or of the other sign, and `coverage` the share
+whose simultaneous band contained the whole true surface. `plot(power)`
+maps the share of detections at every point, which shows where on the
+gradients an interaction of that size would be found. Ten experiments only
+show the output; use 200 or more.
+
 ## The default null model
 
 When there is a hypothesis about how the stressors act, the null model that
@@ -1075,6 +1176,10 @@ Hypothesis-driven research on multiple stressors: An analytical framework for
 stressor interactions. *Ecology and Evolution*, 15, e71959.
 <https://doi.org/10.1002/ece3.71959>
 
+Marra, G., & Wood, S. N. (2012). Coverage properties of confidence intervals
+for generalized additive model components. *Scandinavian Journal of
+Statistics*, 39(1), 53–74. <https://doi.org/10.1111/j.1467-9469.2011.00760.x>
+
 Piggott, J. J., Townsend, C. R., & Matthaei, C. D. (2015). Reconceptualizing
 synergism and antagonism among multiple stressors. *Ecology and Evolution*,
 5(7), 1538–1547. <https://doi.org/10.1002/ece3.1465>
@@ -1083,6 +1188,10 @@ Polazzo, F., & Rico, A. (2021). Effects of multiple stressors on the
 dimensionality of ecological stability. *Ecology Letters*, 24(8), 1594–1606.
 <https://doi.org/10.1111/ele.13770>. Data: <https://doi.org/10.5061/dryad.qfttdz0gt>
 (CC0 1.0).
+
+Ruppert, D., Wand, M. P., & Carroll, R. J. (2003). *Semiparametric
+Regression*. Cambridge University Press.
+<https://doi.org/10.1017/CBO9780511755453>
 
 Schäfer, R. B., & Piggott, J. J. (2018). Advancing understanding and
 prediction in multiple stressor research through a mechanistic basis for null
@@ -1098,6 +1207,10 @@ Segrè, D., DeLuna, A., Church, G. M., & Kishony, R. (2005). Modular epistasis
 in yeast metabolism. *Nature Genetics*, 37, 77–83.
 <https://doi.org/10.1038/ng1489>
 
+Simpson, G. L. (2018). Modelling palaeoecological time series using
+generalised additive models. *Frontiers in Ecology and Evolution*, 6, 149.
+<https://doi.org/10.3389/fevo.2018.00149>
+
 Tang, J., Wennerberg, K., & Aittokallio, T. (2015). What is synergy? The
 Saariselkä agreement revisited. *Frontiers in Pharmacology*, 6, 181.
 <https://doi.org/10.3389/fphar.2015.00181>
@@ -1110,3 +1223,11 @@ Warton, D. I., Thibaut, L., & Wang, Y. A. (2017). The PIT-trap—A "model-free"
 bootstrap procedure for inference about regression models with discrete,
 multivariate responses. *PLoS ONE*, 12(7), e0181790.
 <https://doi.org/10.1371/journal.pone.0181790>
+
+Wood, S. N. (2017). *Generalized Additive Models: An Introduction with R*
+(2nd ed.). Chapman and Hall/CRC. <https://doi.org/10.1201/9781315370279>
+
+Wood, S. N., Pya, N., & Säfken, B. (2016). Smoothing parameter and model
+selection for general smooth models. *Journal of the American Statistical
+Association*, 111(516), 1548–1563.
+<https://doi.org/10.1080/01621459.2016.1180986>

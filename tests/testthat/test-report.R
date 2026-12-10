@@ -374,3 +374,27 @@ test_that("the organization of the citation of R from R 4.6 is cited by its name
     "<https://doi.org/10.32614/R.manuals>"
   ))
 })
+
+test_that("references keep package titles on one line", {
+  b <- utils::bibentry("Manual", title = "Residual Diagnostics for Hierarchical\nRegression Models",
+                       author = utils::person("Florian", "Hartig"), year = 2026,
+                       note = "R package version 0.5.1")
+  full <- bib_full(b[[1L]])
+  expect_false(grepl("\n", full, fixed = TRUE))
+  expect_match(full, "*Residual Diagnostics for Hierarchical Regression Models*.", fixed = TRUE)
+})
+
+test_that("the report describes the residual checks when they were run", {
+  skip_if_not_installed("DHARMa", "0.5.1")
+  d <- two_by_two_counts()
+  design <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "id")
+  fit <- fit_responses(d, "count", design, n_sim_residuals = 250, seed = 1, quiet = TRUE)
+  r <- report_interactions(estimate_interactions(fit, null_models = "AD", n_sim = 200, seed = 2))
+  text <- methods_text(r)
+  expect_match(text, "passed three checks of its simulated residuals", fixed = TRUE)
+  expect_match(text, "with 250 simulations; Hartig", fixed = TRUE)
+  dharma <- grep("^Hartig", r$references, value = TRUE)
+  expect_length(dharma, 1L)
+  expect_false(grepl("\n", dharma, fixed = TRUE))
+  expect_identical(decision(r, "residual_checks"), "TRUE")
+})

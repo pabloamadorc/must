@@ -37,10 +37,14 @@
 #'
 #' [suggest_null_models()] applies the guidelines of Schäfer & Piggott (2018)
 #' to choose the null models, and [report_interactions()] writes the methods
-#' of the analysis and a table of every decision behind it. Before the
-#' experiment, [simulate_design()] estimates the power and the type I error
-#' of a planned design by simulating experiments and analysing each one with
-#' the same workflow.
+#' of the analysis and a table of every decision behind it. For two
+#' stressors applied along gradients, [fit_surfaces()] fits smooth response
+#' surfaces (generalised additive models) and [estimate_surfaces()] maps the
+#' interaction under each null model over the two gradients, with
+#' simultaneous bands. Before the experiment, [simulate_design()] and
+#' [simulate_surfaces()] estimate the power and the type I error of a
+#' planned design by simulating experiments and analysing each one with the
+#' same workflow.
 #'
 #' @references
 #' Madge Pimentel, I., Albini, D., Beermann, A. J., Leese, F., Macaulay, S.

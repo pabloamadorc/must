@@ -1,5 +1,52 @@
 # must (development version)
 
+* New `fit_surfaces()` and `estimate_surfaces()` analyse two stressors applied
+  along gradients (many levels, few or no replicates per combination). Each
+  response gets a generalised additive model fitted with mgcv, a smooth of
+  each stressor plus a smooth of their interaction (`s(x1) + s(x2) +
+  ti(x1, x2)`), one surface per `by` group and sampling time after the
+  baseline, with random intercepts for repeated samplings of the units and
+  for random groups. As in `fit_responses()`, the distribution is chosen
+  among candidates that suit the values of the response by convergence, the
+  DHARMa residual checks (from responses simulated from each fitted
+  candidate) and AIC; a smooth whose basis proves too small
+  (`mgcv::k.check()`: a k-index below 1 with p < 0.05 and almost all its
+  degrees of freedom used) gets a larger basis, up to the number of levels
+  of its stressor, and the model is refitted (`adapt_k`). `estimate_surfaces()` then estimates, at every point of
+  a grid over the two gradients, the interaction under the simple addition,
+  multiplicative, Bliss independence, dominance and stress addition models,
+  from the fitted means of the control, of each stressor alone and of their
+  combination, with the formulas of `estimate_interactions()`. Inference is
+  simultaneous over the surface: the coefficients are drawn from their
+  posterior with the covariance corrected for smoothing parameter
+  uncertainty, and a band from the largest standardized deviation over the
+  points marks the regions where an interaction is detected, with a global
+  test of no interaction anywhere. Each point also gets the class of Piggott
+  et al. (2015) and, with an equivalence margin, a verdict; surfaces at
+  several times are averaged, and responses whose increase means
+  sensitivity are analysed through their complement. Points far from every
+  tested combination are left out. `plot()` draws the interaction as a heat
+  map with isolines (as `gratia::draw()` does for smooths), outlining the
+  regions where it was detected, the relative deviation, or the map of
+  classes. By default the interaction smooth is penalized towards a product
+  of linear trends of the two stressors (`interaction = "smooth"`), which
+  detects interactions more often but can mark regions somewhat larger
+  than the true ones, towards the controls; `interaction = "shrink"`
+  penalizes it towards no interaction, which in simulations kept the
+  detected regions within the true ones at the cost of power. mgcv moves
+  from Suggests to Imports.
+
+* New `simulate_surfaces()` estimates the power of a planned gradient design:
+  it simulates experiments from effects of the stressors alone given as
+  functions of the dose, a null model and a deviation that changes smoothly
+  over the surface (by default proportional to the product of the single
+  effects), analyses each one with `fit_surfaces()` and `estimate_surfaces()`,
+  and returns how often an interaction was detected somewhere on each
+  surface, the share of the surface detected, how often it was detected where
+  the true interaction is zero or of the other sign, the coverage of the
+  simultaneous bands and a map of power at every point of the grid, which
+  `plot()` draws.
+
 * New `simulate_design()` estimates, before an experiment, the power and the
   type I error of a planned design. It simulates experiments with the
   treatment combinations, replication and sampling times of the design, from
@@ -30,6 +77,18 @@
   model. In 2 x 2 Gaussian experiments its rates agreed with the power of
   the exact t test, also for the average over two sampling times of the
   same units.
+
+* The residual checks need DHARMa 0.5.1 or later, which corrected the
+  dispersion test of binomial responses with several trials. In
+  `fit_responses()` the residuals are simulated conditional on the fitted
+  random effects, the default of DHARMa since 0.5.0, now set explicitly so
+  that the checks do not depend on the version installed. Random effects
+  whose values each rest on a single observation, such as an `ar1()` term
+  over the times of units sampled once at each time, are simulated anew
+  instead: conditional on them, three in four correct Gaussian models with
+  first-order autoregressive errors failed the checks in simulations, and
+  none when that term was simulated anew. `simulate_design()` with
+  `residual_checks = TRUE` checks that DHARMa is installed before simulating.
 
 * Concentration addition is computed about three times faster: its
   expectation is found from a bracket by the ITP method instead of by

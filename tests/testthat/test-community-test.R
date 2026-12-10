@@ -269,7 +269,7 @@ test_that("Tweedie tests take the effort and leave out taxa they cannot model", 
                     control = stats::glm.control(epsilon = 1e-12, maxit = 100))
   expect_equal(full$deviance, stats::deviance(fit), tolerance = 1e-6)
   # Tweedie tests do not need mvabund.
-  local_mocked_bindings(is_installed = function(pkg) FALSE)
+  local_mocked_bindings(is_installed = function(pkg, ...) FALSE)
   expect_no_error(test_community(d, c("dens", "mass"), community_design(d), family = "tweedie",
                                  overall = FALSE, n_boot = 99, seed = 1, quiet = TRUE))
 })
@@ -416,6 +416,6 @@ test_that("test_community() checks its input", {
   zero$volume[[2L]] <- 0
   expect_error(test_community(zero, c("sp1", "sp2"), des, effort = "volume"), "volume",
                class = "must_error_input")
-  local_mocked_bindings(is_installed = function(pkg) FALSE)
+  local_mocked_bindings(is_installed = function(pkg, ...) FALSE)
   expect_error(test_community(d, c("sp1", "sp2"), des), "mvabund")
 })

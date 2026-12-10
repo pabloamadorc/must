@@ -59,7 +59,7 @@
 #'   glmmTMB.
 #' @param residual_checks If `TRUE` (default), simulation-based residual
 #'   checks of the DHARMa package (uniformity, dispersion and zero inflation)
-#'   decide which candidates may be selected. Needs DHARMa installed.
+#'   decide which candidates may be selected. Needs DHARMa 0.5.1 or later.
 #' @param n_sim_residuals Number of simulations for the residual checks.
 #'   Default 500.
 #' @param seed `NULL` (default) or a whole number. The residual checks run
@@ -165,7 +165,17 @@
 #' definite Hessian are discarded, and so are the default Poisson for counts
 #' when the negative binomial is left and the default binomial when the
 #' beta-binomial is left. With `residual_checks = TRUE`, a candidate
-#' passes when the three DHARMa tests give p >= 0.05; if at least one
+#' passes when the three DHARMa tests give p >= 0.05. Its residuals are
+#' simulated conditional on the fitted random effects (`simulateREs =
+#' "conditional"`, the default of DHARMa since version 0.5.0), so the tests
+#' concern the distribution of the observations around the means of their
+#' units, which is what the candidates differ in. Random effects whose values
+#' each rest on a single observation, such as an `ar1()` term over the times
+#' of units sampled once at each time, are simulated anew instead:
+#' conditional on them almost no residual variation is left, and correct
+#' models fail the checks (three in four correct Gaussian models with
+#' first-order autoregressive errors did in simulations, none when that term
+#' was simulated anew). If at least one
 #' candidate passes, only those compete, and otherwise those passing the
 #' most tests (`checks_passed = FALSE`: inspect that model before using
 #' it). The candidate with the lowest AIC is selected. Candidates whose AIC
@@ -292,7 +302,8 @@ fit_responses <- function(data, responses, design, families = NULL,
   if (residual_checks) {
     check_installed(
       "DHARMa",
-      "run the residual checks (or set `residual_checks = FALSE` to skip them)"
+      "run the residual checks (or set `residual_checks = FALSE` to skip them)",
+      version = dharma_version
     )
   }
   random_terms <- resolve_random(random, design, frame)
@@ -1439,17 +1450,49 @@ terms_use_group <- function(g, terms) {
         grepl(paste0("|", plain(group_column(g)), ")"), text, fixed = TRUE))
 }
 
-# DHARMa tests for one fitted model. A test that cannot be computed gives NA
+# Oldest DHARMa for the residual checks: 0.5.0 simulates conditional on the
+# fitted random effects, and 0.5.1 corrected the dispersion test of binomial
+# responses with several trials.
+dharma_version <- "0.5.1"
+
+# DHARMa tests for one fitted model. Responses are simulated conditional on
+# the fitted random effects (as fit_surfaces() simulates them), except the
+# random effects whose values each rest on a single observation, which are
+# simulated anew: conditional on them almost no residual variation is left,
+# and correct models fail the checks. A test that cannot be computed gives NA
 # (and the model is then not counted as passing).
 residual_tests <- function(model, n_sim) {
   out <- list(p_uniformity = NA_real_, p_dispersion = NA_real_,
               p_zero_inflation = NA_real_, n_passed = 0L, ok = NA, message = "")
-  sim <- tryCatch(
-    DHARMa::simulateResiduals(fittedModel = model, n = n_sim, plot = FALSE),
-    error = function(e) e
-  )
+  notes <- character()
+  simulate_with <- function(how) {
+    withCallingHandlers(
+      DHARMa::simulateResiduals(fittedModel = model, n = n_sim, simulateREs = how,
+                                plot = FALSE),
+      message = function(m) {
+        notes <<- c(notes, trimws(conditionMessage(m)))
+        invokeRestart("muffleMessage")
+      }
+    )
+  }
+  sim <- NULL
+  anew <- tryCatch(single_observation_terms(model), error = function(e) logical(0))
+  if (any(anew)) {
+    restore <- tryCatch(set_term_simulation(model, anew), error = function(e) NULL)
+    if (is.null(restore)) {
+      # Without per-term codes, every random effect is simulated anew
+      sim <- tryCatch(simulate_with("unconditional"), error = function(e) e)
+    } else {
+      sim <- tryCatch(simulate_with("user-specified"), error = function(e) e)
+      restore()
+    }
+  } else {
+    sim <- tryCatch(simulate_with("conditional"), error = function(e) e)
+  }
+  out$message <- paste(unique(notes), collapse = " ")
   if (inherits(sim, "error")) {
-    out$message <- paste("Residual simulation failed:", conditionMessage(sim))
+    out$message <- trimws(paste(out$message, "Residual simulation failed:",
+                                conditionMessage(sim)))
     return(out)
   }
   get_p <- function(test) {
@@ -1463,6 +1506,68 @@ residual_tests <- function(model, n_sim) {
   out$n_passed <- sum(p >= 0.05, na.rm = TRUE)
   out$ok <- if (anyNA(p)) NA else all(p >= 0.05)
   out
+}
+
+# Random-effect terms of a glmmTMB model whose values each rest on a single
+# observation (one non-zero row per column of the random-effects design
+# matrix), such as an autoregressive term over the times of units sampled
+# once at each time.
+single_observation_terms <- function(model) {
+  data <- model$obj$env$data
+  terms <- data$terms
+  per_column <- observations_per_column(data$Z)
+  if (length(terms) == 0L || is.null(per_column)) {
+    return(logical(length(terms)))
+  }
+  widths <- vapply(terms, function(t) as.integer(t$blockSize * t$blockReps), integer(1))
+  if (sum(widths) != length(per_column)) {
+    return(logical(length(terms)))
+  }
+  term <- rep(seq_along(terms), widths)
+  vapply(seq_along(terms), function(i) all(per_column[term == i] <= 1L), logical(1))
+}
+
+# Number of observations (non-zero rows) in each column of a sparse matrix of
+# the Matrix package, read from its slots; NULL for other objects.
+observations_per_column <- function(Z) {
+  dims <- attr(Z, "Dim")
+  x <- attr(Z, "x")
+  if (is.null(dims) || is.null(x)) {
+    return(NULL)
+  }
+  if (!is.null(attr(Z, "j"))) {
+    return(tabulate(attr(Z, "j")[x != 0] + 1L, nbins = dims[2L]))
+  }
+  if (!is.null(attr(Z, "p"))) {
+    column <- rep.int(seq_len(dims[2L]), diff(attr(Z, "p")))
+    return(tabulate(column[x != 0], nbins = dims[2L]))
+  }
+  NULL
+}
+
+# Sets the glmmTMB simulation code of each random-effect term: conditional on
+# its fitted values, or simulated anew for the terms in `anew`. Returns a
+# function that restores the codes the model had. Errors if this glmmTMB
+# cannot set the codes.
+set_term_simulation <- function(model, anew) {
+  env <- model$obj$env
+  old <- lapply(env$data$terms, function(t) t$simCode)
+  restore <- function() {
+    for (i in seq_along(old)) env$data$terms[[i]]$simCode <- old[[i]]
+  }
+  code_anew <- tryCatch({
+    set_codes <- getExportedValue("glmmTMB", "set_simcodes")
+    set_codes(model$obj, val = "random")
+    code <- env$data$terms[[1L]]$simCode
+    set_codes(model$obj, val = "fix")
+    code
+  }, error = function(e) NULL)
+  if (is.null(code_anew) || is.null(env$data$terms[[1L]]$simCode)) {
+    restore()
+    stop("This version of glmmTMB cannot set how each random effect is simulated.")
+  }
+  for (i in which(anew)) env$data$terms[[i]]$simCode <- code_anew
+  restore
 }
 
 #' @export
