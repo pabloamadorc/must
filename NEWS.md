@@ -69,6 +69,10 @@
   interactions of `estimate_community()` carry their relative deviations,
   which `plot(type = "models")` needs.
 
+* The plots of estimated and simulated surfaces no longer warn on a flat
+  surface, such as a power surface without detections: contour lines are
+  drawn only at levels within the range of the surface.
+
 * New `autoplot()` methods draw the plots of estimated interactions,
   surfaces and simulations with ggplot2 (in Suggests, version 3.5.0 or
   later), as objects that can be modified, combined and saved. Several

@@ -2552,8 +2552,8 @@ plot.must_surfaces <- function(x, type = "interaction", response = NULL, null_mo
   if (sum(is.finite(z)) > 3L) {
     levels <- pretty(range(z, na.rm = TRUE), n_levels)
     levels <- levels[abs(levels) > 1e-12 * top]
-    graphics::contour(g1, g2, z, levels = levels, add = TRUE, col = pal$soft, lwd = 0.7,
-                      labcex = 0.65, vfont = NULL)
+    contour_within(g1, g2, z, levels = levels, col = pal$soft, lwd = 0.7, labcex = 0.65,
+                   vfont = NULL)
   }
   # Outline of the points where the simultaneous band excludes zero.
   surface_row <- x$surfaces$response == response & x$surfaces$null_model == null_model &
@@ -2606,6 +2606,18 @@ surf_scale_label <- function(type, null_model, local = FALSE) {
          "Interaction (response units)")
 }
 
+# Contour lines of `z` added to a plot at the `levels` that lie strictly within
+# its finite range: contour() draws no line at the others, and on a flat
+# surface it warns that all z values are equal.
+contour_within <- function(x, y, z, levels, ...) {
+  v <- z[is.finite(z)]
+  levels <- levels[levels > min(v, Inf) & levels < max(v, -Inf)]
+  if (length(v) <= 3L || length(levels) == 0L) {
+    return(invisible(NULL))
+  }
+  graphics::contour(x, y, z, levels = levels, add = TRUE, ...)
+}
+
 # Contour of the excess of |t| over the critical value at zero, closed along
 # the edges of the grid, where contour() stops: segments of each edge where
 # the excess is positive, ending where it crosses zero (by the same linear
@@ -2614,8 +2626,7 @@ surf_outline <- function(g1, g2, ez, col) {
   if (!any(ez > 0)) {
     return(invisible())
   }
-  graphics::contour(g1, g2, ez, levels = 0, add = TRUE, drawlabels = FALSE, lwd = 2.2,
-                    col = col)
+  contour_within(g1, g2, ez, levels = 0, drawlabels = FALSE, lwd = 2.2, col = col)
   runs <- function(v, pos) {
     inside <- v > 0
     out <- list()

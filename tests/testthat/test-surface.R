@@ -807,6 +807,11 @@ test_that("simulate_surfaces() simulates local interactions without a control", 
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_silent(plot(sim))
   expect_silent(plot(sim, type = "truth"))
+  # A flat surface (every point detected) has no contour lines to draw, and
+  # contour() would warn that all z values are equal.
+  flat <- sim
+  flat$power$detected <- 1
+  expect_silent(plot(flat))
   expect_error(run(deviation = 0), "estimate_args = list\\(type", class = "must_error_input")
   # One warning for the experiments fitted with a penalty on another scale
   expect_warning(

@@ -1004,15 +1004,15 @@ plot.must_surface_simulation <- function(x, deviation = NULL, null_model = NULL,
   }
   if (sum(is.finite(z)) > 3L) {
     if (identical(type, "power")) {
-      graphics::contour(g1, g2, z, levels = c(0.2, 0.4, 0.6), add = TRUE, col = pal$soft,
-                        lwd = 0.8, labcex = 0.7, vfont = NULL)
-      graphics::contour(g1, g2, z, levels = 0.8, add = TRUE, col = pal$ink, lwd = 2,
-                        labcex = 0.75, vfont = NULL)
+      contour_within(g1, g2, z, levels = c(0.2, 0.4, 0.6), col = pal$soft, lwd = 0.8,
+                     labcex = 0.7, vfont = NULL)
+      contour_within(g1, g2, z, levels = 0.8, col = pal$ink, lwd = 2, labcex = 0.75,
+                     vfont = NULL)
     } else {
       levels <- pretty(range(z, na.rm = TRUE), 10)
       levels <- levels[abs(levels) > 1e-12 * top]
-      graphics::contour(g1, g2, z, levels = levels, add = TRUE, col = pal$soft, lwd = 0.7,
-                        labcex = 0.65, vfont = NULL)
+      contour_within(g1, g2, z, levels = levels, col = pal$soft, lwd = 0.7, labcex = 0.65,
+                     vfont = NULL)
     }
   }
   cells <- x$design$cells

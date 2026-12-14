@@ -44,12 +44,22 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
 
-      # Linux binaries of glmmTMB can be built against an older TMB than the
-      # one installed with them: glmmTMB then warns of a version mismatch and
-      # its fits change. Build it from source against the installed TMB.
-      - name: Build glmmTMB from source
+      # Linux binaries can be built against other versions of the libraries
+      # they need than those installed with them: glmmTMB against an older
+      # TMB (it then warns of a version mismatch and its fits change) and
+      # mvabund against a version of GSL that the runner lacks (it then cannot
+      # be loaded). Build both from source against what is installed.
+      - name: Install GSL
         if: runner.os == 'Linux'
-        run: install.packages("glmmTMB", type = "source", repos = "https://cloud.r-project.org")
+        run: sudo apt-get update && sudo apt-get install -y libgsl-dev
+        shell: bash
+
+      - name: Build glmmTMB and mvabund from source
+        if: runner.os == 'Linux'
+        run: |
+          install.packages(c("glmmTMB", "mvabund"), type = "source",
+                           repos = "https://cloud.r-project.org")
+          for (p in c("glmmTMB", "mvabund")) loadNamespace(p)
         shell: Rscript {0}
 
       - uses: r-lib/actions/check-r-package@v2
