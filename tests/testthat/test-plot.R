@@ -356,6 +356,10 @@ test_that("autoplot() draws interactions, null models and times with ggplot2", {
     expect_identical(p$theme$legend.position, "bottom")
     expect_silent(ggplot2::ggplotGrob(p))
   }
+  # The labels are ASCII, which the pdf() device draws without substitutes
+  expect_true("adjusted p >= 0.05" %in% levels(int$data$test))
+  pdf_file <- withr::local_tempfile(fileext = ".pdf")
+  expect_silent(ggplot2::ggsave(pdf_file, int, width = 6, height = 4, device = grDevices::pdf))
   expect_error(ggplot2::autoplot(est, type = "time", time = "overall"), "other than",
                class = "must_error_input")
   expect_error(ggplot2::autoplot(est, type = "map"), class = "must_error_input")

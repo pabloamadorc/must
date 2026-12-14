@@ -60,7 +60,7 @@ Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 3.6.0)
 Imports:
-    glmmTMB,
+    glmmTMB (>= 1.1.10),
     graphics,
     grDevices,
     mgcv,

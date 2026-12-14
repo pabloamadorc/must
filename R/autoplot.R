@@ -70,14 +70,17 @@ gg_aes <- function(...) {
 }
 
 # Kind of point of each estimate: tested (adjusted p below or above alpha),
-# without p-value, or from a combination with only zeros.
+# without p-value, or from a combination with only zeros. The labels are
+# ASCII, as in plot(): the greater-than-or-equal sign is not in the encoding
+# of the pdf() device, which replaces it (with a warning) when the plot is
+# saved as PDF.
 gg_test <- function(p, status, alpha) {
   out <- ifelse(is.na(p), "p not available",
                 ifelse(p < alpha, sprintf("adjusted p < %s", format(alpha)),
-                       sprintf("adjusted p \u2265 %s", format(alpha))))
+                       sprintf("adjusted p >= %s", format(alpha))))
   out[status %in% "boundary"] <- "only zeros: no interval"
   factor(out, levels = c(sprintf("adjusted p < %s", format(alpha)),
-                         sprintf("adjusted p \u2265 %s", format(alpha)),
+                         sprintf("adjusted p >= %s", format(alpha)),
                          "p not available", "only zeros: no interval"))
 }
 
@@ -90,7 +93,7 @@ gg_legend_order <- function() {
 gg_test_shapes <- function(alpha) {
   stats::setNames(c(16, 1, 5, 17),
                   c(sprintf("adjusted p < %s", format(alpha)),
-                    sprintf("adjusted p \u2265 %s", format(alpha)), "p not available",
+                    sprintf("adjusted p >= %s", format(alpha)), "p not available",
                     "only zeros: no interval"))
 }
 
@@ -796,12 +799,15 @@ gg_colourbar <- function(pal) {
 # with the control lines inside the gradients is not regular).
 gg_cells <- function(d, fill, all_keys = FALSE) {
   # With all_keys, the legend shows every level of a discrete fill, present
-  # or not, as framed squares.
-  show <- if (all_keys) TRUE else NA
-  key <- if (all_keys) "polygon" else NULL
+  # or not, as framed squares. The key glyph is given only then: ggplot2
+  # 3.5.0 warns of a NULL key_glyph as an unknown parameter.
   if (gg_regular(d$x1) && gg_regular(d$x2)) {
-    return(ggplot2::geom_raster(data = d, gg_aes(x = "x1", y = "x2", fill = fill),
-                                show.legend = show, key_glyph = key))
+    mapping <- gg_aes(x = "x1", y = "x2", fill = fill)
+    if (all_keys) {
+      return(ggplot2::geom_raster(data = d, mapping = mapping, show.legend = TRUE,
+                                  key_glyph = "polygon"))
+    }
+    return(ggplot2::geom_raster(data = d, mapping = mapping))
   }
   parts <- lapply(split(d, d$panel, drop = TRUE), function(q) {
     b1 <- gg_bounds(q$x1)
@@ -816,9 +822,12 @@ gg_cells <- function(d, fill, all_keys = FALSE) {
   })
   cells <- do.call(rbind, parts)
   cells$panel <- factor(cells$panel, levels = levels(d$panel))
-  ggplot2::geom_rect(data = cells, gg_aes(xmin = "xmin", xmax = "xmax", ymin = "ymin",
-                                          ymax = "ymax", fill = fill), inherit.aes = FALSE,
-                     show.legend = show, key_glyph = key)
+  mapping <- gg_aes(xmin = "xmin", xmax = "xmax", ymin = "ymin", ymax = "ymax", fill = fill)
+  if (all_keys) {
+    return(ggplot2::geom_rect(data = cells, mapping = mapping, inherit.aes = FALSE,
+                              show.legend = TRUE, key_glyph = "polygon"))
+  }
+  ggplot2::geom_rect(data = cells, mapping = mapping, inherit.aes = FALSE)
 }
 
 gg_regular <- function(g) {

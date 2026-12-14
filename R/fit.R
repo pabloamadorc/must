@@ -1493,7 +1493,9 @@ terms_use_group <- function(g, terms) {
 
 # Oldest DHARMa for the residual checks: 0.5.0 simulates conditional on the
 # fitted random effects, and 0.5.1 corrected the dispersion test of binomial
-# responses with several trials.
+# responses with several trials. For glmmTMB models it does so with
+# glmmTMB::set_simcodes(), exported from glmmTMB 1.1.10 (the oldest version
+# in Imports): with earlier versions every simulation failed.
 dharma_version <- "0.5.1"
 
 # DHARMa tests for one fitted model. Responses are simulated conditional on

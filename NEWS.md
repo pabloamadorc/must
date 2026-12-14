@@ -73,6 +73,17 @@
   surface, such as a power surface without detections: contour lines are
   drawn only at levels within the range of the surface.
 
+* The ggplot2 versions of the plots write `adjusted p >= 0.05` in their
+  legends, as `plot()` does: the `pdf()` device cannot draw the
+  greater-than-or-equal sign, and replaced it with a warning when a plot was
+  saved as PDF. The heat maps of surfaces no longer warn of an unknown
+  `key_glyph` parameter with ggplot2 3.5.0.
+
+* must needs glmmTMB 1.1.10 or later. DHARMa simulates the residuals of
+  glmmTMB models conditional on their random effects with a function that
+  earlier versions of glmmTMB do not export, so the residual checks of
+  `fit_responses()` failed for every model.
+
 * New `autoplot()` methods draw the plots of estimated interactions,
   surfaces and simulations with ggplot2 (in Suggests, version 3.5.0 or
   later), as objects that can be modified, combined and saved. Several
