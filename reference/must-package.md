@@ -1,4 +1,4 @@
-# must: multiple-stressor interactions under alternative null models
+# must: Multiple Stressor Testing in R
 
 Whether a combined effect is called additive, synergistic or
 antagonistic depends on the null model that defines "no interaction" and
@@ -23,26 +23,48 @@ explicit and separates three questions:
     [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
     tests each combination of stressors against one or more null models
     with the same criteria, from the predictions of that model or of one
-    fitted with another package: simple addition (the default),
-    multiplicative, dominance, Bliss independence, stress addition and
-    concentration addition. It distinguishes the net deviation of a
-    combination of three or more stressors from its pure highest-order
-    interaction. By default the tests are corrected for small samples;
-    `correction = "none"` gives the asymptotic procedure of Madge
-    Pimentel et al. (2025).
+    fitted with another package: simple addition (the default
+    reference), multiplicative, dominance, Bliss independence, stress
+    addition and concentration addition. It distinguishes the net
+    deviation of a combination of three or more stressors from its pure
+    highest-order interaction. By default the tests are corrected for
+    small samples; `correction = "none"` gives the asymptotic procedure
+    of Madge Pimentel et al. (2025), and `inference = "resampling"`
+    tests AD and MU by resampling whole experimental units under each
+    null model.
     [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md)
-    assigns the directional classes of Piggott et al. (2015),
-    [`summary()`](https://rdrr.io/r/base/summary.html) gives an overview
-    and
+    assigns the directional classes of Piggott et al. (2015), with the
+    magnitude of each deviation, the stability of its class and a
+    conclusion, [`summary()`](https://rdrr.io/r/base/summary.html) gives
+    an overview and
     [plot()](https://pabloamadorc.github.io/must/reference/plot.must_interactions.md)
     draws how each interaction arises.
+    [`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)
+    does the same for the total abundance and the richness of a
+    community, from the models of each taxon, with the compositional
+    null model of Thompson et al. (2018), and
+    [`test_community()`](https://pabloamadorc.github.io/must/reference/test_community.md)
+    tests the multiplicative null model, or the additive one truncated
+    at zero, on all the taxa of a community at once (counts, densities
+    or biomass), with the multivariate generalised linear models of
+    Szöcs et al. (2015).
 
 [`suggest_null_models()`](https://pabloamadorc.github.io/must/reference/suggest_null_models.md)
 applies the guidelines of Schäfer & Piggott (2018) to choose the null
 models, and
 [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
 writes the methods of the analysis and a table of every decision behind
-it.
+it. For two stressors applied along gradients,
+[`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)
+fits smooth response surfaces (generalised additive models) and
+[`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)
+maps the interaction under each null model over the two gradients, with
+simultaneous bands. Before the experiment,
+[`simulate_design()`](https://pabloamadorc.github.io/must/reference/simulate_design.md)
+and
+[`simulate_surfaces()`](https://pabloamadorc.github.io/must/reference/simulate_surfaces.md)
+estimate the power and the type I error of a planned design by
+simulating experiments and analysing each one with the same workflow.
 
 ## References
 
@@ -66,6 +88,19 @@ Schäfer, R. B., & Piggott, J. J. (2018). Advancing understanding and
 prediction in multiple stressor research through a mechanistic basis for
 null models. *Global Change Biology*, 24(5), 1817–1826.
 [doi:10.1111/gcb.14073](https://doi.org/10.1111/gcb.14073)
+
+Szöcs, E., Van den Brink, P. J., Lagadic, L., Caquet, T., Roucaute, M.,
+Auber, A., Bayona, Y., Liess, M., Ebke, P., Ippolito, A., ter Braak, C.
+J. F., Brock, T. C. M., & Schäfer, R. B. (2015). Analysing
+chemical-induced changes in macroinvertebrate communities in aquatic
+mesocosm experiments: a comparison of methods. *Ecotoxicology*, 24,
+760–769.
+[doi:10.1007/s10646-015-1421-0](https://doi.org/10.1007/s10646-015-1421-0)
+
+Thompson, P. L., MacLennan, M. M., & Vinebrooke, R. D. (2018). An
+improved null model for assessing the net effects of multiple stressors
+on communities. *Global Change Biology*, 24(1), 517–525.
+[doi:10.1111/gcb.13852](https://doi.org/10.1111/gcb.13852)
 
 ## See also
 

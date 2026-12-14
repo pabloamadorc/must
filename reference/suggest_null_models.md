@@ -323,8 +323,22 @@ density, some taxa often increase when others are harmed, through
 interactions among them; the guidelines were written for individuals and
 populations, and Schäfer and Piggott (2018) point instead to the
 compositional null model of Thompson et al. (2018), which predicts the
-community response from the null models of each taxon (not implemented
-in must).
+community response from the null models of each taxon
+([`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)).
+
+**What the correlation of sensitivities means.** The correlation of the
+sensitivities ties AD, MU and DO to the individuals that each stressor
+removes: it describes binary responses of individuals (surviving or
+dying, staying or leaving) and the counts and proportions made of them
+(Madge Pimentel et al. 2025). For continuous responses such as biomass,
+growth or respiration it is not evident how the stressors combine within
+each individual, and the null models do not imply these correlations for
+nonlethal effects (Schäfer & Piggott 2018). There, `correlation`, and
+the null model it leads to, state an assumption about how the effects
+combine rather than a property of the organisms: MU fitted to biomass
+tests a multiplicative expectation, not that the sensitivities are
+uncorrelated. State the biological hypothesis behind each null model
+next to the contrast it defines.
 
 ## References
 
@@ -516,8 +530,8 @@ choice
 #> For estimate_interactions(): null_models = c("AD", "MU", "DO")
 choice$effects[, c("stressor", "estimate", "lower", "upper")]
 #>   stressor  estimate     lower     upper
-#> 1 salinity 0.4974874 0.3610238 0.6048071
-#> 2  warming 0.6030151 0.4848120 0.6940980
+#> 1 salinity 0.4974874 0.3483730 0.6124794
+#> 2  warming 0.6030151 0.4737372 0.7005355
 # The null models kept, with their justification in the settings
 est <- estimate_interactions(fits, null_models = choice, n_sim = 2000, seed = 1)
 est$settings$null_model_choice$criteria

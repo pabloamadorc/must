@@ -124,7 +124,7 @@ fit_responses(
 
   If `TRUE` (default), simulation-based residual checks of the DHARMa
   package (uniformity, dispersion and zero inflation) decide which
-  candidates may be selected. Needs DHARMa installed.
+  candidates may be selected. Needs DHARMa 0.5.1 or later.
 
 - n_sim_residuals:
 
@@ -162,7 +162,11 @@ An object of class `must_fit`, a list with:
   `message`), `checks_passed` (`TRUE`, `FALSE` if no candidate passed
   all the residual checks, or `NA` if they were not run), `formula` (of
   the selected candidate), `n_obs`, `n_missing` (rows without a response
-  value) and `grid` (treatment combinations and times predicted later).
+  value), `grid` (treatment combinations and times predicted later) and
+  `observations` (the row of `data`, the experimental unit and the
+  treatment combination and time of each observation of the model, which
+  [`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)
+  uses to pair the taxa).
 
 - `design`: the design.
 
@@ -181,24 +185,35 @@ mean per treatment combination and `by` group plus a common effect of
 time.
 
 **Default candidates.** Responses with `trials` are binomial: binomial
-and beta-binomial, both with a logit link. Otherwise whole non-negative
-numbers are treated as counts (the `type_source` says the type was
-detected): Poisson and negative binomial (NB2), both with a log link,
-but the Poisson is selected only if the negative binomial does not
-converge, as happens when the counts show no overdispersion to estimate.
-With overdispersed counts and four units per combination, the AIC chose
-the Poisson in a fifth of simulated experiments (the residual checks
-passed it too), and then the tests of
+and beta-binomial, both with a logit link, but the binomial is selected
+only if the beta-binomial does not converge, as happens when the
+proportions show no overdispersion to estimate. Otherwise whole
+non-negative numbers are treated as counts (the `type_source` says the
+type was detected): Poisson and negative binomial (NB2), both with a log
+link, but the Poisson is selected only if the negative binomial does not
+converge. In simulated experiments with four units per combination and
+moderately overdispersed data, the AIC chose the Poisson for a fifth of
+the counts (the residual checks passed it too) and the binomial for
+three in five of the proportions (survival out of 20), and the tests of
+deviation and of equivalence of
 [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
-rejected true null models too often; fitting the negative binomial kept
-them close to their nominal error, at a small cost in power when the
-counts are truly Poisson. Continuous values: Gaussian, Gaussian with log
-link, Gamma with log link and lognormal if all values are positive;
-Gaussian, Gaussian with log link and Tweedie if there are zeros;
-Gaussian only if there are negative values. With an `offset` only the
-log-link candidates are kept. Use `response_types` when the detection is
-wrong (a density rounded to whole numbers is not a count) and `families`
-for other distributions (e.g.
+rejected true hypotheses in up to 7.3% (counts) and 9.6% (proportions)
+of the experiments at the 5% level. Fitting the overdispersed
+distribution kept them at or below 6.4%, at a small cost in power when
+the data have no overdispersion. The negative binomial with a variance
+proportional to the mean (NB1, the likelihood counterpart of the
+quasi-Poisson model that Szöcs and Schäfer (2015) recommend for counts)
+is not a default candidate: in simulated experiments with and without
+overdispersion, the tests of deviation and of equivalence rejected true
+hypotheses in up to 6.4% of the experiments (at the 5% level) with NB2
+alone and in up to 6.9% when NB1 and NB2 were chosen by AIC. Give it
+with `families = list(nbinom1 = glmmTMB::nbinom1())`. Continuous values:
+Gaussian, Gaussian with log link, Gamma with log link and lognormal if
+all values are positive; Gaussian, Gaussian with log link and Tweedie if
+there are zeros; Gaussian only if there are negative values. With an
+`offset` only the log-link candidates are kept. Use `response_types`
+when the detection is wrong (a density rounded to whole numbers is not a
+count) and `families` for other distributions (e.g.
 [`glmmTMB::beta_family()`](https://rdrr.io/pkg/glmmTMB/man/nbinom2.html)
 for proportions without a number of trials, such as cover).
 
@@ -232,18 +247,29 @@ not the full model converged; the `random` column of `selection` and the
 `reason` say so. Terms given in `random` are never removed.
 
 **Selection.** Candidates that fail to converge or have a non-positive
-definite Hessian are discarded, and so is the default Poisson for counts
-when the negative binomial is left. With `residual_checks = TRUE`, a
-candidate passes when the three DHARMa tests give p \>= 0.05; if at
-least one candidate passes, only those compete, and otherwise those
-passing the most tests (`checks_passed = FALSE`: inspect that model
-before using it). The candidate with the lowest AIC is selected.
-Candidates whose AIC differs by less than 1e-4 fit equally well: in a
-cell-means model without random effects the link does not change the
-fitted means. The log link is then preferred, because its means stay
-positive as the multiplicative and dominance null models need, unless
-some combination has only zeros, in which case the identity link is
-preferred; the `reason` says which.
+definite Hessian are discarded, and so are the default Poisson for
+counts when the negative binomial is left and the default binomial when
+the beta-binomial is left. With `residual_checks = TRUE`, a candidate
+passes when the three DHARMa tests give p \>= 0.05. Its residuals are
+simulated conditional on the fitted random effects
+(`simulateREs = "conditional"`, the default of DHARMa since version
+0.5.0), so the tests concern the distribution of the observations around
+the means of their units, which is what the candidates differ in. Random
+effects whose values each rest on a single observation, such as an
+`ar1()` term over the times of units sampled once at each time, are
+simulated anew instead: conditional on them almost no residual variation
+is left, and correct models fail the checks (three in four correct
+Gaussian models with first-order autoregressive errors did in
+simulations, none when that term was simulated anew). If at least one
+candidate passes, only those compete, and otherwise those passing the
+most tests (`checks_passed = FALSE`: inspect that model before using
+it). The candidate with the lowest AIC is selected. Candidates whose AIC
+differs by less than 1e-4 fit equally well: in a cell-means model
+without random effects the link does not change the fitted means. The
+log link is then preferred, because its means stay positive as the
+multiplicative and dominance null models need, unless some combination
+has only zeros, in which case the identity link is preferred; the
+`reason` says which.
 
 **REML refit.** The selected model is refitted by restricted maximum
 likelihood (REML), whose variance estimates account for the number of
@@ -286,6 +312,12 @@ multiple stressors: An analytical framework for stressor interactions.
 *Ecology and Evolution*, 15, e71959.
 [doi:10.1002/ece3.71959](https://doi.org/10.1002/ece3.71959)
 
+Szöcs, E., & Schäfer, R. B. (2015). Ecotoxicology is not normal: A
+comparison of statistical approaches for analysis of count and
+proportion data in ecotoxicology. *Environmental Science and Pollution
+Research*, 22, 13990–13999.
+[doi:10.1007/s11356-015-4579-3](https://doi.org/10.1007/s11356-015-4579-3)
+
 ## Examples
 
 ``` r
@@ -313,13 +345,16 @@ fits <- fit_responses(jars, c("algae", "survivors"), design,
 fits
 #> <must_fit> 2 response(s); time structure: interaction; dispersion: common; random effects: none
 #> Residual checks: not run; seed: 1
-#>   algae: nbinom2 (log link; count, detected), AIC 114.2, n = 20, missing = 0, residual checks: not run
+#>   algae: poisson (log link; count, detected), AIC 112.2, n = 20, missing = 0, residual checks: not run
 #>   survivors: binomial (logit link; binomial, trials), AIC 71.4, n = 20, missing = 0, residual checks: not run
 fits$fits$algae$selection
 #>    family link random converged      aic p_uniformity p_dispersion
 #> 1 poisson  log   none      TRUE 112.2431           NA           NA
-#> 2 nbinom2  log   none      TRUE 114.2431           NA           NA
-#>   p_zero_inflation n_tests_passed residuals_ok selected message
-#> 1               NA             NA           NA    FALSE        
-#> 2               NA             NA           NA     TRUE        
+#> 2 nbinom2  log   none     FALSE       NA           NA           NA
+#>   p_zero_inflation n_tests_passed residuals_ok selected
+#> 1               NA             NA           NA     TRUE
+#> 2               NA             NA           NA    FALSE
+#>                                                                                               message
+#> 1                                                                                                    
+#> 2 Model convergence problem; false convergence (8). See vignette('troubleshooting'), help('diagnose')
 ```

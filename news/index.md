@@ -1,5 +1,464 @@
 # Changelog
 
+## must (development version)
+
+- The package is now titled *Multiple Stressor Testing in R*, which its
+  name abbreviates (*MUltiple Stressor Testing*).
+
+- [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md)
+  reports each class with what it rests on: `class_support`, the share
+  of the simulation draws that give the same class when every effect
+  keeps its significance but takes the sign of its draw (the stability
+  of the labels of Piggott et al. 2015, which compare point estimates);
+  the relative deviation of the net interaction with its interval
+  (`relative`, `relative_lower`, `relative_upper`); and a `conclusion`:
+  with an equivalence margin, the verdict, and without one, a deviation
+  whose relevance was not assessed or an inconclusive result, since a
+  deviation that is not detected is not evidence of additivity (Burgess
+  et al. 2022).
+  [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+  and
+  [`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)
+  keep the joint signs of the draws for this in
+  `diagnostics$class_draws`.
+  [`print()`](https://rdrr.io/r/base/print.html) now lists every net
+  deviation with its class, support, magnitude and conclusion,
+  [`summary()`](https://rdrr.io/r/base/summary.html) the largest
+  detected ones (in `$deviations`), and
+  [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
+  describes them in the methods, with the adaptations of the classes to
+  null models other than simple addition.
+
+- The documentation separates the calibration of a null model (its type
+  I error when the data follow it) from its mismatch with other
+  mechanisms without interaction, presents simple addition as the
+  default reference rather than as the null model that suits any
+  experiment, states what the correlation of sensitivities means for
+  continuous responses (Madge Pimentel et al. 2025), and recommends
+  sensitivity analyses for the stress addition model (`sam_shape`,
+  fitted by Liess et al. 2016 to 23 pairs of studies) and the curves of
+  concentration addition.
+
+- A new simulation, `workflow_calibration.R` in
+  `system.file("simulations", package = "must")`, repeats the whole
+  analysis (the choice of the distribution, the fit, the small-sample
+  correction and the inference) over counts, sparse counts, continuous
+  responses and survival in 2 x 2 factorials with three or six units per
+  combination; its results are installed with it. Under its own
+  mechanism each null model rejected in 0.6–10% of the experiments at
+  the 5% level, with intervals covering the true interaction in 90–99%:
+  at most 6% for dominance, stress addition and survival, but 9–10% for
+  simple addition with continuous responses and 6.5–8.5% for simple
+  addition, the multiplicative model and Bliss independence with counts
+  and six units. Off their own mechanism, simple addition flagged the
+  fewest deviations (21%, against 33–43% for the others). Stress
+  addition could not be tested in 18–40% of the experiments with counts
+  or continuous responses.
+
+- Resamples that cannot be fitted are left out of the resampling tests
+  instead of counting as resamples below the observed statistic; with
+  more than 5% of them lost, the test gives no p-value. The same limit
+  applies to community draws that are not finite, and the Monte Carlo
+  errors count the resamples and draws actually used.
+
+- Stress addition is no longer applied where a stressor alone raises the
+  response on a surface
+  ([`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)),
+  and the simulated truths of
+  [`simulate_design()`](https://pabloamadorc.github.io/must/reference/simulate_design.md)
+  respect the domain of each null model; `truth = "SAM"` needs stressors
+  that reduce the response.
+
+- Names that start with a dot, names of output columns and repeated
+  column names are rejected in the data and the roles of the design, and
+  a design is checked against the structure of the data it is used with
+  (units, times and groups of each treatment combination).
+
+- Models fitted outside must match numeric doses exactly before any
+  tolerance; a response observed in a single treatment combination fails
+  alone in
+  [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md);
+  the boundary probabilities of the negative binomial reach their
+  Poisson limit; a quasi family given alone to
+  [`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)
+  is used without AIC;
+  [`suggest_null_models()`](https://pabloamadorc.github.io/must/reference/suggest_null_models.md)
+  counts the sets that concentration addition estimates from curves; and
+  the interactions of
+  [`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)
+  carry their relative deviations, which `plot(type = "models")` needs.
+
+- The plots of estimated and simulated surfaces no longer warn on a flat
+  surface, such as a power surface without detections: contour lines are
+  drawn only at levels within the range of the surface.
+
+- New
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  methods draw the plots of estimated interactions, surfaces and
+  simulations with ggplot2 (in Suggests, version 3.5.0 or later), as
+  objects that can be modified, combined and saved. Several responses,
+  sets, sampling times, `by` groups, null models or simulated deviations
+  become panels of one figure
+  ([`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)),
+  so that one figure can show a whole experiment; responses keep their
+  own axes, since their units differ. The new
+  [`theme_must()`](https://pabloamadorc.github.io/must/reference/theme_must.md)
+  is their theme:
+  [`theme_classic()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)
+  with each panel boxed by axes on its four sides, strips in light grey
+  with a black border, and the legends at the bottom.
+
+- The plots have a palette of their own, from six tones (blue, teal,
+  mint, sand, orange and brick red) in a categorical, a metric (mint and
+  sand darkened to show on white), a diverging and a sequential version,
+  which
+  [`must_palette()`](https://pabloamadorc.github.io/must/reference/must_palette.md)
+  returns for use in other figures. The null models, the stressors
+  alone, the interactions and the classes keep their colours in every
+  plot; interactions over a surface follow the diverging ramp (brick red
+  for negative values, blue for positive ones) and power the sequential
+  one. Every [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+  and
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  method gains `palette`, which also takes a palette of
+  [`grDevices::hcl.colors()`](https://rdrr.io/r/grDevices/palettes.html)
+  (such as `"viridis"`), a vector of colours or a function, and the
+  option `must.palette` sets it for a whole session.
+
+- New
+  [`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)
+  and
+  [`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)
+  analyse two stressors applied along gradients (many levels, few or no
+  replicates per combination). Each response gets a generalised additive
+  model fitted with mgcv, a smooth of each stressor plus a smooth of
+  their interaction (`s(x1) + s(x2) + ti(x1, x2)`), one surface per `by`
+  group and sampling time after the baseline, with random intercepts for
+  repeated samplings of the units and for random groups. As in
+  [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md),
+  the distribution is chosen among candidates that suit the values of
+  the response by convergence, the DHARMa residual checks (from
+  responses simulated from each fitted candidate) and AIC; a smooth
+  whose basis proves too small
+  ([`mgcv::k.check()`](https://rdrr.io/pkg/mgcv/man/k.check.html): a
+  k-index below 1 with p \< 0.05 and almost all its degrees of freedom
+  used) gets a larger basis, up to the number of levels of its stressor,
+  and the model is refitted (`adapt_k`).
+  [`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)
+  then estimates, at every point of a grid over the two gradients, the
+  interaction under the simple addition, multiplicative, Bliss
+  independence, dominance and stress addition models, from the fitted
+  means of the control, of each stressor alone and of their combination,
+  with the formulas of
+  [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md).
+  Inference is simultaneous over the surface: the coefficients are drawn
+  from their posterior with the covariance corrected for smoothing
+  parameter uncertainty, and a band from the largest standardized
+  deviation over the points marks the regions where an interaction is
+  detected, with a global test of no interaction anywhere. Each point
+  also gets the class of Piggott et al. (2015) and, with an equivalence
+  margin, a verdict; surfaces at several times are averaged, and
+  responses whose increase means sensitivity are analysed through their
+  complement. Points of the grid beyond the region that the design
+  covers (farther from every observed combination than any point inside
+  their convex hull) are left out, so that a complete grid or a Latin
+  hypercube is kept whole and an untested corner is not.
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+  interaction as a heat map with isolines (as `gratia::draw()` does for
+  smooths), outlining the regions where it was detected, the relative
+  deviation, or the map of classes. By default the interaction smooth is
+  penalized towards a product of linear trends of the two stressors
+  (`interaction = "smooth"`), which detects interactions more often but
+  can mark regions somewhat larger than the true ones, towards the
+  controls; `interaction = "shrink"` penalizes it towards no interaction
+  on the scale of the link, which in simulations kept the detected
+  regions within the true ones at the cost of power when the null model
+  is the one of that scale (the multiplicative model with a log link).
+  Under other null models it finds interactions that do not exist (in
+  simulations with weak effects, a quarter of the experiments under
+  simple addition with a log link), and
+  [`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)
+  warns. mgcv moves from Suggests to Imports.
+
+- New
+  [`simulate_surfaces()`](https://pabloamadorc.github.io/must/reference/simulate_surfaces.md)
+  estimates the power of a planned gradient design: it simulates
+  experiments from effects of the stressors alone given as functions of
+  the dose, a null model and a deviation that changes smoothly over the
+  surface (by default proportional to the product of the single
+  effects), analyses each one with
+  [`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)
+  and
+  [`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md),
+  and returns how often an interaction was detected somewhere on each
+  surface, the share of the surface detected, how often it was detected
+  where the true interaction is zero or of the other sign, the coverage
+  of the simultaneous bands and a map of power at every point of the
+  grid, which [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+  draws.
+
+- [`describe_design()`](https://pabloamadorc.github.io/must/reference/describe_design.md)
+  recognises two numeric stressors spread over many levels or
+  combinations (an unreplicated grid, a Latin hypercube with control
+  units and each stressor alone) as gradients for
+  [`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md):
+  one check says so, the checks of a factorial analysis that do not
+  apply are left out, and a stressor never observed alone is a warning.
+  Two such gradients may lack control units (a Latin hypercube): the
+  check says that only local interactions can be estimated, and a
+  control written otherwise than in the data (`"0.0"` for 0) is that
+  level.
+  [`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)
+  and
+  [`simulate_surfaces()`](https://pabloamadorc.github.io/must/reference/simulate_surfaces.md)
+  accept designs whose only problem is the lack of contrast sets for a
+  factorial analysis, and
+  [`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)
+  refuses units that receive more than one treatment combination.
+
+- `estimate_surfaces(type = "local")` estimates the local interaction of
+  Madge Pimentel et al. (2025) at every point of the surface: with the
+  point as the control and a small increase of each stressor as its
+  stress, the cross derivative of the surface on the scale of the null
+  model (the response under the simple addition model, its logarithm
+  under the multiplicative one), with the same simultaneous bands,
+  classes from the local slopes of each stressor, and its average over
+  the observations with an interval. It needs neither the control nor
+  each stressor alone, so a Latin hypercube without control units can be
+  analysed; the net deviations (`type = "net"`, the default) refuse such
+  a design.
+  [`simulate_surfaces()`](https://pabloamadorc.github.io/must/reference/simulate_surfaces.md)
+  simulates local interactions with
+  `estimate_args = list(type = "local")` and reports the type I error,
+  power and coverage of their average too.
+
+- New
+  [`simulate_design()`](https://pabloamadorc.github.io/must/reference/simulate_design.md)
+  estimates, before an experiment, the power and the type I error of a
+  planned design. It simulates experiments with the treatment
+  combinations, replication and sampling times of the design, from
+  effects of the stressors alone that you set, a null model by which
+  they combine and a deviation from it, and analyses each experiment
+  with
+  [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)
+  and
+  [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md),
+  as the real data would be. For each contrast set, sampling time (and
+  the average over times) and null model it returns how often an
+  interaction was detected, with its Monte Carlo error, the true
+  interaction computed from the true means (so that a rate is a type I
+  error when that interaction is zero and a power otherwise), the bias
+  and coverage of the estimates and, with an equivalence margin, how
+  often each verdict was reached. The control mean and the effects can
+  change with the sampling time and the `by` group (a stressor acts only
+  after its baseline times), `deviation_weights` sets which
+  combinations, times and groups deviate and by how much (for example,
+  only the three-stressor combination), and `time_correlation` makes the
+  random effects of the units autoregressive over time. The responses
+  can be Gaussian, Poisson, negative binomial, gamma, lognormal,
+  Tweedie, binomial or beta-binomial, with random intercepts for units
+  and groups of units; effects given as functions of the dose also
+  simulate concentration addition and ray designs. With
+  `sensitivity = TRUE`, an increase in the response means sensitivity:
+  proportions such as mortality are simulated from the null models of
+  their complement (survival) and analysed with `sensitivity`, as
+  [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+  does, and other responses are simulated and analysed under the
+  additive null model. `cores` analyses batches of experiments in
+  parallel R processes, with the same results as one.
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+  rate against the simulated deviation for each null model. In 2 x 2
+  Gaussian experiments its rates agreed with the power of the exact t
+  test, also for the average over two sampling times of the same units.
+
+- The residual checks need DHARMa 0.5.1 or later, which corrected the
+  dispersion test of binomial responses with several trials. In
+  [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)
+  the residuals are simulated conditional on the fitted random effects,
+  the default of DHARMa since 0.5.0, now set explicitly so that the
+  checks do not depend on the version installed. Random effects whose
+  values each rest on a single observation, such as an `ar1()` term over
+  the times of units sampled once at each time, are simulated anew
+  instead: conditional on them, three in four correct Gaussian models
+  with first-order autoregressive errors failed the checks in
+  simulations, and none when that term was simulated anew.
+  [`simulate_design()`](https://pabloamadorc.github.io/must/reference/simulate_design.md)
+  with `residual_checks = TRUE` checks that DHARMa is installed before
+  simulating.
+
+- Concentration addition is computed about three times faster: its
+  expectation is found from a bracket by the ITP method instead of by
+  bisection, the dose-response curves of the stressors alone stop
+  iterating each simulation draw once it has converged, and the
+  expectation is computed once for the interaction, the expected
+  combined effect and the relative deviation. The estimates agree with
+  those of the previous computation to within 1e-7.
+
+- Concentration addition (CA) and Bliss independence (BL) can now be
+  estimated for mixtures without each stressor tested alone at its dose,
+  as in ray designs (fixed-ratio mixtures at several total doses): with
+  numeric doses and at least two doses of each stressor tested alone,
+  the expectation comes from dose-response curves fitted to the doses of
+  each stressor alone. AD, MU, DO and SAM still compare observed cells,
+  so they analyse only the mixtures whose doses were also tested alone.
+  The new column `expected_from` of
+  [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+  says whether the expectation of each row came from the cells
+  (`"cells"`) or from the curves (`"curves"`, always for CA), and the
+  note `"curve_extrapolated"` marks the rows that evaluate a curve
+  outside the doses tested alone. In the acifluorfen and diquat mixtures
+  of the `acidiq` data of drc, the CA expectations of must agreed with
+  those from drc’s curves, and both analyses found antagonism.
+
+- [`describe_design()`](https://pabloamadorc.github.io/must/reference/describe_design.md)
+  recognises ray designs: `rays` lists the fixed-ratio mixtures, with
+  how many of their doses every null model can analyse and how many only
+  CA and BL; `sets` gains `curve_identifiable` and `ray`. In a ray
+  design the absent combinations of the levels are no longer reported as
+  missing, and a design whose mixtures only the curves can analyse is no
+  longer a problem for
+  [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md).
+
+- [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+  has a new `curve` argument for those curves: the two-parameter
+  log-logistic (default, as before), the log-logistic with a lower
+  limit, and the Weibull curve with and without a lower limit. The
+  curves with a lower limit suit responses that level off above zero at
+  high doses, such as the growth of *Lemna*, where the two-parameter
+  curve, which falls to zero, makes CA expect too little and report
+  spurious antagonism.
+
+- The curves are fitted once for all the contrast sets that share them,
+  so CA is much faster in designs with many mixtures.
+
+## must 0.4.0
+
+- New
+  [`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)
+  estimates the effects of the stressors on two properties of a
+  community, the total abundance (or biomass) of its taxa and their
+  richness (the expected number of taxa found in a sample), from the
+  models that
+  [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)
+  fits to each taxon. The combined effect is compared with four null
+  models: the compositional null model of Thompson et al. (2018), which
+  adds the effects of the stressors on each taxon (`"AD_taxa"`), its
+  multiplicative version (`"MU_taxa"`), and the additive (`"AD"`) and
+  multiplicative (`"MU"`) null models applied to the property itself.
+  Effects are relative changes from the reference cell, with percentile
+  intervals and p-values from simulation draws of every taxon’s model;
+  the draws of the taxa are correlated through the correlation of their
+  residuals, shrunk towards zero (Schäfer & Strimmer 2005). Under the
+  compositional additive model the richness is not estimated when
+  whether some taxon would persist is too uncertain, because its tests
+  then reject true null models too often. The result works with
+  [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md),
+  [`compare_null_models()`](https://pabloamadorc.github.io/must/reference/compare_null_models.md),
+  [`summary()`](https://rdrr.io/r/base/summary.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html);
+  [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
+  does not describe it yet.
+
+- New
+  [`test_community()`](https://pabloamadorc.github.io/must/reference/test_community.md)
+  tests a null model on every taxon of a community at once, as the
+  multivariate generalised linear models of Szöcs et al.
+
+  2015. do: a model of each taxon with and without the interaction of
+        the stressors of each contrast set, the sum of their statistics
+        as the test of the community, and p-values from resampling whole
+        experimental units under the null model. The null models are the
+        multiplicative one (`"MU"`, a log link) and the additive one
+        truncated at zero where the stressors eliminate a taxon
+        (`"AD_taxa"`, an identity link; Thompson et al. 2018). Counts
+        are modelled with negative binomial (or Poisson) models, with
+        package mvabund (now suggested) under MU, and with the sampling
+        effort of each sample as an offset (`effort`) when densities
+        come from counts; densities or biomass without counts, with
+        Tweedie models (`family = "tweedie"`). It also gives the net
+        interaction of each taxon, with p-values adjusted across taxa.
+
+- [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+  has a new `inference = "resampling"` for the net interactions under AD
+  and MU of the responses of
+  [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md):
+  a GLM of the family of each fitted model under the null model (an
+  identity link for AD, with means kept non-negative; a log link for MU)
+  against one mean per cell, with p-values from resampling whole
+  experimental units with the PIT-trap (Warton et al. 2017). The
+  estimates and intervals stay those of the post-estimation inference,
+  and
+  [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
+  describes the tests.
+
+- [`compare_null_models()`](https://pabloamadorc.github.io/must/reference/compare_null_models.md)
+  also says whether each interaction is within the equivalence margin
+  under every null model compared (`n_equivalent` and `equivalence`,
+  with a `margin` in
+  [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)):
+  a robust equivalence means that the conclusion of additivity, or of a
+  negligible interaction, does not depend on the null model.
+  [`summary()`](https://rdrr.io/r/base/summary.html) counts them
+  (`n_robust_equivalent`) and
+  [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
+  describes them.
+
+- Under the multiplicative null model (MU), simulated means that are not
+  positive, which identity links allow (as in the Gaussian models of
+  [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)),
+  are taken as zero, whose logarithm is `-Inf`: the response eliminated
+  in that draw. Before, a single such draw out of thousands left the
+  interaction `"not_estimable"`: in simulated 2 x 2 experiments with
+  Gaussian responses and four units per combination, from 15% to 95% of
+  the experiments, depending on how close to zero the means were. With
+  the change the tests kept their nominal error (4.4–4.6% false
+  rejections at the 5% level) and the intervals covered the true
+  interaction in 94–96% of the experiments, although they can be
+  unbounded. Draws in which the interaction is undefined are left out,
+  and the row is `"not_estimable"` when they are more than 5% of the
+  draws.
+
+- [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)
+  selects the binomial for responses with `trials` only when the
+  beta-binomial does not converge, as it already did with the Poisson
+  and the negative binomial for counts. With moderately overdispersed
+  survival and four units per combination, choosing between them by AIC
+  selected the binomial in three of five simulated experiments, and the
+  tests of
+  [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+  rejected true hypotheses in up to 9.6% of the experiments at the 5%
+  level (6.4% with the new rule).
+  [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
+  describes the rule.
+
+- [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)
+  keeps the data row, experimental unit and treatment combination of
+  each observation of a model (`observations`).
+
+- Combinations with only zeros are also tested under negative binomial
+  models with a variance proportional to the mean (NB1,
+  [`glmmTMB::nbinom1()`](https://rdrr.io/pkg/glmmTMB/man/nbinom2.html)),
+  the likelihood counterpart of the quasi-Poisson model that Szöcs &
+  Schäfer
+
+  2015. recommend for counts. NB1 is not a default candidate of
+        [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md):
+        give it in `families`.
+
+- [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+  also returns the combined effect expected under each null model
+  (`component = "expected"`), on the scale of the single and combined
+  effects, with its interval. The interval comes from the same
+  simulation draws (or, with the delta method, the same gradient) as the
+  other estimates, so it accounts for the covariance of the means it
+  uses; the expected effect is not tested (`p_value` is `NA`). It is not
+  given for the dominance model, which reports the interaction only.
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws it with
+  its interval in `type = "effects"` and `"time"`
+  ([\#1](https://github.com/pabloamadorc/must/issues/1)); in
+  `type = "time"` the series are drawn slightly apart at each time so
+  that their intervals do not overlap.
+
 ## must 0.3.0
 
 - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of

@@ -43,12 +43,20 @@ defined or not applicable)), `classes` (number of sets of each class per
 response, time and null model), `agreement` (with two or more null
 models: number of interactions per response, time and estimand that are
 `n_robust`, `n_model_dependent`, `n_conflicting`, `n_none` or
-`n_not_compared`; `NULL` otherwise), `verdicts` (with an equivalence
-`margin` in
+`n_not_compared`, and, with an equivalence `margin`,
+`n_robust_equivalent`, those within the margin under every null model;
+`NULL` otherwise), `verdicts` (with an equivalence `margin` in
 [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md):
 number of interactions per response, time, null model and estimand with
 each verdict, `n_deviation`, `n_negligible`, `n_equivalent` and
-`n_inconclusive`; `NULL` otherwise) and `settings`.
+`n_inconclusive`; `NULL` otherwise), `deviations` (one row per tested
+net interaction, from
+[`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md):
+its class, `class_support`, the relative deviation with its interval,
+`verdict` and `conclusion`) and `settings`.
+[`print()`](https://rdrr.io/r/base/print.html) lists the largest
+detected deviations with their class, magnitude and conclusion: a class
+alone does not say how large a deviation is, nor whether it matters.
 
 ## Examples
 
@@ -79,6 +87,18 @@ summary(est)
 #>  response model  all
 #>     algae    AD 1 -A
 #>     algae    MU 1 AD
+#> 
+#> Net deviations detected, largest first (1): class, share of the draws with
+#> that class (support), (observed - expected) / reference [95% interval] and
+#> conclusion:
+#>  response                 combination model class support          relative
+#>     algae salinity=high + warming=yes    AD    -A    0.99 0.25 [0.04, 0.42]
+#>                          conclusion
+#>  deviation (relevance not assessed)
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 1 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU), robust/model-dependent/conflicting/none:
 #>  response estimand     all

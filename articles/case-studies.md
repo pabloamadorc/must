@@ -128,6 +128,10 @@ summary(alba_est)
 #>     flies    AD 1 AD 1 AD 1 AD 1 AD    1 AD
 #>     flies    MU 1 AD 1 AD 1 AD 1 AD    1 AD
 #> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 30 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()).
+#> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>  response estimand       1       2       3       4 overall
 #>     total      net 0/0/0/1 0/0/0/1 0/0/0/1 0/0/0/1 0/0/0/1
@@ -142,25 +146,25 @@ single[c("estimate", "lower", "upper")] <- round(exp(single[c("estimate", "lower
 single$p_adjusted <- signif(single$p_adjusted, 2)
 single
 #>       time stressor estimate lower upper p_adjusted
-#> 5        1  drought     1.20  0.71  2.02     0.4900
-#> 6        1 invasion     0.75  0.44  1.29     0.2900
-#> 14       2  drought     0.74  0.43  1.26     0.4900
-#> 15       2 invasion     0.73  0.42  1.23     0.2800
-#> 23       3  drought     0.79  0.47  1.37     0.4900
-#> 24       3 invasion     0.08  0.04  0.13     0.0004
-#> 32       4  drought     1.82  1.07  3.10     0.1200
-#> 33       4 invasion     0.61  0.36  1.04     0.1400
-#> 41 overall  drought     1.07  0.77  1.48     0.6900
-#> 42 overall invasion     0.40  0.28  0.55     0.0001
+#> 6        1  drought     1.20  0.71  2.02     0.4900
+#> 7        1 invasion     0.75  0.44  1.29     0.2900
+#> 17       2  drought     0.74  0.43  1.26     0.4900
+#> 18       2 invasion     0.73  0.42  1.23     0.2800
+#> 28       3  drought     0.79  0.47  1.37     0.4900
+#> 29       3 invasion     0.08  0.04  0.13     0.0004
+#> 39       4  drought     1.82  1.07  3.10     0.1200
+#> 40       4 invasion     0.61  0.36  1.04     0.1400
+#> 50 overall  drought     1.07  0.77  1.48     0.6900
+#> 51 overall invasion     0.40  0.28  0.55     0.0001
 # Deviations of the flies averaged over the samplings, relative to the control
 flies <- e[e$response == "flies" & e$component == "interaction" & e$time == "overall",
            c("null_model", "relative", "p_value", "p_adjusted")]
 flies[2:4] <- lapply(flies[2:4], signif, 2)
 flies
-#>    null_model relative p_value p_adjusted
-#> 85         AD    -0.27   0.660      0.660
-#> 89         MU    -0.31   0.094      0.094
-#> 90         DO    -0.27   0.059      0.059
+#>     null_model relative p_value p_adjusted
+#> 104         AD    -0.27   0.660      0.660
+#> 109         MU    -0.31   0.094      0.094
+#> 110         DO    -0.27   0.059      0.059
 ```
 
 Invasion reduced the arthropods: averaged over the samplings, invaded
@@ -241,12 +245,12 @@ ad[3:5] <- lapply(ad[3:5], round)
 ad[6:7] <- lapply(ad[6:7], signif, 2)
 ad
 #>           sequence    time estimate  lower upper p_value p_adjusted
-#> 4  nutrients first       1     6381 -24184 33890    0.63       0.94
-#> 13 nutrients first      21     4176 -26101 31176    0.76       0.94
-#> 22 nutrients first overall     5279 -17999 25763    0.63       0.63
-#> 31  salinity first       1    23060  -9739 53989    0.14       0.55
-#> 40  salinity first      21     -617 -30059 25883    0.94       0.94
-#> 49  salinity first overall    11222 -12988 33452    0.32       0.63
+#> 5  nutrients first       1     6381 -24184 33890    0.63       0.94
+#> 16 nutrients first      21     4176 -26101 31176    0.76       0.94
+#> 27 nutrients first overall     5279 -17999 25763    0.63       0.63
+#> 38  salinity first       1    23060  -9739 53989    0.14       0.55
+#> 49  salinity first      21     -617 -30059 25883    0.94       0.94
+#> 60  salinity first overall    11222 -12988 33452    0.32       0.63
 measured <- fuggle_biofilms[fuggle_biofilms$day < 81, ]
 round(with(measured, tapply(gross_production, list(treatment, day), mean)))
 #>        1    21
@@ -348,6 +352,36 @@ summary(giesler_est)
 #>  growth_rate    AD 1 AD, 8 -S, 7 +A, 8 -A
 #>  growth_rate    MU 2 +S, 7 -S, 3 +A, 9 -A
 #> 
+#> Net deviations detected, largest first (58, first 10 shown): class, share of
+#> the draws with that class (support), (observed - expected) / reference [95%
+#> interval] and conclusion:
+#>     response                                            combination model class
+#>  growth_rate     temperature=9 + photoperiod=4 + microbiome=removed    AD    -S
+#>  growth_rate  temperature=13.5 + photoperiod=4 + microbiome=removed    AD    -S
+#>  growth_rate                  temperature=13.5 + microbiome=removed    MU    -A
+#>  growth_rate                         temperature=9 + photoperiod=24    MU    -A
+#>  growth_rate                  temperature=13.5 + microbiome=removed    MU    -S
+#>  growth_rate                  temperature=13.5 + microbiome=removed    AD    -S
+#>  growth_rate temperature=13.5 + photoperiod=24 + microbiome=removed    MU    +S
+#>  growth_rate                         temperature=9 + photoperiod=24    DO      
+#>  growth_rate                      temperature=13.5 + photoperiod=24    MU    -S
+#>  growth_rate                      temperature=13.5 + photoperiod=24    AD    -S
+#>  support             relative                         conclusion
+#>     1.00     -1 [-1.1, -0.88] deviation (relevance not assessed)
+#>     1.00  -0.96 [-1.1, -0.84] deviation (relevance not assessed)
+#>     1.00    0.94 [0.89, 0.99] deviation (relevance not assessed)
+#>     1.00    0.94 [0.89, 0.99] deviation (relevance not assessed)
+#>     1.00    -0.88 [-1, -0.77] deviation (relevance not assessed)
+#>     1.00 -0.86 [-0.96, -0.77] deviation (relevance not assessed)
+#>     1.00    0.82 [0.77, 0.87] deviation (relevance not assessed)
+#>             0.74 [0.72, 0.76] deviation (relevance not assessed)
+#>     1.00 -0.67 [-0.78, -0.58] deviation (relevance not assessed)
+#>     1.00 -0.66 [-0.75, -0.58] deviation (relevance not assessed)
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 3 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()).
+#> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>     response estimand      all
 #>  growth_rate      net 14/3/6/0
@@ -389,9 +423,9 @@ long_day <- e[e$component == "interaction" & e$species == "T. rotula" &
 long_day[2:3] <- lapply(long_day[2:3], round, 2)
 long_day
 #>     null_model observed expected
-#> 191         AD     0.24     0.42
-#> 195         MU     0.24     0.18
-#> 196         DO     0.24     0.10
+#> 230         AD     0.24     0.42
+#> 235         MU     0.24     0.18
+#> 236         DO     0.24     0.10
 ```
 
 One variance per combination lowers the AIC by 952 points. Almost every
@@ -513,6 +547,28 @@ summary(vasquez_est)
 #>  developed    AD 15 AD, 2 -S
 #>  developed    MU 15 AD, 2 -S
 #> 
+#> Net deviations detected, largest first (6): class, share of the draws with
+#> that class (support), (observed - expected) / reference [95% interval] and
+#> conclusion:
+#>   response                  combination model class support            relative
+#>  developed    temperature=35 + oxygen=5    DO                             -0.87
+#>  developed    temperature=35 + oxygen=5    MU    -S                       -0.84
+#>  developed    temperature=35 + oxygen=5    AD    -S                       -0.83
+#>  developed temperature=35 + salinity=15    DO                 -0.82 [-1, -0.56]
+#>  developed temperature=35 + salinity=15    MU    -S    1.00 -0.81 [-1.2, -0.51]
+#>  developed temperature=35 + salinity=15    AD    -S    1.00 -0.81 [-1.2, -0.48]
+#>                          conclusion
+#>  deviation (relevance not assessed)
+#>  deviation (relevance not assessed)
+#>  deviation (relevance not assessed)
+#>  deviation (relevance not assessed)
+#>  deviation (relevance not assessed)
+#>  deviation (relevance not assessed)
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 39 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()).
+#> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>   response estimand      all
 #>  developed      net 2/0/0/15
@@ -533,13 +589,13 @@ deviating[c("observed", "expected")] <- lapply(deviating[c("observed", "expected
 deviating$p_adjusted <- signif(deviating$p_adjusted, 2)
 deviating
 #>                                       levels estimand observed expected
-#> 112  temperature=35 | salinity=34 | oxygen=5      net     0.00     0.74
-#> 139 temperature=35 | salinity=15 | oxygen=21      net     0.05     0.76
-#> 293 temperature=35 | salinity=15 | oxygen=13     pure     0.81     0.05
+#> 137  temperature=35 | salinity=34 | oxygen=5      net     0.00     0.74
+#> 170 temperature=35 | salinity=15 | oxygen=21      net     0.05     0.76
+#> 348 temperature=35 | salinity=15 | oxygen=13     pure     0.81     0.05
 #>     p_adjusted   status
-#> 112    0.00002 boundary
-#> 139    0.00170       ok
-#> 293    0.00400       ok
+#> 137    0.00002 boundary
+#> 170    0.00170       ok
+#> 348    0.00400       ok
 ```
 
 Low salinity alone (5 ppt at 30 °C and 21% oxygen) stopped the
@@ -645,6 +701,10 @@ summary(hunn_est)
 #>  total_abundance    AD 11 AD
 #>  total_abundance    MU 11 AD
 #> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 56 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()).
+#> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>         response estimand      all
 #>         copepoda      net 0/0/0/11
@@ -656,22 +716,22 @@ summary(hunn_est)
 e <- hunn_est$estimates
 unique(e[e$component == "interaction" & e$estimand == "net", c("stressors", "df")])
 #>                               stressors  df
-#> 4                       sediment x flow 108
-#> 13                           co2 x flow   3
-#> 22                       co2 x sediment   3
-#> 31                   temperature x flow   3
-#> 40               temperature x sediment   3
-#> 49                    temperature x co2   3
-#> 59                co2 x sediment x flow   3
-#> 67                co2 x sediment x flow  NA
-#> 72        temperature x sediment x flow   3
-#> 80        temperature x sediment x flow  NA
-#> 85             temperature x co2 x flow   3
-#> 93             temperature x co2 x flow  NA
-#> 98         temperature x co2 x sediment   3
-#> 106        temperature x co2 x sediment  NA
-#> 112 temperature x co2 x sediment x flow   3
-#> 121 temperature x co2 x sediment x flow  NA
+#> 5                       sediment x flow 108
+#> 16                           co2 x flow   3
+#> 27                       co2 x sediment   3
+#> 38                   temperature x flow   3
+#> 49               temperature x sediment   3
+#> 60                    temperature x co2   3
+#> 72                co2 x sediment x flow   3
+#> 81                co2 x sediment x flow  NA
+#> 87        temperature x sediment x flow   3
+#> 96        temperature x sediment x flow  NA
+#> 102            temperature x co2 x flow   3
+#> 111            temperature x co2 x flow  NA
+#> 117        temperature x co2 x sediment   3
+#> 126        temperature x co2 x sediment  NA
+#> 133 temperature x co2 x sediment x flow   3
+#> 143 temperature x co2 x sediment x flow  NA
 ```
 
 ``` r
@@ -691,9 +751,9 @@ co2_sediment <- function(est) {
 }
 co2_sediment(hunn_est)
 #>    null_model observed expected df p_value p_adjusted
-#> 22         AD       14     51.5  3    0.13       0.67
-#> 26         MU       14     37.5  3    0.16       0.72
-#> 27         DO       14     16.1  3    0.72       0.97
+#> 27         AD       14     51.5  3    0.13       0.67
+#> 32         MU       14     37.5  3    0.16       0.72
+#> 33         DO       14     16.1  3    0.72       0.97
 # The same analysis with the mesocosms as independent replicates, as in the article
 channels <- describe_design(hunn_invertebrates, hunn_stressors, hunn_control,
                             unit = "channel", groups = "block")
@@ -703,9 +763,9 @@ channels_est <- estimate_interactions(channels_fit, null_models = suggest(channe
                                       seed = 2024)
 co2_sediment(channels_est)
 #>    null_model observed expected  df p_value p_adjusted
-#> 22         AD     13.8     54.3 111   0.018       0.19
-#> 26         MU     13.8     42.8 111   0.034       0.32
-#> 27         DO     13.8     17.8 111   0.480       0.96
+#> 27         AD     13.8     54.3 111   0.018       0.19
+#> 32         MU     13.8     42.8 111   0.034       0.32
+#> 33         DO     13.8     17.7 111   0.480       0.96
 ```
 
 No interaction deviates from any null model for either response once the
@@ -828,6 +888,10 @@ summary(niboyet_est)
 #>         response model     0     5     9    21    33 overall
 #>  denitrification    AD 26 AD 26 AD 26 AD 26 AD 26 AD   26 AD
 #>  denitrification    MU 26 AD 26 AD 26 AD 26 AD 26 AD   26 AD
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 372 interaction(s) without a detected deviation are inconclusive (set
+#> `margin` in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>         response estimand        0        5        9       21       33  overall

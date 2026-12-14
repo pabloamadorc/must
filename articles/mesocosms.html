@@ -9,7 +9,8 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Two mesocosm experiments">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Two mesocosm experiments">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -193,18 +194,18 @@ phytoplankton.</p>
 <span><span class="va">single</span><span class="op">$</span><span class="va">p_adjusted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">single</span><span class="op">$</span><span class="va">p_adjusted</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">single</span></span>
 <span><span class="co">#&gt;        time    stressor estimate lower upper p_adjusted</span></span>
-<span><span class="co">#&gt; 115       7 insecticide      7.0   1.1  48.7     0.0620</span></span>
-<span><span class="co">#&gt; 116       7   herbicide      3.0   0.4  19.8     0.2400</span></span>
-<span><span class="co">#&gt; 117       7   nutrients      7.0   0.9  50.4     0.1800</span></span>
-<span><span class="co">#&gt; 128      15 insecticide      8.0   1.2  56.3     0.0620</span></span>
-<span><span class="co">#&gt; 129      15   herbicide      3.0   0.5  21.0     0.2400</span></span>
-<span><span class="co">#&gt; 130      15   nutrients      3.8   0.5  25.5     0.2400</span></span>
-<span><span class="co">#&gt; 141      50 insecticide      3.8   0.5  27.7     0.1700</span></span>
-<span><span class="co">#&gt; 142      50   herbicide      4.7   0.6  32.6     0.2400</span></span>
-<span><span class="co">#&gt; 143      50   nutrients      0.8   0.1   5.3     0.7800</span></span>
-<span><span class="co">#&gt; 154 overall insecticide      6.0   2.0  18.2     0.0025</span></span>
-<span><span class="co">#&gt; 155 overall   herbicide      3.5   1.1  10.7     0.0280</span></span>
-<span><span class="co">#&gt; 156 overall   nutrients      2.8   0.9   8.3     0.0800</span></span>
+<span><span class="co">#&gt; 140       7 insecticide      7.0   1.1  48.7     0.0620</span></span>
+<span><span class="co">#&gt; 141       7   herbicide      3.0   0.4  19.8     0.2400</span></span>
+<span><span class="co">#&gt; 142       7   nutrients      7.0   0.9  50.4     0.1800</span></span>
+<span><span class="co">#&gt; 155      15 insecticide      8.0   1.2  56.3     0.0620</span></span>
+<span><span class="co">#&gt; 156      15   herbicide      3.0   0.5  21.0     0.2400</span></span>
+<span><span class="co">#&gt; 157      15   nutrients      3.8   0.5  25.5     0.2400</span></span>
+<span><span class="co">#&gt; 170      50 insecticide      3.8   0.5  27.7     0.1700</span></span>
+<span><span class="co">#&gt; 171      50   herbicide      4.7   0.6  32.6     0.2400</span></span>
+<span><span class="co">#&gt; 172      50   nutrients      0.8   0.1   5.3     0.7800</span></span>
+<span><span class="co">#&gt; 185 overall insecticide      6.0   2.0  18.2     0.0025</span></span>
+<span><span class="co">#&gt; 186 overall   herbicide      3.5   1.1  10.7     0.0280</span></span>
+<span><span class="co">#&gt; 187 overall   nutrients      2.8   0.9   8.3     0.0800</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">phyto_est</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05</span></span>
 <span><span class="co">#&gt; Deviating / tested interactions by sampling time:</span></span>
@@ -219,6 +220,24 @@ phytoplankton.</p>
 <span><span class="co">#&gt;       response model    7   15   50    overall</span></span>
 <span><span class="co">#&gt;  total_density    AD 4 AD 4 AD 4 AD 3 AD, 1 -S</span></span>
 <span><span class="co">#&gt;  total_density    MU 4 AD 4 AD 4 AD 3 AD, 1 -S</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Net deviations detected, largest first (4): class, share of the draws with</span></span>
+<span><span class="co">#&gt; that class (support), (observed - expected) / reference [95% interval] and</span></span>
+<span><span class="co">#&gt; conclusion:</span></span>
+<span><span class="co">#&gt;       response    time                                 combination model class</span></span>
+<span><span class="co">#&gt;  total_density overall          herbicide=diuron + nutrients=added    MU    -S</span></span>
+<span><span class="co">#&gt;  total_density overall          herbicide=diuron + nutrients=added    AD    -S</span></span>
+<span><span class="co">#&gt;  total_density overall insecticide=chlorpyrifos + herbicide=diuron    DO      </span></span>
+<span><span class="co">#&gt;  total_density overall          herbicide=diuron + nutrients=added    DO      </span></span>
+<span><span class="co">#&gt;  support           relative                         conclusion</span></span>
+<span><span class="co">#&gt;     1.00   -11 [-300, -2.1] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;     0.99     -5.9 [-34, -2] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;           -2.5 [-10, -0.44] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;          -1.7 [-7.4, -0.37] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; No equivalence margin: the relevance of the deviations was not assessed, and</span></span>
+<span><span class="co">#&gt; 40 interaction(s) without a detected deviation are inconclusive (set `margin`</span></span>
+<span><span class="co">#&gt; in estimate_interactions()).</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:</span></span>
 <span><span class="co">#&gt;       response estimand       7      15      50 overall</span></span>
@@ -363,6 +382,10 @@ guidelines leave the same three null models:</p>
 <span><span class="co">#&gt;           cloeon    AD 1 AD 4 AD 4 AD    1 AD</span></span>
 <span><span class="co">#&gt;           cloeon    MU 1 AD 4 AD 4 AD    1 AD</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; No equivalence margin: the relevance of the deviations was not assessed, and</span></span>
+<span><span class="co">#&gt; 72 interaction(s) without a detected deviation are inconclusive (set `margin`</span></span>
+<span><span class="co">#&gt; in estimate_interactions()).</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:</span></span>
 <span><span class="co">#&gt;         response estimand      15      30      50 overall</span></span>
 <span><span class="co">#&gt;  total_abundance      net 0/0/0/4 0/0/0/4 0/0/0/4 0/0/0/4</span></span>
@@ -384,18 +407,18 @@ no effect and no interaction. <em>Cloeon</em> tells another story:</p>
 <span><span class="va">e</span><span class="op">[</span><span class="va">e</span><span class="op">$</span><span class="va">response</span> <span class="op">==</span> <span class="st">"cloeon"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">order</span> <span class="op">==</span> <span class="fl">3L</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"single"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">null_model</span> <span class="op">==</span> <span class="st">"AD"</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"stressor"</span>, <span class="st">"estimate"</span>, <span class="st">"p_adjusted"</span>, <span class="st">"status"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;        time    stressor   estimate   p_adjusted        status</span></span>
-<span><span class="co">#&gt; 269      15 insecticide -35.666667 6.416802e-05      boundary</span></span>
-<span><span class="co">#&gt; 270      15   herbicide  -6.333333 7.710000e-01            ok</span></span>
-<span><span class="co">#&gt; 271      15   nutrients  31.333333 4.995000e-01            ok</span></span>
-<span><span class="co">#&gt; 282      30 insecticide -51.666667 2.317500e-01            ok</span></span>
-<span><span class="co">#&gt; 283      30   herbicide -47.000000 6.255000e-01            ok</span></span>
-<span><span class="co">#&gt; 284      30   nutrients -54.000000 3.075000e-01            ok</span></span>
-<span><span class="co">#&gt; 295      50 insecticide  -2.000000 8.875000e-01            ok</span></span>
-<span><span class="co">#&gt; 296      50   herbicide  -7.000000 7.710000e-01            ok</span></span>
-<span><span class="co">#&gt; 297      50   nutrients  12.000000 4.995000e-01            ok</span></span>
-<span><span class="co">#&gt; 308 overall insecticide         NA           NA not_estimable</span></span>
-<span><span class="co">#&gt; 309 overall   herbicide -20.111111 2.080000e-01            ok</span></span>
-<span><span class="co">#&gt; 310 overall   nutrients  -3.555556 8.435000e-01            ok</span></span>
+<span><span class="co">#&gt; 325      15 insecticide -35.666667 6.416802e-05      boundary</span></span>
+<span><span class="co">#&gt; 326      15   herbicide  -6.333333 7.710000e-01            ok</span></span>
+<span><span class="co">#&gt; 327      15   nutrients  31.333333 4.995000e-01            ok</span></span>
+<span><span class="co">#&gt; 340      30 insecticide -51.666667 2.317500e-01            ok</span></span>
+<span><span class="co">#&gt; 341      30   herbicide -47.000000 6.255000e-01            ok</span></span>
+<span><span class="co">#&gt; 342      30   nutrients -54.000000 3.075000e-01            ok</span></span>
+<span><span class="co">#&gt; 355      50 insecticide  -2.000000 8.875000e-01            ok</span></span>
+<span><span class="co">#&gt; 356      50   herbicide  -7.000000 7.710000e-01            ok</span></span>
+<span><span class="co">#&gt; 357      50   nutrients  12.000000 4.995000e-01            ok</span></span>
+<span><span class="co">#&gt; 370 overall insecticide         NA           NA not_estimable</span></span>
+<span><span class="co">#&gt; 371 overall   herbicide -20.111111 2.080000e-01            ok</span></span>
+<span><span class="co">#&gt; 372 overall   nutrients  -3.555556 8.435000e-01            ok</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">e</span><span class="op">[</span><span class="va">e</span><span class="op">$</span><span class="va">response</span> <span class="op">==</span> <span class="st">"cloeon"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span>, <span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">status</span>, <span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                time</span></span>
 <span><span class="co">#&gt; status          15 30 50 overall</span></span>
@@ -415,6 +438,330 @@ insecticide is no longer detected, and no interaction is detected
 either. A community total can hide the loss of its most sensitive
 taxa.</p>
 </div>
+<div class="section level3">
+<h3 id="zooplankton-community">Zooplankton community<a class="anchor" aria-label="anchor" href="#zooplankton-community"></a>
+</h3>
+<p>The analyses above take one response at a time.
+<code><a href="../reference/estimate_community.html">estimate_community()</a></code> asks whether the stressors interact on
+the community as a whole, through two of its properties: the total
+density of its taxa and their richness, the expected number of taxa
+found in a sample. It needs a model for each taxon. Here they are the
+taxa of <code>polazzo_zooplankton</code> found in at least a quarter of
+the samples after the application, all fitted with a Tweedie
+distribution: their densities have many zeros, and the richness is
+computed from the probability of a zero that each model gives.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">zoo_taxa</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">polazzo_zooplankton</span>, <span class="st">"taxa"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">after</span> <span class="op">&lt;-</span> <span class="va">polazzo_zooplankton</span><span class="op">$</span><span class="va">day</span> <span class="op">&gt;</span> <span class="fl">0</span></span>
+<span><span class="va">present</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">zoo_taxa</span>, <span class="kw">function</span><span class="op">(</span><span class="va">taxon</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">polazzo_zooplankton</span><span class="op">[[</span><span class="va">taxon</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">after</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>                  <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">common</span> <span class="op">&lt;-</span> <span class="va">zoo_taxa</span><span class="op">[</span><span class="va">present</span> <span class="op">&gt;=</span> <span class="fl">0.25</span><span class="op">]</span></span>
+<span><span class="va">pz_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">polazzo_zooplankton</span>, <span class="va">stressors</span>, <span class="va">control</span>, unit <span class="op">=</span> <span class="st">"mesocosm"</span>,</span>
+<span>                             time <span class="op">=</span> <span class="st">"day"</span>, baseline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>insecticide <span class="op">=</span> <span class="op">-</span><span class="fl">5</span>, herbicide <span class="op">=</span> <span class="op">-</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pz_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_responses.html">fit_responses</a></span><span class="op">(</span><span class="va">polazzo_zooplankton</span>, <span class="va">common</span>, <span class="va">pz_design</span>,</span>
+<span>                        families <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>tweedie <span class="op">=</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/nbinom2.html" class="external-link">tweedie</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                        residual_checks <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">fitted</span> <span class="op">&lt;-</span> <span class="va">common</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">pz_fit</span><span class="op">$</span><span class="va">fits</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="va">f</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"ok"</span>, <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">common</span>, <span class="va">fitted</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "ostracoda"</span></span></code></pre></div>
+<p>The ostracods, absent from the controls at most samplings, could not
+be fitted. <code><a href="../reference/estimate_community.html">estimate_community()</a></code> does not leave a taxon out
+by itself, so the community analysed is that of the other 11 taxa, given
+in <code>taxa</code>:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">community</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimate_community.html">estimate_community</a></span><span class="op">(</span><span class="va">pz_fit</span>, taxa <span class="op">=</span> <span class="va">fitted</span>, n_sim <span class="op">=</span> <span class="fl">4000</span>, seed <span class="op">=</span> <span class="fl">2021</span><span class="op">)</span></span>
+<span><span class="va">e</span> <span class="op">&lt;-</span> <span class="va">community</span><span class="op">$</span><span class="va">estimates</span></span>
+<span><span class="va">deviating</span> <span class="op">&lt;-</span> <span class="va">e</span><span class="op">[</span><span class="va">e</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"ok"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">p_adjusted</span> <span class="op">&lt;</span> <span class="fl">0.05</span>, <span class="op">]</span></span>
+<span><span class="va">deviating</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"response"</span>, <span class="st">"time"</span>, <span class="st">"stressors"</span>, <span class="st">"null_model"</span>, <span class="st">"observed"</span>, <span class="st">"expected"</span>,</span>
+<span>              <span class="st">"estimate"</span>, <span class="st">"p_adjusted"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;      response time                           stressors null_model   observed</span></span>
+<span><span class="co">#&gt; 115  richness    7               herbicide x nutrients         AD   6.058928</span></span>
+<span><span class="co">#&gt; 120  richness    7               herbicide x nutrients         MU   6.058928</span></span>
+<span><span class="co">#&gt; 205 abundance    7             insecticide x nutrients    AD_taxa 185.190893</span></span>
+<span><span class="co">#&gt; 330  richness   14             insecticide x nutrients    MU_taxa   5.942307</span></span>
+<span><span class="co">#&gt; 606 abundance    7 insecticide x herbicide x nutrients    AD_taxa 215.889084</span></span>
+<span><span class="co">#&gt;        expected   estimate p_adjusted</span></span>
+<span><span class="co">#&gt; 115    9.357235 -0.4926559      0.008</span></span>
+<span><span class="co">#&gt; 120    9.621178 -0.5320800      0.008</span></span>
+<span><span class="co">#&gt; 205 1560.278074 -4.1589188      0.048</span></span>
+<span><span class="co">#&gt; 330    4.142854  0.2163915      0.036</span></span>
+<span><span class="co">#&gt; 606 1635.043510 -4.2921992      0.048</span></span></code></pre></div>
+<p>Effects and interactions are relative changes of each property from
+the control (<code>scale = "response / control"</code>), and
+<code>observed</code> and <code>expected</code> give the property itself
+in the combination. Under the compositional null model of Thompson et
+al. (2018), <code>AD_taxa</code>, the stressors add their effects on
+each taxon, and the community they predict is compared with the one
+observed. On day 7, the insecticide and the nutrients together left a
+total density of 185 (in the unit of the source) where the compositional
+model expects 1560 (adjusted p = 0.048), a deviation that the additive
+model of the total does not detect (adjusted p = 0.12). The models of
+each taxon show where the density went (<code>observed</code> is the
+mean density with both stressors and <code>expected</code> the one that
+adding their effects predicts):</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">taxa_est</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimate_interactions.html">estimate_interactions</a></span><span class="op">(</span><span class="va">pz_fit</span>, null_models <span class="op">=</span> <span class="st">"AD"</span>, inference <span class="op">=</span> <span class="st">"delta"</span><span class="op">)</span></span>
+<span><span class="va">t7</span> <span class="op">&lt;-</span> <span class="va">taxa_est</span><span class="op">$</span><span class="va">estimates</span></span>
+<span><span class="va">t7</span> <span class="op">&lt;-</span> <span class="va">t7</span><span class="op">[</span><span class="va">t7</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="st">"7"</span> <span class="op">&amp;</span> <span class="va">t7</span><span class="op">$</span><span class="va">stressors</span> <span class="op">==</span> <span class="st">"insecticide x nutrients"</span> <span class="op">&amp;</span></span>
+<span>           <span class="va">t7</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"response"</span>, <span class="st">"observed"</span>, <span class="st">"expected"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">t7</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">t7</span><span class="op">$</span><span class="va">expected</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;          response  observed   expected</span></span>
+<span><span class="co">#&gt; 1020   polyarthra 12.461725 942.010906</span></span>
+<span><span class="co">#&gt; 690       nauplii 63.052324 491.238900</span></span>
+<span><span class="co">#&gt; 800     lecanidae 55.778274  42.840267</span></span>
+<span><span class="co">#&gt; 250    cyclopoida 24.192517  19.383688</span></span>
+<span><span class="co">#&gt; 580   ceriodafnia  3.570569  10.350574</span></span>
+<span><span class="co">#&gt; 140  simocephalus  0.800000   6.733333</span></span>
+<span><span class="co">#&gt; 30        daphnia        NA         NA</span></span>
+<span><span class="co">#&gt; 360      alonella        NA         NA</span></span>
+<span><span class="co">#&gt; 470         alona        NA         NA</span></span>
+<span><span class="co">#&gt; 910     lepadella        NA         NA</span></span>
+<span><span class="co">#&gt; 1130 testudinella        NA         NA</span></span></code></pre></div>
+<p>The rotifer <em>Polyarthra</em>, which the insecticide alone
+multiplied while the cladocerans disappeared, and the copepod nauplii,
+which the nutrients alone multiplied, were far scarcer with both
+stressors than with either alone.</p>
+<p>The richness shows the other side of the argument of Thompson et al.
+(2018). On day 7, the herbicide and the nutrients each raised the
+richness alone, but together they left 6.1 taxa per sample, fewer than
+the 9.4 and 9.6 that the additive and multiplicative models of the
+richness expect (adjusted p = 0.008 for both). In how many of the three
+mesocosms of each combination was each taxon found?</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">day7</span> <span class="op">&lt;-</span> <span class="va">polazzo_zooplankton</span><span class="op">[</span><span class="va">polazzo_zooplankton</span><span class="op">$</span><span class="va">day</span> <span class="op">==</span> <span class="fl">7</span> <span class="op">&amp;</span></span>
+<span>                              <span class="va">polazzo_zooplankton</span><span class="op">$</span><span class="va">insecticide</span> <span class="op">==</span> <span class="st">"absent"</span>, <span class="op">]</span></span>
+<span><span class="va">cell</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">day7</span><span class="op">$</span><span class="va">herbicide</span>, <span class="va">day7</span><span class="op">$</span><span class="va">nutrients</span>, sep <span class="op">=</span> <span class="st">" / "</span><span class="op">)</span></span>
+<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">day7</span><span class="op">[</span><span class="va">fitted</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">x</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">cell</span>, <span class="va">sum</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">found</span></span>
+<span><span class="co">#&gt;                  daphnia simocephalus cyclopoida alonella alona ceriodafnia</span></span>
+<span><span class="co">#&gt; absent / added         3            3          3        2     2           3</span></span>
+<span><span class="co">#&gt; absent / ambient       1            3          3        3     2           3</span></span>
+<span><span class="co">#&gt; diuron / added         3            3          3        3     2           3</span></span>
+<span><span class="co">#&gt; diuron / ambient       2            3          3        2     2           3</span></span>
+<span><span class="co">#&gt;                  nauplii lecanidae lepadella polyarthra testudinella</span></span>
+<span><span class="co">#&gt; absent / added         3         2         2          3            0</span></span>
+<span><span class="co">#&gt; absent / ambient       3         3         0          3            1</span></span>
+<span><span class="co">#&gt; diuron / added         3         0         0          0            0</span></span>
+<span><span class="co">#&gt; diuron / ambient       3         3         2          3            3</span></span>
+<span><span class="va">lost</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">found</span><span class="op">)</span><span class="op">[</span><span class="va">found</span><span class="op">[</span><span class="st">"diuron / added"</span>, <span class="op">]</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;</span></span>
+<span>                          <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">found</span><span class="op">[</span><span class="st">"diuron / ambient"</span>, <span class="op">]</span>, <span class="va">found</span><span class="op">[</span><span class="st">"absent / added"</span>, <span class="op">]</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">]</span></span></code></pre></div>
+<p>4 taxa found with one of the stressors alone (Lecanidae, Lepadella,
+Polyarthra, Testudinella) were absent from every mesocosm with both. The
+null models of the richness add or multiply the changes in the number of
+taxa, whichever the taxa: a taxon gained with each stressor alone counts
+twice, and a taxon that each stressor reduces without eliminating it is
+never expected to be lost. Whether the loss exceeds what the effects on
+each taxon imply is what the compositional models would tell, but here
+they cannot:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">richness7</span> <span class="op">&lt;-</span> <span class="va">e</span><span class="op">[</span><span class="va">e</span><span class="op">$</span><span class="va">response</span> <span class="op">==</span> <span class="st">"richness"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="st">"7"</span> <span class="op">&amp;</span></span>
+<span>                 <span class="va">e</span><span class="op">$</span><span class="va">stressors</span> <span class="op">==</span> <span class="st">"herbicide x nutrients"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span> <span class="op">&amp;</span></span>
+<span>                 <span class="va">e</span><span class="op">$</span><span class="va">null_model</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AD_taxa"</span>, <span class="st">"MU_taxa"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">richness7</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strwrap.html" class="external-link">strwrap</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">richness7</span><span class="op">$</span><span class="va">null_model</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span>, <span class="st">" ("</span>, <span class="va">richness7</span><span class="op">$</span><span class="va">status</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span>, <span class="st">"): "</span>,</span>
+<span>                            <span class="va">richness7</span><span class="op">$</span><span class="va">reason</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">80</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">#&gt; AD_taxa (not_estimable): Whether 'polyarthra' would persist under the additive</span></span>
+<span><span class="co">#&gt; compositional model is too uncertain (the sum of the effects of the stressors</span></span>
+<span><span class="co">#&gt; on it is below zero in 20% to 80% of the draws): the expected richness is then</span></span>
+<span><span class="co">#&gt; biased and its test unreliable. The total abundance is not affected.</span></span>
+<span><span class="co">#&gt; MU_taxa (not_defined): The multiplicative compositional model is not defined:</span></span>
+<span><span class="co">#&gt; 'lepadella' had only zeros in the reference cell but not with some stressor</span></span>
+<span><span class="co">#&gt; alone.</span></span></code></pre></div>
+<p>Under the additive compositional model, a taxon whose expected
+density with both stressors is close to zero, compared with its
+uncertainty, is expected to persist in some simulation draws and to be
+lost in others; the expected richness is then biased, and its tests
+reject true null models too often, so <code><a href="../reference/estimate_community.html">estimate_community()</a></code>
+leaves it unestimated. With three mesocosms per combination that
+happened in 20 of the 20 sets and times. The multiplicative
+compositional model is not defined when a taxon absent from the controls
+appears with a stressor alone. The compositional model also has a blind
+spot of its own: a stressor that favours a taxon combined with one that
+eliminates it alone, whose expected effect cannot exceed the density of
+the taxon (Thompson et al. 2018); the means of each taxon, as above,
+show whether a deviation comes from such taxa.</p>
+</div>
+<div class="section level3">
+<h3 id="the-community-as-a-whole">The community as a whole<a class="anchor" aria-label="anchor" href="#the-community-as-a-whole"></a>
+</h3>
+<p><code><a href="../reference/test_community.html">test_community()</a></code> tests a null model on all the taxa at
+once, as the multivariate generalised linear models that Szöcs et
+al. (2015) proposed for mesocosm experiments. Under the multiplicative
+null model, the default, each taxon gets a model with a log link, with
+and without the interaction of the stressors (without it, the effects of
+the stressors multiply on each taxon, as MU expects); the sum of the
+statistics of the taxa is the test of the community, with p-values from
+resampling whole mesocosms under the null model. Counts are modelled
+with the negative binomial models of the package mvabund, which suits
+the macroinvertebrates: here the taxa found in at least half of the
+samples after the application (and without missing counts).</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">macro_taxa</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">polazzo_macroinvertebrates</span>, <span class="st">"taxa"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">after</span> <span class="op">&lt;-</span> <span class="va">polazzo_macroinvertebrates</span><span class="op">$</span><span class="va">day</span> <span class="op">&gt;</span> <span class="fl">0</span></span>
+<span><span class="va">frequent</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">macro_taxa</span>, <span class="kw">function</span><span class="op">(</span><span class="va">taxon</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">polazzo_macroinvertebrates</span><span class="op">[[</span><span class="va">taxon</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">after</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">complete</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">macro_taxa</span>, <span class="kw">function</span><span class="op">(</span><span class="va">taxon</span><span class="op">)</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">polazzo_macroinvertebrates</span><span class="op">[[</span><span class="va">taxon</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>                   <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">macro_common</span> <span class="op">&lt;-</span> <span class="va">macro_taxa</span><span class="op">[</span><span class="va">frequent</span> <span class="op">&gt;=</span> <span class="fl">0.5</span> <span class="op">&amp;</span> <span class="va">complete</span><span class="op">]</span></span>
+<span><span class="va">community_test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_community.html">test_community</a></span><span class="op">(</span><span class="va">polazzo_macroinvertebrates</span>, <span class="va">macro_common</span>, <span class="va">macro_design</span>,</span>
+<span>                                 n_boot <span class="op">=</span> <span class="fl">499</span>, seed <span class="op">=</span> <span class="fl">2021</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">community_test</span></span>
+<span><span class="co">#&gt; &lt;must_community_test&gt; 11 taxa; null model tested on every taxon: multiplicative (MU)</span></span>
+<span><span class="co">#&gt; Models: negative.binomial GLM for each taxon (log link for MU); pit.trap resampling of whole units (499); p-values adjusted with BH; seed 2021</span></span>
+<span><span class="co">#&gt; Statistic: MU, sum of likelihood-ratio statistics</span></span>
+<span><span class="co">#&gt; Tests of the community (16 rows, first 12 shown):</span></span>
+<span><span class="co">#&gt;     time                                 combination n_taxa statistic df p_adj</span></span>
+<span><span class="co">#&gt;       15          herbicide=diuron + nutrients=added     11      17.8  1  0.47</span></span>
+<span><span class="co">#&gt;       30          herbicide=diuron + nutrients=added     11      11.3  1  0.50</span></span>
+<span><span class="co">#&gt;       50          herbicide=diuron + nutrients=added     11      20.4  1  0.47</span></span>
+<span><span class="co">#&gt;  overall          herbicide=diuron + nutrients=added     11      50.1  3  0.36</span></span>
+<span><span class="co">#&gt;       15  insecticide=chlorpyrifos + nutrients=added     11      19.9  1  0.47</span></span>
+<span><span class="co">#&gt;       30  insecticide=chlorpyrifos + nutrients=added     11      23.1  1  0.47</span></span>
+<span><span class="co">#&gt;       50  insecticide=chlorpyrifos + nutrients=added     11      19.2  1  0.47</span></span>
+<span><span class="co">#&gt;  overall  insecticide=chlorpyrifos + nutrients=added     11      71.6  3  0.36</span></span>
+<span><span class="co">#&gt;       15 insecticide=chlorpyrifos + herbicide=diuron     11      30.1  1  0.43</span></span>
+<span><span class="co">#&gt;       30 insecticide=chlorpyrifos + herbicide=diuron     11      12.7  1  0.53</span></span>
+<span><span class="co">#&gt;       50 insecticide=chlorpyrifos + herbicide=diuron     11      32.0  1  0.43</span></span>
+<span><span class="co">#&gt;  overall insecticide=chlorpyrifos + herbicide=diuron     11      67.1  3  0.36</span></span>
+<span><span class="co">#&gt;  taxa_deviating status</span></span>
+<span><span class="co">#&gt;               0     ok</span></span>
+<span><span class="co">#&gt;               0     ok</span></span>
+<span><span class="co">#&gt;               0     ok</span></span>
+<span><span class="co">#&gt;               0     ok</span></span>
+<span><span class="co">#&gt;               0     ok</span></span>
+<span><span class="co">#&gt;               0     ok</span></span>
+<span><span class="co">#&gt;               0     ok</span></span>
+<span><span class="co">#&gt;               0     ok</span></span>
+<span><span class="co">#&gt;               1     ok</span></span>
+<span><span class="co">#&gt;               0     ok</span></span>
+<span><span class="co">#&gt;               0     ok</span></span>
+<span><span class="co">#&gt;               0     ok</span></span>
+<span><span class="co">#&gt; taxa_deviating: taxa whose adjusted p-value (within the test) is below 0.05; see `$taxa`.</span></span></code></pre></div>
+<p>Each row is a test of the community: whether any of its taxa deviates
+from MU, with one degree of freedom per sampling time.
+<code>$taxa</code> says which taxa deviate, with their net interaction
+under MU on the log scale (positive when the combination has more
+individuals than MU expects) and a p-value adjusted across the taxa of
+the test:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">taxa_test</span> <span class="op">&lt;-</span> <span class="va">community_test</span><span class="op">$</span><span class="va">taxa</span></span>
+<span><span class="va">taxa_test</span><span class="op">[</span><span class="va">taxa_test</span><span class="op">$</span><span class="va">p_adjusted</span> <span class="op">&lt;</span> <span class="fl">0.05</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;    set_id time        taxon null_model         scale estimate statistic</span></span>
+<span><span class="co">#&gt; 96    S03   15 notonectidae         MU log(response) -2.80336  13.45961</span></span>
+<span><span class="co">#&gt;    p_adjusted</span></span>
+<span><span class="co">#&gt; 96      0.038</span></span></code></pre></div>
+<p>Of the 16 tests of the community, none detected a deviation from MU
+once the p-values were adjusted across sets and times (smallest adjusted
+p = 0.36).</p>
+<p>The zooplankton of <code>polazzo_zooplankton</code> are densities,
+and the source does not give the volumes that would turn them back into
+counts. Densities that come with their counts are tested from the
+counts, with the volume of each sample as <code>effort</code> (an offset
+in the models of the counts); without them,
+<code>family = "tweedie"</code> models the densities themselves with a
+Tweedie distribution, whose power is estimated for each taxon, and
+resamples the mesocosms with the PIT-trap (Warton et al. 2017). Here,
+the taxa analysed above:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">zoo_test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_community.html">test_community</a></span><span class="op">(</span><span class="va">polazzo_zooplankton</span>, <span class="va">fitted</span>, <span class="va">pz_design</span>, family <span class="op">=</span> <span class="st">"tweedie"</span>,</span>
+<span>                           n_boot <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">2021</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">zoo_test</span>, n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="co">#&gt; &lt;must_community_test&gt; 11 taxa; null model tested on every taxon: multiplicative (MU)</span></span>
+<span><span class="co">#&gt; Models: tweedie GLM for each taxon (log link for MU); pit.trap resampling of whole units (199); p-values adjusted with BH; seed 2021</span></span>
+<span><span class="co">#&gt; Statistic: MU, sum of drops in deviance scaled by the deviance of the null model</span></span>
+<span><span class="co">#&gt; Tests of the community (20 rows):</span></span>
+<span><span class="co">#&gt;     time                                                   combination n_taxa</span></span>
+<span><span class="co">#&gt;        7                            herbicide=diuron + nutrients=added     11</span></span>
+<span><span class="co">#&gt;       14                            herbicide=diuron + nutrients=added     11</span></span>
+<span><span class="co">#&gt;       30                            herbicide=diuron + nutrients=added     11</span></span>
+<span><span class="co">#&gt;       50                            herbicide=diuron + nutrients=added     11</span></span>
+<span><span class="co">#&gt;  overall                            herbicide=diuron + nutrients=added     11</span></span>
+<span><span class="co">#&gt;        7                    insecticide=chlorpyrifos + nutrients=added     11</span></span>
+<span><span class="co">#&gt;       14                    insecticide=chlorpyrifos + nutrients=added     11</span></span>
+<span><span class="co">#&gt;       30                    insecticide=chlorpyrifos + nutrients=added     11</span></span>
+<span><span class="co">#&gt;       50                    insecticide=chlorpyrifos + nutrients=added     11</span></span>
+<span><span class="co">#&gt;  overall                    insecticide=chlorpyrifos + nutrients=added     11</span></span>
+<span><span class="co">#&gt;        7                   insecticide=chlorpyrifos + herbicide=diuron     11</span></span>
+<span><span class="co">#&gt;       14                   insecticide=chlorpyrifos + herbicide=diuron     11</span></span>
+<span><span class="co">#&gt;       30                   insecticide=chlorpyrifos + herbicide=diuron     11</span></span>
+<span><span class="co">#&gt;       50                   insecticide=chlorpyrifos + herbicide=diuron     11</span></span>
+<span><span class="co">#&gt;  overall                   insecticide=chlorpyrifos + herbicide=diuron     11</span></span>
+<span><span class="co">#&gt;        7 insecticide=chlorpyrifos + herbicide=diuron + nutrients=added     11</span></span>
+<span><span class="co">#&gt;       14 insecticide=chlorpyrifos + herbicide=diuron + nutrients=added     11</span></span>
+<span><span class="co">#&gt;       30 insecticide=chlorpyrifos + herbicide=diuron + nutrients=added      0</span></span>
+<span><span class="co">#&gt;       50 insecticide=chlorpyrifos + herbicide=diuron + nutrients=added     11</span></span>
+<span><span class="co">#&gt;  overall insecticide=chlorpyrifos + herbicide=diuron + nutrients=added     11</span></span>
+<span><span class="co">#&gt;  statistic df p_adj taxa_deviating        status</span></span>
+<span><span class="co">#&gt;      20.00  1  0.31              0            ok</span></span>
+<span><span class="co">#&gt;       9.51  1  0.58              0            ok</span></span>
+<span><span class="co">#&gt;      11.40  1  0.58              0            ok</span></span>
+<span><span class="co">#&gt;      20.70  1  0.31              0            ok</span></span>
+<span><span class="co">#&gt;      65.30  4  0.43              0            ok</span></span>
+<span><span class="co">#&gt;      17.10  1  0.36              0            ok</span></span>
+<span><span class="co">#&gt;      13.80  1  0.36              0            ok</span></span>
+<span><span class="co">#&gt;       2.90  1  0.88              0            ok</span></span>
+<span><span class="co">#&gt;       9.12  1  0.61              0            ok</span></span>
+<span><span class="co">#&gt;      42.50  4  0.51              0            ok</span></span>
+<span><span class="co">#&gt;      21.70  1  0.31              0            ok</span></span>
+<span><span class="co">#&gt;      25.20  1  0.31              0            ok</span></span>
+<span><span class="co">#&gt;      16.80  1  0.31              0            ok</span></span>
+<span><span class="co">#&gt;      15.90  1  0.31              0            ok</span></span>
+<span><span class="co">#&gt;      75.00  4  0.38              0            ok</span></span>
+<span><span class="co">#&gt;      10.20  1  0.43              0            ok</span></span>
+<span><span class="co">#&gt;      10.40  1  0.43              0            ok</span></span>
+<span><span class="co">#&gt;         NA NA    NA              0 not_estimable</span></span>
+<span><span class="co">#&gt;      12.30  1  0.40              0            ok</span></span>
+<span><span class="co">#&gt;      43.50  4  0.43              0            ok</span></span>
+<span><span class="co">#&gt; taxa_deviating: taxa whose adjusted p-value (within the test) is below 0.05; see `$taxa`.</span></span></code></pre></div>
+<p>The powers of the taxa ranged from 1.22 to 1.7
+(<code>$diagnostics$power</code>). None of the 20 tests of the
+zooplankton community detected a deviation from MU once the p-values
+were adjusted (smallest adjusted p = 0.31).</p>
+<p>The additive null model can be tested on every taxon too:
+<code>null_models = "AD_taxa"</code> adds the effects of the stressors
+on each taxon (a model with an identity link and means that cannot be
+negative) and expects a taxon that the sum of the effects eliminates to
+be absent, the compositional null model of Thompson et al. (2018) that
+<code><a href="../reference/estimate_community.html">estimate_community()</a></code> applies to the properties. On day 7,
+when the insecticide and the nutrients together left a total density far
+below what that model expects:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">zoo7</span> <span class="op">&lt;-</span> <span class="va">polazzo_zooplankton</span><span class="op">[</span><span class="va">polazzo_zooplankton</span><span class="op">$</span><span class="va">day</span> <span class="op">==</span> <span class="fl">7</span>, <span class="op">]</span></span>
+<span><span class="va">zoo7_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">zoo7</span>, <span class="va">stressors</span>, <span class="va">control</span>, unit <span class="op">=</span> <span class="st">"mesocosm"</span><span class="op">)</span></span>
+<span><span class="va">zoo7_test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_community.html">test_community</a></span><span class="op">(</span><span class="va">zoo7</span>, <span class="va">fitted</span>, <span class="va">zoo7_design</span>, family <span class="op">=</span> <span class="st">"tweedie"</span>,</span>
+<span>                            null_models <span class="op">=</span> <span class="st">"AD_taxa"</span>, n_boot <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">2021</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">zoo7_test</span></span>
+<span><span class="co">#&gt; &lt;must_community_test&gt; 11 taxa; null model tested on every taxon: additive truncated at zero (AD_taxa)</span></span>
+<span><span class="co">#&gt; Models: tweedie GLM for each taxon (identity link for AD_taxa); pit.trap resampling of whole units (199); p-values adjusted with BH; seed 2021</span></span>
+<span><span class="co">#&gt; Statistic: AD_taxa, sum of drops in deviance scaled by the deviance of the null model</span></span>
+<span><span class="co">#&gt; Tests of the community (4 rows):</span></span>
+<span><span class="co">#&gt;                                                    combination n_taxa statistic</span></span>
+<span><span class="co">#&gt;                             herbicide=diuron + nutrients=added     11      19.6</span></span>
+<span><span class="co">#&gt;                     insecticide=chlorpyrifos + nutrients=added     11      18.9</span></span>
+<span><span class="co">#&gt;                    insecticide=chlorpyrifos + herbicide=diuron     11      20.8</span></span>
+<span><span class="co">#&gt;  insecticide=chlorpyrifos + herbicide=diuron + nutrients=added     11      22.7</span></span>
+<span><span class="co">#&gt;  df p_adj taxa_deviating status</span></span>
+<span><span class="co">#&gt;   1  0.10              0     ok</span></span>
+<span><span class="co">#&gt;   1  0.11              0     ok</span></span>
+<span><span class="co">#&gt;   1  0.11              0     ok</span></span>
+<span><span class="co">#&gt;   1  0.10              0     ok</span></span>
+<span><span class="co">#&gt; taxa_deviating: taxa whose adjusted p-value (within the test) is below 0.05; see `$taxa`.</span></span></code></pre></div>
+<p>For that pair the test of the community gave an adjusted p of 0.11.
+<em>Polyarthra</em> and the nauplii, whose losses made the deviation of
+the total density, ranked first and fourth of the 11 taxa by their
+statistics (adjusted p within the test 0.18 and 0.72): the statistic
+gives every taxon the same weight, whatever its density, so the losses
+of two abundant taxa count no more than small deviations of rare ones.
+The test of the community and the total density do not test the same
+thing.</p>
+<p>The test of the community answers a different question from
+<code><a href="../reference/estimate_community.html">estimate_community()</a></code>: whether the community deviates,
+through any of its taxa, not how its total or its richness change. Its
+models give every taxon the same distribution and no random effects,
+unlike those of <code><a href="../reference/fit_responses.html">fit_responses()</a></code>.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="insecticide-and-heat">Insecticide and heat<a class="anchor" aria-label="anchor" href="#insecticide-and-heat"></a>
@@ -426,7 +773,7 @@ ambient; or three heatwaves of 7 days, separated by 7 days at ambient
 temperature). The temperature treatments lasted until day 42, and the
 following six weeks were a recovery phase. The water temperature
 measured in the evening shows the heatwaves, on days 3, 17 and 31:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">evening</span> <span class="op">&lt;-</span> <span class="va">hermann_water_quality</span><span class="op">[</span><span class="va">hermann_water_quality</span><span class="op">$</span><span class="va">time_of_day</span> <span class="op">==</span> <span class="st">"evening"</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">evening</span><span class="op">$</span><span class="va">water_temperature</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">evening</span><span class="op">$</span><span class="va">temperature</span>, <span class="va">evening</span><span class="op">$</span><span class="va">day</span><span class="op">)</span>, <span class="va">mean</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           -4    3   10   17   24   31   38   52   66   80</span></span>
@@ -436,7 +783,7 @@ measured in the evening shows the heatwaves, on days 3, 17 and 31:</p>
 <p>Temperature has three levels, so the design gives two contrast sets:
 imidacloprid with elevated temperature and imidacloprid with heatwaves,
 each against ambient temperature.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">h_stressors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"imidacloprid"</span>, <span class="st">"temperature"</span><span class="op">)</span></span>
 <span><span class="va">h_control</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>imidacloprid <span class="op">=</span> <span class="st">"absent"</span>, temperature <span class="op">=</span> <span class="st">"ambient"</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
@@ -446,7 +793,7 @@ each against ambient temperature.</p>
 their total, sampled the day before the first application (day -1, a
 baseline for both stressors) and every two weeks after it, a few days
 after each heatwave during the heat phase.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">zoo_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">hermann_zooplankton</span>, <span class="va">h_stressors</span>, <span class="va">h_control</span>,</span>
 <span>                              unit <span class="op">=</span> <span class="st">"mesocosm"</span>, time <span class="op">=</span> <span class="st">"day"</span>, baseline <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">zoo_design</span><span class="op">$</span><span class="va">sets</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"set_id"</span>, <span class="st">"stressors"</span>, <span class="st">"levels"</span><span class="op">)</span><span class="op">]</span></span>
@@ -470,7 +817,7 @@ whether the combination follows a null model, a margin is declared, here
 generously: deviations smaller than half the density of the reference
 combination are taken as negligible (<code>margin = 0.5</code>; see
 “Additive, or only not detected?” in <code><a href="../articles/must.html">vignette("must")</a></code>).</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">zoo_est</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimate_interactions.html">estimate_interactions</a></span><span class="op">(</span><span class="va">zoo_fit</span>, null_models <span class="op">=</span> <span class="va">zoo_choice</span>, n_sim <span class="op">=</span> <span class="fl">4000</span>,</span>
 <span>                                 seed <span class="op">=</span> <span class="fl">2024</span>, margin <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">e</span> <span class="op">&lt;-</span> <span class="va">zoo_est</span><span class="op">$</span><span class="va">estimates</span></span>
@@ -483,25 +830,25 @@ combination are taken as negligible (<code>margin = 0.5</code>; see
 <span><span class="va">warming</span><span class="op">$</span><span class="va">p_adjusted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">warming</span><span class="op">$</span><span class="va">p_adjusted</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">warming</span></span>
 <span><span class="co">#&gt;     time    levels estimate lower upper p_adjusted</span></span>
-<span><span class="co">#&gt; 6     10  elevated     0.32  0.13  0.78      0.058</span></span>
-<span><span class="co">#&gt; 15    24  elevated     0.40  0.17  0.98      0.110</span></span>
-<span><span class="co">#&gt; 24    38  elevated     0.91  0.38  2.19      1.000</span></span>
-<span><span class="co">#&gt; 33    52  elevated     1.78  0.70  4.33      0.340</span></span>
-<span><span class="co">#&gt; 42    66  elevated     0.98  0.41  2.39      1.000</span></span>
-<span><span class="co">#&gt; 51    80  elevated     0.89  0.38  2.15      1.000</span></span>
-<span><span class="co">#&gt; 69    10 heatwaves     0.30  0.12  0.74      0.058</span></span>
-<span><span class="co">#&gt; 78    24 heatwaves     0.30  0.12  0.75      0.058</span></span>
-<span><span class="co">#&gt; 87    38 heatwaves     0.35  0.14  0.86      0.064</span></span>
-<span><span class="co">#&gt; 96    52 heatwaves     1.02  0.42  2.56      1.000</span></span>
-<span><span class="co">#&gt; 105   66 heatwaves     0.99  0.41  2.36      1.000</span></span>
-<span><span class="co">#&gt; 114   80 heatwaves     1.80  0.75  4.62      0.340</span></span></code></pre></div>
+<span><span class="co">#&gt; 7     10  elevated     0.32  0.13  0.78      0.058</span></span>
+<span><span class="co">#&gt; 18    24  elevated     0.40  0.17  0.98      0.110</span></span>
+<span><span class="co">#&gt; 29    38  elevated     0.91  0.38  2.19      1.000</span></span>
+<span><span class="co">#&gt; 40    52  elevated     1.78  0.70  4.33      0.340</span></span>
+<span><span class="co">#&gt; 51    66  elevated     0.98  0.41  2.39      1.000</span></span>
+<span><span class="co">#&gt; 62    80  elevated     0.89  0.38  2.15      1.000</span></span>
+<span><span class="co">#&gt; 84    10 heatwaves     0.30  0.12  0.74      0.058</span></span>
+<span><span class="co">#&gt; 95    24 heatwaves     0.30  0.12  0.75      0.058</span></span>
+<span><span class="co">#&gt; 106   38 heatwaves     0.35  0.14  0.86      0.064</span></span>
+<span><span class="co">#&gt; 117   52 heatwaves     1.02  0.42  2.56      1.000</span></span>
+<span><span class="co">#&gt; 128   66 heatwaves     0.99  0.41  2.36      1.000</span></span>
+<span><span class="co">#&gt; 139   80 heatwaves     1.80  0.75  4.62      0.340</span></span></code></pre></div>
 <p>The heatwaves reduced the zooplankton to about a third of its density
 at ambient temperature on the three samplings of the heat phase, and
 elevated temperature on the first two; after the heat phase the
 densities recovered. The intervals of those effects exclude no change,
 but their adjusted p-values are just above 0.05: intervals are not
 adjusted for the twelve sets and times, p-values are.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">zoo_est</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05</span></span>
 <span><span class="co">#&gt; Deviating / tested interactions by sampling time:</span></span>
@@ -529,6 +876,10 @@ adjusted for the twelve sets and times, p-values are.</p>
 <span><span class="co">#&gt;       response estimand      10      24      38      52      66      80 overall</span></span>
 <span><span class="co">#&gt;  total_density      net 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Within the equivalence margin under every null model:</span></span>
+<span><span class="co">#&gt;       response estimand 10 24 38 52 66 80 overall</span></span>
+<span><span class="co">#&gt;  total_density      net  0  0  0  0  0  0       0</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Counts of boundary tests and of rows not estimated: `$interactions`; classes: `$classes`.</span></span>
 <span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="va">e</span><span class="op">[</span><span class="va">e</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">null_model</span> <span class="op">==</span> <span class="st">"MU"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">time</span> <span class="op">!=</span> <span class="st">"overall"</span>,</span>
 <span>         <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"levels"</span>, <span class="st">"relative"</span>, <span class="st">"relative_lower"</span>, <span class="st">"relative_upper"</span><span class="op">)</span><span class="op">]</span></span>
@@ -536,18 +887,18 @@ adjusted for the twelve sets and times, p-values are.</p>
 <span><span class="va">rel</span><span class="op">[</span><span class="fl">3</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">rel</span><span class="op">[</span><span class="fl">3</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span>, <span class="va">round</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">rel</span></span>
 <span><span class="co">#&gt;     time    levels relative relative_lower relative_upper</span></span>
-<span><span class="co">#&gt; 8     10  elevated     0.27          -0.16           0.77</span></span>
-<span><span class="co">#&gt; 17    24  elevated     0.15          -0.61           0.55</span></span>
-<span><span class="co">#&gt; 26    38  elevated     0.39          -1.06           1.26</span></span>
-<span><span class="co">#&gt; 35    52  elevated     0.25          -3.96           1.97</span></span>
-<span><span class="co">#&gt; 44    66  elevated     0.03          -3.04           1.10</span></span>
-<span><span class="co">#&gt; 53    80  elevated     0.29          -1.69           1.18</span></span>
-<span><span class="co">#&gt; 71    10 heatwaves     0.81           0.26           2.04</span></span>
-<span><span class="co">#&gt; 80    24 heatwaves     0.42          -0.10           1.07</span></span>
-<span><span class="co">#&gt; 89    38 heatwaves     0.20          -0.35           0.60</span></span>
-<span><span class="co">#&gt; 98    52 heatwaves     0.34          -2.17           1.49</span></span>
-<span><span class="co">#&gt; 107   66 heatwaves    -0.20          -3.53           0.80</span></span>
-<span><span class="co">#&gt; 116   80 heatwaves    -0.64          -5.22           0.37</span></span></code></pre></div>
+<span><span class="co">#&gt; 10    10  elevated     0.27          -0.16           0.77</span></span>
+<span><span class="co">#&gt; 21    24  elevated     0.15          -0.61           0.55</span></span>
+<span><span class="co">#&gt; 32    38  elevated     0.39          -1.06           1.26</span></span>
+<span><span class="co">#&gt; 43    52  elevated     0.25          -3.96           1.97</span></span>
+<span><span class="co">#&gt; 54    66  elevated     0.03          -3.04           1.10</span></span>
+<span><span class="co">#&gt; 65    80  elevated     0.29          -1.69           1.18</span></span>
+<span><span class="co">#&gt; 87    10 heatwaves     0.81           0.26           2.04</span></span>
+<span><span class="co">#&gt; 98    24 heatwaves     0.42          -0.10           1.07</span></span>
+<span><span class="co">#&gt; 109   38 heatwaves     0.20          -0.35           0.60</span></span>
+<span><span class="co">#&gt; 120   52 heatwaves     0.34          -2.17           1.49</span></span>
+<span><span class="co">#&gt; 131   66 heatwaves    -0.20          -3.53           0.80</span></span>
+<span><span class="co">#&gt; 142   80 heatwaves    -0.64          -5.22           0.37</span></span></code></pre></div>
 <p>No interaction deviates from any null model after the adjustment, and
 none is equivalent either: every verdict is inconclusive. The relative
 deviations under MU, (observed − expected) / reference, have intervals
@@ -558,7 +909,7 @@ as large as the effects of the stressors themselves.</p>
 over the samplings: the effects of each stressor alone and the expected
 and observed combined effects (top), and the interaction with its class
 (bottom), here under MU:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">zoo_est</span>, type <span class="op">=</span> <span class="st">"time"</span>, null_model <span class="op">=</span> <span class="st">"MU"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mesocosms_files/figure-html/zoo-time-1.png" class="r-plt" alt="" width="672"><img src="mesocosms_files/figure-html/zoo-time-2.png" class="r-plt" alt="" width="672"></p>
 </div>
@@ -570,7 +921,7 @@ and observed combined effects (top), and the interaction with its class
 Tanypodinae) are added into one count. Macroinvertebrates were sampled a
 week before the first application (day -7) and every two weeks after
 it.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">macro_h</span> <span class="op">&lt;-</span> <span class="va">hermann_macroinvertebrates</span></span>
 <span><span class="va">macro_h</span><span class="op">$</span><span class="va">chironomidae</span> <span class="op">&lt;-</span> <span class="va">macro_h</span><span class="op">$</span><span class="va">chironomini</span> <span class="op">+</span> <span class="va">macro_h</span><span class="op">$</span><span class="va">orthocladiinae</span> <span class="op">+</span> <span class="va">macro_h</span><span class="op">$</span><span class="va">tanypodinae</span></span>
 <span><span class="va">chiro_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">macro_h</span>, <span class="va">h_stressors</span>, <span class="va">h_control</span>, unit <span class="op">=</span> <span class="st">"mesocosm"</span>,</span>
@@ -596,6 +947,10 @@ it.</p>
 <span><span class="co">#&gt;  chironomidae    AD 2 AD 2 AD 2 AD 2 AD 2 AD 2 AD    2 AD</span></span>
 <span><span class="co">#&gt;  chironomidae    MU 2 AD 2 AD 2 AD 2 AD 2 AD 2 AD    2 AD</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; No equivalence margin: the relevance of the deviations was not assessed, and</span></span>
+<span><span class="co">#&gt; 42 interaction(s) without a detected deviation are inconclusive (set `margin`</span></span>
+<span><span class="co">#&gt; in estimate_interactions()).</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:</span></span>
 <span><span class="co">#&gt;      response estimand       7      21      35      49      63      77 overall</span></span>
 <span><span class="co">#&gt;  chironomidae      net 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2</span></span>
@@ -620,7 +975,7 @@ mass by microbial decomposition and by macroinvertebrate feeding.
 <code>mass_loss_percent</code> is the share of the initial 2 g that each
 bag lost; one bag gained mass, and its percentage is missing in the
 source.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">litter</span> <span class="op">&lt;-</span> <span class="va">hermann_leaf_litter</span><span class="op">[</span><span class="va">hermann_leaf_litter</span><span class="op">$</span><span class="va">process</span> <span class="op">==</span> <span class="st">"macroinvertebrate feeding"</span>, <span class="op">]</span></span>
 <span><span class="va">litter_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">litter</span>, <span class="va">h_stressors</span>, <span class="va">h_control</span>, unit <span class="op">=</span> <span class="st">"mesocosm"</span>,</span>
 <span>                                 time <span class="op">=</span> <span class="st">"day"</span><span class="op">)</span></span>
@@ -648,7 +1003,7 @@ all), their sum never exceeds it, and the effect is not mortality:
 neither step 5 nor step 6 of the guidelines, which lead to MU, is
 reached. The null models suggested depend on the effects estimated for
 each response, not only on what is known about the stressors.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">litter_est</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimate_interactions.html">estimate_interactions</a></span><span class="op">(</span><span class="va">litter_fit</span>, null_models <span class="op">=</span> <span class="va">litter_choice</span>, n_sim <span class="op">=</span> <span class="fl">4000</span>,</span>
 <span>                                    seed <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">litter_est</span><span class="op">)</span></span>
@@ -661,6 +1016,10 @@ each response, not only on what is known about the stressors.</p>
 <span><span class="co">#&gt; Classes of the net deviations (Piggott et al. 2015) by sampling time:</span></span>
 <span><span class="co">#&gt;           response model   11   25   39   53   81 overall</span></span>
 <span><span class="co">#&gt;  mass_loss_percent    AD 2 AD 2 AD 2 AD 2 AD 2 AD    2 AD</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; No equivalence margin: the relevance of the deviations was not assessed, and</span></span>
+<span><span class="co">#&gt; 24 interaction(s) without a detected deviation are inconclusive (set `margin`</span></span>
+<span><span class="co">#&gt; in estimate_interactions()).</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Agreement between null models (AD, DO), robust/model-dependent/conflicting/none:</span></span>
 <span><span class="co">#&gt;           response estimand      11      25      39      53      81 overall</span></span>
@@ -678,15 +1037,15 @@ each response, not only on what is known about the stressors.</p>
 <span><span class="va">warming</span></span>
 <span><span class="co">#&gt;    time    levels estimate lower upper p_adjusted</span></span>
 <span><span class="co">#&gt; 2    11  elevated     -0.1  -6.1   5.9     0.9700</span></span>
-<span><span class="co">#&gt; 7    25  elevated      4.5  -0.9  11.2     0.1800</span></span>
-<span><span class="co">#&gt; 12   39  elevated      7.9   0.6  15.6     0.0990</span></span>
-<span><span class="co">#&gt; 17   53  elevated     -1.1  -9.4   7.7     0.9700</span></span>
-<span><span class="co">#&gt; 22   81  elevated      0.7  -6.8   8.4     0.9700</span></span>
-<span><span class="co">#&gt; 32   11 heatwaves      5.0  -1.3  11.9     0.1800</span></span>
-<span><span class="co">#&gt; 37   25 heatwaves     18.5  12.1  25.3     0.0025</span></span>
-<span><span class="co">#&gt; 42   39 heatwaves     14.4   6.4  22.4     0.0050</span></span>
-<span><span class="co">#&gt; 47   53 heatwaves     -0.5  -8.8   7.8     0.9700</span></span>
-<span><span class="co">#&gt; 52   81 heatwaves     11.8   3.3  20.6     0.0220</span></span></code></pre></div>
+<span><span class="co">#&gt; 8    25  elevated      4.5  -0.9  11.2     0.1800</span></span>
+<span><span class="co">#&gt; 14   39  elevated      7.9   0.6  15.6     0.0990</span></span>
+<span><span class="co">#&gt; 20   53  elevated     -1.1  -9.4   7.7     0.9700</span></span>
+<span><span class="co">#&gt; 26   81  elevated      0.7  -6.8   8.4     0.9700</span></span>
+<span><span class="co">#&gt; 38   11 heatwaves      5.0  -1.3  11.9     0.1800</span></span>
+<span><span class="co">#&gt; 44   25 heatwaves     18.5  12.1  25.3     0.0025</span></span>
+<span><span class="co">#&gt; 50   39 heatwaves     14.4   6.4  22.4     0.0050</span></span>
+<span><span class="co">#&gt; 56   53 heatwaves     -0.5  -8.8   7.8     0.9700</span></span>
+<span><span class="co">#&gt; 62   81 heatwaves     11.8   3.3  20.6     0.0220</span></span></code></pre></div>
 <p>The heatwaves increased the loss of mass by 12 to 18 percentage
 points on the collections of days 25, 39 and 81, and no interaction with
 imidacloprid is detected.</p>
@@ -698,19 +1057,19 @@ imidacloprid is detected.</p>
 <p><code><a href="../reference/report_interactions.html">report_interactions()</a></code> writes the methods of each
 analysis from its objects. For the zooplankton of Hermann et al. (2024),
 with its classes and the agreement among null models:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">zoo_report</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/report_interactions.html">report_interactions</a></span><span class="op">(</span><span class="va">zoo_est</span>, classes <span class="op">=</span> <span class="fu"><a href="../reference/classify_interactions.html">classify_interactions</a></span><span class="op">(</span><span class="va">zoo_est</span><span class="op">)</span>,</span>
 <span>                                  agreement <span class="op">=</span> <span class="fu"><a href="../reference/compare_null_models.html">compare_null_models</a></span><span class="op">(</span><span class="va">zoo_est</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">zoo_report</span><span class="op">$</span><span class="va">methods</span>, sep <span class="op">=</span> <span class="st">"\n\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; The experiment combined 2 stressors, imidacloprid (absent and applied, with absent as control) and temperature (ambient, elevated and heatwaves, with ambient as control), in a full factorial design (6 treatment combinations), with 4 experimental units (mesocosm) per combination, sampled at 7 times (day -1, 10, 24, 38, 52, 66 and 80). The sampling before the stressors were applied (day -1) was not tested. The design identified 2 contrast sets: 2 pairwise interactions.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; The analysis was run with the R package must 0.3.0 (Amador Crespo &amp; Rico 2026) in R 4.6.2 (R Core Team 2026). The response (total_density) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of the response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link)): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The model selected was Gamma (log link). For the inference, the selected model was refitted by restricted maximum likelihood (REML).</span></span>
+<span><span class="co">#&gt; The analysis was run with the R package must 0.4.0.9000 (Amador Crespo &amp; Rico 2026) in R 4.6.2 (R Core Team 2026). The response (total_density) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of the response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link)): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The model selected was Gamma (log link). For the inference, the selected model was refitted by restricted maximum likelihood (REML).</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Each interaction was tested against simple addition (AD), the multiplicative model (MU) and dominance (DO). The null models were chosen with the guidelines of Schäfer &amp; Piggott (2018), in which must adds two conditions: concentration addition requires that the stressors alone act in the same direction, and stress addition that none of them increases the response. The authors stated that the stressors do not act similarly, one of them acts specifically on physiology, the effect is not mortality and the stressor-effect relationships are not known. They did not state whether the distribution of sensitivities is known or how the sensitivities are correlated. The criteria that depend on the effects of the stressors alone (whether one effect reaches 90% of the effect limit, whether their sum exceeds the limit, whether a stressor alone increases the response and whether two act in opposite directions) were evaluated from the effects estimated by the models in each contrast set and sampling time, with 95% intervals; a criterion was not known when the interval spanned its threshold. Each criterion that was not known (or that differed among contrast sets) took each of its values, and every null model reached was kept.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Following Madge Pimentel et al. (2025), each interaction was computed from the means predicted by the model with the random effects at zero (post-estimation inference), as the deviation of the combination of stressors from the expectation of the null model, as a difference on the scale of the response (AD and DO) and as a difference on the log scale (MU). Uncertainty was obtained from 4,000 draws of the fixed effects from their estimated distribution (Krinsky &amp; Robb 1986), which gave percentile intervals and two-sided p-values. To correct for small samples, the covariance came from the REML refit and the distributions were t, with the degrees of freedom given by the replication of the experimental units (18). Intervals were computed at the 95% level, and p-values were adjusted for the false discovery rate (Benjamini &amp; Hochberg 1995) within each response, null model and estimate, across contrast sets and sampling times; effects averaged over the sampling times were tested and adjusted separately. Each interaction was also tested for equivalence with two one-sided tests (Schuirmann 1987) of whether its deviation relative to the response of the reference combination, (observed - expected) / reference, lay between -0.5 and 0.5; each test measured the signed distance of the means from the closest means at the bound, on a scale that stabilizes their variance (Anscombe 1948). Random numbers were generated with seed 2024.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Interactions were classified with the directional scheme of Piggott et al. (2015): each single, combined and interaction effect was coded as positive, negative or not significant from its adjusted p-value (alpha = 0.05), and each net interaction was classed as additive (no deviation detected), as a positive or negative synergism or as a positive or negative antagonism (their Table 1). Dominance, which does not predict the combination from the single effects, was not classified. With the equivalence margin, each net interaction was also a deviation, a negligible deviation (detected but within the margin), equivalent (no deviation detected and within the margin) or inconclusive. Across the null models compared (AD, MU and DO), an interaction was robust when every null model tested flagged a deviation with the same sign (adjusted p &lt; 0.05), dependent on the null model when only some did, and conflicting when they flagged deviations of opposite sign.</span></span>
+<span><span class="co">#&gt; Interactions were classified with the directional scheme of Piggott et al. (2015): each single, combined and interaction effect was coded as positive, negative or not significant from its adjusted p-value (alpha = 0.05), and each net interaction was classed as additive (no deviation detected), as a positive or negative synergism or as a positive or negative antagonism (their Table 1). Under MU, the classes compare the combination with the expectation of that null model rather than with the sum of the single effects, an adaptation of the scheme, which was defined for simple addition. Dominance, which does not predict the combination from the single effects, was not classified. Each class was reported with the magnitude of the net deviation, relative to the response of the reference combination, (observed - expected) / reference, and its 95% interval. With the equivalence margin, each net interaction was also a deviation, a negligible deviation (detected but within the margin), equivalent (no deviation detected and within the margin) or inconclusive. Across the null models compared (AD, MU and DO), an interaction was robust when every null model tested flagged a deviation with the same sign (adjusted p &lt; 0.05), dependent on the null model when only some did, and conflicting when they flagged deviations of opposite sign. An interaction was robustly within the equivalence margin when it was within it (equivalent or negligible) under every null model tested.</span></span>
 <span><span class="va">zoo_report</span><span class="op">$</span><span class="va">decisions</span><span class="op">[</span><span class="op">!</span><span class="va">zoo_report</span><span class="op">$</span><span class="va">decisions</span><span class="op">$</span><span class="va">source</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"default"</span>, <span class="st">"recorded"</span><span class="op">)</span>,</span>
 <span>                     <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"decision"</span>, <span class="st">"value"</span>, <span class="st">"source"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                                                                  decision</span></span>
@@ -800,6 +1159,13 @@ stressors alone differ between the responses.</li>
 macroinvertebrates did not change while chlorpyrifos eliminated the
 mayfly <em>Cloeon</em>, whose interactions could not be measured on that
 day.</li>
+<li>
+<strong>Communities need their own null model.</strong> On the
+zooplankton of Polazzo &amp; Rico (2021), the compositional model
+flagged a loss of density that the model of the total did not detect.
+The null models of the richness itself flagged a loss of taxa, but with
+three mesocosms per combination the compositional model could not say
+whether it exceeds what the effects on each taxon imply.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -825,6 +1191,19 @@ the dimensionality of ecological stability. <em>Ecology Letters</em>,
 <p>Schäfer, R. B., &amp; Piggott, J. J. (2018). Advancing understanding
 and prediction in multiple stressor research through a mechanistic basis
 for null models. <em>Global Change Biology</em>, 24(5), 1817–1826. <a href="https://doi.org/10.1111/gcb.14073" class="external-link uri">https://doi.org/10.1111/gcb.14073</a></p>
+<p>Szöcs, E., Van den Brink, P. J., Lagadic, L., Caquet, T., Roucaute,
+M., Auber, A., Bayona, Y., Liess, M., Ebke, P., Ippolito, A., ter Braak,
+C. J. F., Brock, T. C. M., &amp; Schäfer, R. B. (2015). Analysing
+chemical-induced changes in macroinvertebrate communities in aquatic
+mesocosm experiments: a comparison of methods. <em>Ecotoxicology</em>,
+24, 760–769. <a href="https://doi.org/10.1007/s10646-015-1421-0" class="external-link uri">https://doi.org/10.1007/s10646-015-1421-0</a></p>
+<p>Thompson, P. L., MacLennan, M. M., &amp; Vinebrooke, R. D. (2018). An
+improved null model for assessing the net effects of multiple stressors
+on communities. <em>Global Change Biology</em>, 24(1), 517–525. <a href="https://doi.org/10.1111/gcb.13852" class="external-link uri">https://doi.org/10.1111/gcb.13852</a></p>
+<p>Warton, D. I., Thibaut, L., &amp; Wang, Y. A. (2017). The PIT-trap—A
+“model-free” bootstrap procedure for inference about regression models
+with discrete, multivariate responses. <em>PLoS ONE</em>, 12(7),
+e0181790. <a href="https://doi.org/10.1371/journal.pone.0181790" class="external-link uri">https://doi.org/10.1371/journal.pone.0181790</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -1,8 +1,11 @@
 # must
 
-**must** (*MUltiple STressors*) detects and classifies non-additive
-effects of multiple stressors in experiments. It makes explicit the
-three decisions behind any claim of synergism or antagonism:
+### Multiple Stressor Testing in R
+
+**must** (*MUltiple Stressor Testing*) detects and classifies
+non-additive effects of multiple stressors in experiments. It makes
+explicit the three decisions behind any claim of synergism or
+antagonism:
 
 1.  **What the design can identify.**
     [`describe_design()`](https://pabloamadorc.github.io/must/reference/describe_design.md)
@@ -28,13 +31,12 @@ three decisions behind any claim of synergism or antagonism:
     [`glm()`](https://rdrr.io/r/stats/glm.html),
     [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), lme4,
     glmmTMB and others, through emmeans). The default null model is
-    simple addition (AD), the one that flagged the fewest false
-    interactions across mechanisms in simulations; the multiplicative
-    (MU) and dominance (DO) models, Bliss independence (BL), with the
-    emergent three-way interaction of Beppler et al. (2016), the stress
-    addition model (SAM) of Liess et al. (2016) and concentration
-    addition (CA, Loewe additivity) are chosen in `null_models`, by name
-    or with
+    simple addition (AD), a reference that asks whether the absolute
+    effects of the stressors add up; the multiplicative (MU) and
+    dominance (DO) models, Bliss independence (BL), with the emergent
+    three-way interaction of Beppler et al. (2016), the stress addition
+    model (SAM) of Liess et al. (2016) and concentration addition (CA,
+    Loewe additivity) are chosen in `null_models`, by name or with
     [`suggest_null_models()`](https://pabloamadorc.github.io/must/reference/suggest_null_models.md),
     which applies the guidelines of Schäfer & Piggott (2018) to what is
     known about the stressors. With three or more stressors it separates
@@ -43,16 +45,64 @@ three decisions behind any claim of synergism or antagonism:
     [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md)
     gives the directional classes of Piggott et al. (2015).
 
+For communities,
+[`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)
+tests the effects of the stressors on the total abundance and the
+richness of the taxa, from the models of each taxon, against the
+compositional null model of Thompson et al. (2018), which adds the
+effects of the stressors on each taxon, and against the additive and
+multiplicative null models applied to the properties themselves.
+[`test_community()`](https://pabloamadorc.github.io/must/reference/test_community.md)
+tests the multiplicative null model, or the additive one truncated at
+zero, on all the taxa at once, with the multivariate generalised linear
+models that Szöcs et al. (2015) proposed for mesocosm experiments:
+counts (package mvabund), with the sampling effort when they are
+densities, or densities and biomass with Tweedie models.
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+can also test AD and MU by resampling whole experimental units under
+each null model (`inference = "resampling"`), instead of from the
+distribution of the fitted models.
+
 [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
 then writes the methods of the analysis, with the works cited, and a
 table of every decision behind it, from the settings of the objects.
+
+When two stressors are applied along gradients (many levels, few
+replicates),
+[`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)
+fits a smooth response surface to each response, a generalised additive
+model with a smooth of each stressor and of their interaction (Wood
+2017), and
+[`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)
+maps the interaction under each null model over the two gradients, with
+bands that hold simultaneously over the whole surface, the classes of
+Piggott et al. (2015) at every point and
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) as a heat map
+with isolines.
+
+Before the experiment,
+[`simulate_design()`](https://pabloamadorc.github.io/must/reference/simulate_design.md)
+estimates the power and the type I error of a planned design: it
+simulates experiments with its treatment combinations, replication and
+sampling times, from the effects of the stressors alone, the null model
+by which they combine and the deviation from it that should be detected,
+and analyses each one with
+[`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)
+and
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md),
+as the real data would be. Comparing designs with the same effects tells
+how many replicates and samplings they need and which combinations to
+include.
+[`simulate_surfaces()`](https://pabloamadorc.github.io/must/reference/simulate_surfaces.md)
+does the same for gradient designs, with a map of where on the gradients
+an interaction would be found.
 
 Orr et al. (2020) name the use of null models as a major unresolved
 issue in multiple-stressor research and ask researchers to know the
 alternatives and how each relates to a statistical test; must is built
 to report them side by side.
 
-> **Status:** version 0.3.0, not yet on CRAN. The interface may still
+> **Status:** version 0.4.0, not yet on CRAN. The interface may still
 > change.
 
 The website, <https://pabloamadorc.github.io/must/>, has the help pages,
@@ -117,6 +167,10 @@ it.
 
 fits <- fit_responses(zoo, c("total_density", "cyclopoida", "daphnia"), design,
                       residual_checks = FALSE, seed = 1, quiet = TRUE)
+#> Warning in check_dep_version(dep_pkg = "TMB"): package version mismatch: 
+#> glmmTMB was built with TMB package version 1.9.25
+#> Current TMB package version is 1.9.27
+#> Please re-install glmmTMB from source or restore original 'TMB' package (see '?reinstalling' for more information)
 fits
 #> <must_fit> 3 response(s); time structure: interaction; dispersion: common; random effects: (1 | .unit)
 #> Residual checks: not run; seed: 1
@@ -161,6 +215,9 @@ summary(est)
 #>     cyclopoida    MU 4 AD 4 AD 4 AD 4 AD    4 AD
 #>        daphnia    AD 1 AD      1 AD 1 AD        
 #>        daphnia    MU 1 AD      1 AD 1 AD        
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and 119 interaction(s)
+#> without a detected deviation are inconclusive (set `margin` in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>       response estimand       7      14      30      50 overall
@@ -215,10 +272,10 @@ ones come from the REML refit.)
 
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows how an
 interaction arises: the effect of each stressor alone, the combined
-effect that the null model expects from them, the combined effect
-observed and the interaction, which is the difference between the last
-two, with its class (see below). The three-stressor set on day 7, under
-AD:
+effect that the null model expects from them (with its interval), the
+combined effect observed and the interaction, which is the difference
+between the last two, with its class (see below). The three-stressor set
+on day 7, under AD:
 
 ``` r
 
@@ -260,20 +317,21 @@ this is its paragraph on the models:
 
 report <- report_interactions(est, classes = cls)
 cat(strwrap(report$methods[[2]], width = 100), sep = "\n")
-#> The analysis was run with the R package must 0.3.0 (Amador Crespo & Rico 2026) in R 4.6.2 (R Core
-#> Team 2026). Each response (total_density, cyclopoida and daphnia) was modelled with a generalized
-#> linear mixed model with one mean per treatment combination and sampling time (a cell-means model)
-#> and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2
-#> (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of
-#> each response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log
-#> link), for total_density; Gaussian (identity link), Gaussian (log link) and Tweedie (log link), for
-#> cyclopoida and daphnia): the candidate that converged with a positive-definite Hessian and had the
-#> lowest AIC was selected. The models selected were Gamma (log link) for total_density; Tweedie (log
-#> link) for cyclopoida and daphnia. The means of the treatment combinations with only zeros (6 for
-#> daphnia) were fixed at the boundary of the link function; a contrast that compares such a
-#> combination with its expectation was tested from the probability of observing only zeros under that
-#> expectation, and contrasts that need such a combination to compute it were not estimated. For the
-#> inference, the selected models were refitted by restricted maximum likelihood (REML).
+#> The analysis was run with the R package must 0.4.0.9000 (Amador Crespo & Rico 2026) in R 4.6.2 (R
+#> Core Team 2026). Each response (total_density, cyclopoida and daphnia) was modelled with a
+#> generalized linear mixed model with one mean per treatment combination and sampling time (a
+#> cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with
+#> glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to
+#> the values of each response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and
+#> lognormal (log link), for total_density; Gaussian (identity link), Gaussian (log link) and Tweedie
+#> (log link), for cyclopoida and daphnia): the candidate that converged with a positive-definite
+#> Hessian and had the lowest AIC was selected. The models selected were Gamma (log link) for
+#> total_density; Tweedie (log link) for cyclopoida and daphnia. The means of the treatment
+#> combinations with only zeros (6 for daphnia) were fixed at the boundary of the link function; a
+#> contrast that compares such a combination with its expectation was tested from the probability of
+#> observing only zeros under that expectation, and contrasts that need such a combination to compute
+#> it were not estimated. For the inference, the selected models were refitted by restricted maximum
+#> likelihood (REML).
 ```
 
 `report$decisions` lists every decision with its argument, the value
@@ -307,18 +365,28 @@ and the references for an R Markdown or Quarto document.
   the response: their effects keep their sign, each set gets the
   interaction type of Piggott et al. (2015), and a proportion that the
   stressors increase is judged on its complement.
-- **Default null model.** AD. In simulated experiments generated without
-  interaction by AD, MU (or BL), DO, SAM or CA, each null model flagged
-  interactions at about the nominal rate when the data followed its own
-  mechanism, but none was robust to all; AD flagged the fewest false
-  interactions on average among the null models that two-level
+- **Default null model.** AD, as a reference: it asks whether the
+  absolute effects of the stressors add up, which is a convention, not
+  evidence that they act independently. Name the null model of a
+  mechanistic hypothesis in `null_models`, or let
+  [`suggest_null_models()`](https://pabloamadorc.github.io/must/reference/suggest_null_models.md)
+  derive it (Schäfer & Piggott 2018). A deviation is always relative to
+  a null model: with a reference of 100, 80 with each stressor alone and
+  64 with both, MU predicts 64 and AD 60, so data generated by a
+  multiplicative process deviate from AD. In simulated experiments
+  without interaction, each null model flagged interactions at about the
+  nominal rate under its own mechanism, and none was robust to every
+  mechanism; AD flagged the fewest deviations on average over five
+  mechanisms weighted equally, among the null models that two-level
   factorials can test (20%, against 24% for MU and BL, 27% for SAM and
-  32% for DO), with a rule fixed before the simulations. Data generated
-  by stress addition looked synergistic to every other null model. CA
-  was more robust still in dose designs, which it needs. The simulation
-  is installed with the package
-  (`system.file("simulations", package = "must")`). Name the null model
-  of a mechanistic hypothesis in `null_models`; with several,
+  32% for DO), a weighting that is itself an assumption. A second
+  simulation repeats the whole workflow (choice of the distribution,
+  fit, small-sample correction and inference): under its own mechanism,
+  each null model rejected in 0.6–10% of the experiments at the 5% level
+  (most for AD with continuous responses) and its intervals covered the
+  true interaction in 90–99%. Both are installed with the package
+  (`system.file("simulations", package = "must")`). With several null
+  models,
   [`compare_null_models()`](https://pabloamadorc.github.io/must/reference/compare_null_models.md)
   tells which interactions all of them flag (`"robust"`), which only
   some (`"model_dependent"`) and which they flag in opposite directions
@@ -330,7 +398,19 @@ and the references for an R Markdown or Quarto document.
   reference, the same scale for every null model), and
   [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md)
   tells deviations, negligible deviations, equivalence and inconclusive
-  results apart.
+  results apart. Without a margin, an interaction without a detected
+  deviation is inconclusive: with few replicates only large deviations
+  are detected (Burgess et al. 2022).
+- **Classes.** The directional classes of Piggott et al. (2015), defined
+  for two stressors under AD, are applied by must to the other null
+  models (more positive or more negative than that model expects) and to
+  three or more stressors: adaptations, reported as such. Each class
+  comes with the magnitude of the deviation and its interval, the share
+  of the simulation draws that give the same class (`class_support`) and
+  a conclusion, in
+  [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md),
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`summary()`](https://rdrr.io/r/base/summary.html).
 - **Estimands.** For k ≥ 3 stressors, `net` = yK − Σ yi + (k − 1) y0 (or
   on the log scale) and `pure` = inclusion–exclusion over all 2^k
   combinations; under BL, `net` = wK − Π wi and, for three stressors,
@@ -436,6 +516,11 @@ interactions in three-way combinations of stressors. *Journal of the
 Royal Society Interface*, 13, 20160800.
 <https://doi.org/10.1098/rsif.2016.0800>
 
+Burgess, B. J., Jackson, M. C., & Murrell, D. J. (2022). Are experiment
+sample sizes adequate to detect biologically important interactions
+between multiple stressors? *Ecology and Evolution*, 12(9), e9289.
+<https://doi.org/10.1002/ece3.9289>
+
 Hermann, M., Polazzo, F., Cherta, L., Crettaz-Minaglia, M.,
 García-Astillero, A., Peeters, E. T. H. M., Rico, A., & Van den Brink,
 P. J. (2024). Combined stress of an insecticide and heatwaves or
@@ -476,6 +561,22 @@ Schäfer, R. B., & Piggott, J. J. (2018). Advancing understanding and
 prediction in multiple stressor research through a mechanistic basis for
 null models. *Global Change Biology*, 24(5), 1817–1826.
 <https://doi.org/10.1111/gcb.14073>
+
+Szöcs, E., Van den Brink, P. J., Lagadic, L., Caquet, T., Roucaute, M.,
+Auber, A., Bayona, Y., Liess, M., Ebke, P., Ippolito, A., ter Braak, C.
+J. F., Brock, T. C. M., & Schäfer, R. B. (2015). Analysing
+chemical-induced changes in macroinvertebrate communities in aquatic
+mesocosm experiments: a comparison of methods. *Ecotoxicology*, 24,
+760–769. <https://doi.org/10.1007/s10646-015-1421-0>
+
+Thompson, P. L., MacLennan, M. M., & Vinebrooke, R. D. (2018). An
+improved null model for assessing the net effects of multiple stressors
+on communities. *Global Change Biology*, 24(1), 517–525.
+<https://doi.org/10.1111/gcb.13852>
+
+Wood, S. N. (2017). *Generalized Additive Models: An Introduction with
+R* (2nd ed.). Chapman and Hall/CRC.
+<https://doi.org/10.1201/9781315370279>
 
 ## Funding
 

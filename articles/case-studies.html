@@ -9,7 +9,8 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Case studies: reanalysis of published experiments">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Case studies: reanalysis of published experiments">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -224,6 +225,10 @@ total, the block intercept had a variance of zero and was removed.</p>
 <span><span class="co">#&gt;     flies    AD 1 AD 1 AD 1 AD 1 AD    1 AD</span></span>
 <span><span class="co">#&gt;     flies    MU 1 AD 1 AD 1 AD 1 AD    1 AD</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; No equivalence margin: the relevance of the deviations was not assessed, and</span></span>
+<span><span class="co">#&gt; 30 interaction(s) without a detected deviation are inconclusive (set `margin`</span></span>
+<span><span class="co">#&gt; in estimate_interactions()).</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:</span></span>
 <span><span class="co">#&gt;  response estimand       1       2       3       4 overall</span></span>
 <span><span class="co">#&gt;     total      net 0/0/0/1 0/0/0/1 0/0/0/1 0/0/0/1 0/0/0/1</span></span>
@@ -238,25 +243,25 @@ total, the block intercept had a variance of zero and was removed.</p>
 <span><span class="va">single</span><span class="op">$</span><span class="va">p_adjusted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">single</span><span class="op">$</span><span class="va">p_adjusted</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">single</span></span>
 <span><span class="co">#&gt;       time stressor estimate lower upper p_adjusted</span></span>
-<span><span class="co">#&gt; 5        1  drought     1.20  0.71  2.02     0.4900</span></span>
-<span><span class="co">#&gt; 6        1 invasion     0.75  0.44  1.29     0.2900</span></span>
-<span><span class="co">#&gt; 14       2  drought     0.74  0.43  1.26     0.4900</span></span>
-<span><span class="co">#&gt; 15       2 invasion     0.73  0.42  1.23     0.2800</span></span>
-<span><span class="co">#&gt; 23       3  drought     0.79  0.47  1.37     0.4900</span></span>
-<span><span class="co">#&gt; 24       3 invasion     0.08  0.04  0.13     0.0004</span></span>
-<span><span class="co">#&gt; 32       4  drought     1.82  1.07  3.10     0.1200</span></span>
-<span><span class="co">#&gt; 33       4 invasion     0.61  0.36  1.04     0.1400</span></span>
-<span><span class="co">#&gt; 41 overall  drought     1.07  0.77  1.48     0.6900</span></span>
-<span><span class="co">#&gt; 42 overall invasion     0.40  0.28  0.55     0.0001</span></span>
+<span><span class="co">#&gt; 6        1  drought     1.20  0.71  2.02     0.4900</span></span>
+<span><span class="co">#&gt; 7        1 invasion     0.75  0.44  1.29     0.2900</span></span>
+<span><span class="co">#&gt; 17       2  drought     0.74  0.43  1.26     0.4900</span></span>
+<span><span class="co">#&gt; 18       2 invasion     0.73  0.42  1.23     0.2800</span></span>
+<span><span class="co">#&gt; 28       3  drought     0.79  0.47  1.37     0.4900</span></span>
+<span><span class="co">#&gt; 29       3 invasion     0.08  0.04  0.13     0.0004</span></span>
+<span><span class="co">#&gt; 39       4  drought     1.82  1.07  3.10     0.1200</span></span>
+<span><span class="co">#&gt; 40       4 invasion     0.61  0.36  1.04     0.1400</span></span>
+<span><span class="co">#&gt; 50 overall  drought     1.07  0.77  1.48     0.6900</span></span>
+<span><span class="co">#&gt; 51 overall invasion     0.40  0.28  0.55     0.0001</span></span>
 <span><span class="co"># Deviations of the flies averaged over the samplings, relative to the control</span></span>
 <span><span class="va">flies</span> <span class="op">&lt;-</span> <span class="va">e</span><span class="op">[</span><span class="va">e</span><span class="op">$</span><span class="va">response</span> <span class="op">==</span> <span class="st">"flies"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="st">"overall"</span>,</span>
 <span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"null_model"</span>, <span class="st">"relative"</span>, <span class="st">"p_value"</span>, <span class="st">"p_adjusted"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">flies</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">flies</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="va">signif</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">flies</span></span>
-<span><span class="co">#&gt;    null_model relative p_value p_adjusted</span></span>
-<span><span class="co">#&gt; 85         AD    -0.27   0.660      0.660</span></span>
-<span><span class="co">#&gt; 89         MU    -0.31   0.094      0.094</span></span>
-<span><span class="co">#&gt; 90         DO    -0.27   0.059      0.059</span></span></code></pre></div>
+<span><span class="co">#&gt;     null_model relative p_value p_adjusted</span></span>
+<span><span class="co">#&gt; 104         AD    -0.27   0.660      0.660</span></span>
+<span><span class="co">#&gt; 109         MU    -0.31   0.094      0.094</span></span>
+<span><span class="co">#&gt; 110         DO    -0.27   0.059      0.059</span></span></code></pre></div>
 <p>Invasion reduced the arthropods: averaged over the samplings, invaded
 plots held 0.4 times the total of uninvaded ones, and 0.08 times in
 summer 2015, two years after the invasion began. Drought alone had no
@@ -323,12 +328,12 @@ day 81, without measurements, are left out.</p>
 <span><span class="va">ad</span><span class="op">[</span><span class="fl">6</span><span class="op">:</span><span class="fl">7</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ad</span><span class="op">[</span><span class="fl">6</span><span class="op">:</span><span class="fl">7</span><span class="op">]</span>, <span class="va">signif</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">ad</span></span>
 <span><span class="co">#&gt;           sequence    time estimate  lower upper p_value p_adjusted</span></span>
-<span><span class="co">#&gt; 4  nutrients first       1     6381 -24184 33890    0.63       0.94</span></span>
-<span><span class="co">#&gt; 13 nutrients first      21     4176 -26101 31176    0.76       0.94</span></span>
-<span><span class="co">#&gt; 22 nutrients first overall     5279 -17999 25763    0.63       0.63</span></span>
-<span><span class="co">#&gt; 31  salinity first       1    23060  -9739 53989    0.14       0.55</span></span>
-<span><span class="co">#&gt; 40  salinity first      21     -617 -30059 25883    0.94       0.94</span></span>
-<span><span class="co">#&gt; 49  salinity first overall    11222 -12988 33452    0.32       0.63</span></span>
+<span><span class="co">#&gt; 5  nutrients first       1     6381 -24184 33890    0.63       0.94</span></span>
+<span><span class="co">#&gt; 16 nutrients first      21     4176 -26101 31176    0.76       0.94</span></span>
+<span><span class="co">#&gt; 27 nutrients first overall     5279 -17999 25763    0.63       0.63</span></span>
+<span><span class="co">#&gt; 38  salinity first       1    23060  -9739 53989    0.14       0.55</span></span>
+<span><span class="co">#&gt; 49  salinity first      21     -617 -30059 25883    0.94       0.94</span></span>
+<span><span class="co">#&gt; 60  salinity first overall    11222 -12988 33452    0.32       0.63</span></span>
 <span><span class="va">measured</span> <span class="op">&lt;-</span> <span class="va">fuggle_biofilms</span><span class="op">[</span><span class="va">fuggle_biofilms</span><span class="op">$</span><span class="va">day</span> <span class="op">&lt;</span> <span class="fl">81</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">measured</span>, <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">gross_production</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">day</span><span class="op">)</span>, <span class="va">mean</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        1    21</span></span>
@@ -419,6 +424,36 @@ contrast then follow the Welch-Satterthwaite approximation.</p>
 <span><span class="co">#&gt;  growth_rate    AD 1 AD, 8 -S, 7 +A, 8 -A</span></span>
 <span><span class="co">#&gt;  growth_rate    MU 2 +S, 7 -S, 3 +A, 9 -A</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Net deviations detected, largest first (58, first 10 shown): class, share of</span></span>
+<span><span class="co">#&gt; the draws with that class (support), (observed - expected) / reference [95%</span></span>
+<span><span class="co">#&gt; interval] and conclusion:</span></span>
+<span><span class="co">#&gt;     response                                            combination model class</span></span>
+<span><span class="co">#&gt;  growth_rate     temperature=9 + photoperiod=4 + microbiome=removed    AD    -S</span></span>
+<span><span class="co">#&gt;  growth_rate  temperature=13.5 + photoperiod=4 + microbiome=removed    AD    -S</span></span>
+<span><span class="co">#&gt;  growth_rate                  temperature=13.5 + microbiome=removed    MU    -A</span></span>
+<span><span class="co">#&gt;  growth_rate                         temperature=9 + photoperiod=24    MU    -A</span></span>
+<span><span class="co">#&gt;  growth_rate                  temperature=13.5 + microbiome=removed    MU    -S</span></span>
+<span><span class="co">#&gt;  growth_rate                  temperature=13.5 + microbiome=removed    AD    -S</span></span>
+<span><span class="co">#&gt;  growth_rate temperature=13.5 + photoperiod=24 + microbiome=removed    MU    +S</span></span>
+<span><span class="co">#&gt;  growth_rate                         temperature=9 + photoperiod=24    DO      </span></span>
+<span><span class="co">#&gt;  growth_rate                      temperature=13.5 + photoperiod=24    MU    -S</span></span>
+<span><span class="co">#&gt;  growth_rate                      temperature=13.5 + photoperiod=24    AD    -S</span></span>
+<span><span class="co">#&gt;  support             relative                         conclusion</span></span>
+<span><span class="co">#&gt;     1.00     -1 [-1.1, -0.88] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;     1.00  -0.96 [-1.1, -0.84] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;     1.00    0.94 [0.89, 0.99] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;     1.00    0.94 [0.89, 0.99] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;     1.00    -0.88 [-1, -0.77] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;     1.00 -0.86 [-0.96, -0.77] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;     1.00    0.82 [0.77, 0.87] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;             0.74 [0.72, 0.76] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;     1.00 -0.67 [-0.78, -0.58] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;     1.00 -0.66 [-0.75, -0.58] deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; No equivalence margin: the relevance of the deviations was not assessed, and</span></span>
+<span><span class="co">#&gt; 3 interaction(s) without a detected deviation are inconclusive (set `margin`</span></span>
+<span><span class="co">#&gt; in estimate_interactions()).</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:</span></span>
 <span><span class="co">#&gt;     response estimand      all</span></span>
 <span><span class="co">#&gt;  growth_rate      net 14/3/6/0</span></span>
@@ -457,9 +492,9 @@ contrast then follow the Welch-Satterthwaite approximation.</p>
 <span><span class="va">long_day</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">long_day</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, <span class="va">round</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">long_day</span></span>
 <span><span class="co">#&gt;     null_model observed expected</span></span>
-<span><span class="co">#&gt; 191         AD     0.24     0.42</span></span>
-<span><span class="co">#&gt; 195         MU     0.24     0.18</span></span>
-<span><span class="co">#&gt; 196         DO     0.24     0.10</span></span></code></pre></div>
+<span><span class="co">#&gt; 230         AD     0.24     0.42</span></span>
+<span><span class="co">#&gt; 235         MU     0.24     0.18</span></span>
+<span><span class="co">#&gt; 236         DO     0.24     0.10</span></span></code></pre></div>
 <p>One variance per combination lowers the AIC by 952 points. Almost
 every interaction deviates: 23 of the 24 net deviations under AD, and 21
 of the 21 that MU can test (the others need cells whose mean growth is
@@ -564,6 +599,28 @@ logit link, and the contrasts that need them are treated apart.</p>
 <span><span class="co">#&gt;  developed    AD 15 AD, 2 -S</span></span>
 <span><span class="co">#&gt;  developed    MU 15 AD, 2 -S</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Net deviations detected, largest first (6): class, share of the draws with</span></span>
+<span><span class="co">#&gt; that class (support), (observed - expected) / reference [95% interval] and</span></span>
+<span><span class="co">#&gt; conclusion:</span></span>
+<span><span class="co">#&gt;   response                  combination model class support            relative</span></span>
+<span><span class="co">#&gt;  developed    temperature=35 + oxygen=5    DO                             -0.87</span></span>
+<span><span class="co">#&gt;  developed    temperature=35 + oxygen=5    MU    -S                       -0.84</span></span>
+<span><span class="co">#&gt;  developed    temperature=35 + oxygen=5    AD    -S                       -0.83</span></span>
+<span><span class="co">#&gt;  developed temperature=35 + salinity=15    DO                 -0.82 [-1, -0.56]</span></span>
+<span><span class="co">#&gt;  developed temperature=35 + salinity=15    MU    -S    1.00 -0.81 [-1.2, -0.51]</span></span>
+<span><span class="co">#&gt;  developed temperature=35 + salinity=15    AD    -S    1.00 -0.81 [-1.2, -0.48]</span></span>
+<span><span class="co">#&gt;                          conclusion</span></span>
+<span><span class="co">#&gt;  deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;  deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;  deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;  deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;  deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt;  deviation (relevance not assessed)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; No equivalence margin: the relevance of the deviations was not assessed, and</span></span>
+<span><span class="co">#&gt; 39 interaction(s) without a detected deviation are inconclusive (set `margin`</span></span>
+<span><span class="co">#&gt; in estimate_interactions()).</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:</span></span>
 <span><span class="co">#&gt;   response estimand      all</span></span>
 <span><span class="co">#&gt;  developed      net 2/0/0/15</span></span>
@@ -584,13 +641,13 @@ logit link, and the contrasts that need them are treated apart.</p>
 <span><span class="va">deviating</span><span class="op">$</span><span class="va">p_adjusted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">deviating</span><span class="op">$</span><span class="va">p_adjusted</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">deviating</span></span>
 <span><span class="co">#&gt;                                       levels estimand observed expected</span></span>
-<span><span class="co">#&gt; 112  temperature=35 | salinity=34 | oxygen=5      net     0.00     0.74</span></span>
-<span><span class="co">#&gt; 139 temperature=35 | salinity=15 | oxygen=21      net     0.05     0.76</span></span>
-<span><span class="co">#&gt; 293 temperature=35 | salinity=15 | oxygen=13     pure     0.81     0.05</span></span>
+<span><span class="co">#&gt; 137  temperature=35 | salinity=34 | oxygen=5      net     0.00     0.74</span></span>
+<span><span class="co">#&gt; 170 temperature=35 | salinity=15 | oxygen=21      net     0.05     0.76</span></span>
+<span><span class="co">#&gt; 348 temperature=35 | salinity=15 | oxygen=13     pure     0.81     0.05</span></span>
 <span><span class="co">#&gt;     p_adjusted   status</span></span>
-<span><span class="co">#&gt; 112    0.00002 boundary</span></span>
-<span><span class="co">#&gt; 139    0.00170       ok</span></span>
-<span><span class="co">#&gt; 293    0.00400       ok</span></span></code></pre></div>
+<span><span class="co">#&gt; 137    0.00002 boundary</span></span>
+<span><span class="co">#&gt; 170    0.00170       ok</span></span>
+<span><span class="co">#&gt; 348    0.00400       ok</span></span></code></pre></div>
 <p>Low salinity alone (5 ppt at 30 °C and 21% oxygen) stopped the
 development of every embryo (0 of 47). A combination with only zeros can
 still be tested, from the probability of that outcome under the null
@@ -682,6 +739,10 @@ conservative (see <code><a href="../reference/estimate_interactions.html">?estim
 <span><span class="co">#&gt;  total_abundance    AD 11 AD</span></span>
 <span><span class="co">#&gt;  total_abundance    MU 11 AD</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; No equivalence margin: the relevance of the deviations was not assessed, and</span></span>
+<span><span class="co">#&gt; 56 interaction(s) without a detected deviation are inconclusive (set `margin`</span></span>
+<span><span class="co">#&gt; in estimate_interactions()).</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:</span></span>
 <span><span class="co">#&gt;         response estimand      all</span></span>
 <span><span class="co">#&gt;         copepoda      net 0/0/0/11</span></span>
@@ -693,22 +754,22 @@ conservative (see <code><a href="../reference/estimate_interactions.html">?estim
 <span><span class="va">e</span> <span class="op">&lt;-</span> <span class="va">hunn_est</span><span class="op">$</span><span class="va">estimates</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">e</span><span class="op">[</span><span class="va">e</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">estimand</span> <span class="op">==</span> <span class="st">"net"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stressors"</span>, <span class="st">"df"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                               stressors  df</span></span>
-<span><span class="co">#&gt; 4                       sediment x flow 108</span></span>
-<span><span class="co">#&gt; 13                           co2 x flow   3</span></span>
-<span><span class="co">#&gt; 22                       co2 x sediment   3</span></span>
-<span><span class="co">#&gt; 31                   temperature x flow   3</span></span>
-<span><span class="co">#&gt; 40               temperature x sediment   3</span></span>
-<span><span class="co">#&gt; 49                    temperature x co2   3</span></span>
-<span><span class="co">#&gt; 59                co2 x sediment x flow   3</span></span>
-<span><span class="co">#&gt; 67                co2 x sediment x flow  NA</span></span>
-<span><span class="co">#&gt; 72        temperature x sediment x flow   3</span></span>
-<span><span class="co">#&gt; 80        temperature x sediment x flow  NA</span></span>
-<span><span class="co">#&gt; 85             temperature x co2 x flow   3</span></span>
-<span><span class="co">#&gt; 93             temperature x co2 x flow  NA</span></span>
-<span><span class="co">#&gt; 98         temperature x co2 x sediment   3</span></span>
-<span><span class="co">#&gt; 106        temperature x co2 x sediment  NA</span></span>
-<span><span class="co">#&gt; 112 temperature x co2 x sediment x flow   3</span></span>
-<span><span class="co">#&gt; 121 temperature x co2 x sediment x flow  NA</span></span></code></pre></div>
+<span><span class="co">#&gt; 5                       sediment x flow 108</span></span>
+<span><span class="co">#&gt; 16                           co2 x flow   3</span></span>
+<span><span class="co">#&gt; 27                       co2 x sediment   3</span></span>
+<span><span class="co">#&gt; 38                   temperature x flow   3</span></span>
+<span><span class="co">#&gt; 49               temperature x sediment   3</span></span>
+<span><span class="co">#&gt; 60                    temperature x co2   3</span></span>
+<span><span class="co">#&gt; 72                co2 x sediment x flow   3</span></span>
+<span><span class="co">#&gt; 81                co2 x sediment x flow  NA</span></span>
+<span><span class="co">#&gt; 87        temperature x sediment x flow   3</span></span>
+<span><span class="co">#&gt; 96        temperature x sediment x flow  NA</span></span>
+<span><span class="co">#&gt; 102            temperature x co2 x flow   3</span></span>
+<span><span class="co">#&gt; 111            temperature x co2 x flow  NA</span></span>
+<span><span class="co">#&gt; 117        temperature x co2 x sediment   3</span></span>
+<span><span class="co">#&gt; 126        temperature x co2 x sediment  NA</span></span>
+<span><span class="co">#&gt; 133 temperature x co2 x sediment x flow   3</span></span>
+<span><span class="co">#&gt; 143 temperature x co2 x sediment x flow  NA</span></span></code></pre></div>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">hunn_invertebrates</span>, <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">copepoda</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">co2</span>, <span class="va">sediment</span><span class="op">)</span>, <span class="va">mean</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          added none</span></span>
@@ -725,9 +786,9 @@ conservative (see <code><a href="../reference/estimate_interactions.html">?estim
 <span><span class="op">}</span></span>
 <span><span class="fu">co2_sediment</span><span class="op">(</span><span class="va">hunn_est</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    null_model observed expected df p_value p_adjusted</span></span>
-<span><span class="co">#&gt; 22         AD       14     51.5  3    0.13       0.67</span></span>
-<span><span class="co">#&gt; 26         MU       14     37.5  3    0.16       0.72</span></span>
-<span><span class="co">#&gt; 27         DO       14     16.1  3    0.72       0.97</span></span>
+<span><span class="co">#&gt; 27         AD       14     51.5  3    0.13       0.67</span></span>
+<span><span class="co">#&gt; 32         MU       14     37.5  3    0.16       0.72</span></span>
+<span><span class="co">#&gt; 33         DO       14     16.1  3    0.72       0.97</span></span>
 <span><span class="co"># The same analysis with the mesocosms as independent replicates, as in the article</span></span>
 <span><span class="va">channels</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">hunn_invertebrates</span>, <span class="va">hunn_stressors</span>, <span class="va">hunn_control</span>,</span>
 <span>                            unit <span class="op">=</span> <span class="st">"channel"</span>, groups <span class="op">=</span> <span class="st">"block"</span><span class="op">)</span></span>
@@ -737,9 +798,9 @@ conservative (see <code><a href="../reference/estimate_interactions.html">?estim
 <span>                                      seed <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
 <span><span class="fu">co2_sediment</span><span class="op">(</span><span class="va">channels_est</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    null_model observed expected  df p_value p_adjusted</span></span>
-<span><span class="co">#&gt; 22         AD     13.8     54.3 111   0.018       0.19</span></span>
-<span><span class="co">#&gt; 26         MU     13.8     42.8 111   0.034       0.32</span></span>
-<span><span class="co">#&gt; 27         DO     13.8     17.8 111   0.480       0.96</span></span></code></pre></div>
+<span><span class="co">#&gt; 27         AD     13.8     54.3 111   0.018       0.19</span></span>
+<span><span class="co">#&gt; 32         MU     13.8     42.8 111   0.034       0.32</span></span>
+<span><span class="co">#&gt; 33         DO     13.8     17.7 111   0.480       0.96</span></span></code></pre></div>
 <p>No interaction deviates from any null model for either response once
 the p-values are adjusted across the 11 sets. The copepods show the
 pattern of the article, and their deviation of CO2 and sediment from AD
@@ -849,6 +910,10 @@ of water and nitrogen, 72.</p>
 <span><span class="co">#&gt;         response model     0     5     9    21    33 overall</span></span>
 <span><span class="co">#&gt;  denitrification    AD 26 AD 26 AD 26 AD 26 AD 26 AD   26 AD</span></span>
 <span><span class="co">#&gt;  denitrification    MU 26 AD 26 AD 26 AD 26 AD 26 AD   26 AD</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; No equivalence margin: the relevance of the deviations was not assessed, and</span></span>
+<span><span class="co">#&gt; 372 interaction(s) without a detected deviation are inconclusive (set</span></span>
+<span><span class="co">#&gt; `margin` in estimate_interactions()).</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:</span></span>
 <span><span class="co">#&gt;         response estimand        0        5        9       21       33  overall</span></span>

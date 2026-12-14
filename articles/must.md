@@ -4,6 +4,8 @@
 
 library(must)
 has_emmeans <- requireNamespace("emmeans", quietly = TRUE)
+has_ggplot2 <- requireNamespace("ggplot2", quietly = TRUE) &&
+  utils::packageVersion("ggplot2") >= "3.5.0"
 ```
 
 Calling a combined effect additive, synergistic or antagonistic is a
@@ -284,47 +286,47 @@ triple <- e[e$response == "total_density" & e$order == 3L & e$component == "inte
               "p_value", "p_adjusted", "status")]
 triple
 #>        time null_model estimand      estimate        lower        upper df
-#> 140       7         AD      net -1584.3928039 -3773.332977 -319.8926961 16
-#> 141       7         AD     pure   644.7171382 -1123.100163 2799.5527597 16
-#> 146       7         MU      net    -3.0019073    -5.416250   -0.5298598 16
-#> 147       7         MU     pure     1.2552274    -1.210669    3.5921941 16
-#> 153      14         AD      net  -291.2212972 -1395.583516  810.1136139 16
-#> 154      14         AD     pure  -672.0256073 -2643.776631  687.1611355 16
-#> 159      14         MU      net    -0.9067135    -3.305019    1.5636066 16
-#> 160      14         MU     pure    -0.2166525    -2.526591    2.1748717 16
-#> 166      30         AD      net   231.4838641  -638.940101 1261.0871765 16
-#> 167      30         AD     pure    24.6511477 -1083.843032 1110.7695513 16
-#> 172      30         MU      net     0.9718122    -1.472525    3.2916701 16
-#> 173      30         MU     pure     0.3535512    -2.019895    2.7604308 16
-#> 179      50         AD      net     8.4339010 -1063.035703 1204.6764574 16
-#> 180      50         AD     pure   353.4447110  -593.429209 1492.4134020 16
-#> 185      50         MU      net     0.3694890    -2.003136    2.8015817 16
-#> 186      50         MU     pure     0.8069171    -1.634400    3.1436660 16
-#> 192 overall         AD      net  -408.9240840 -1468.128198  495.5234629 16
-#> 193 overall         AD     pure    87.6968474 -1027.714254 1176.7080566 16
-#> 198 overall         MU      net    -0.6418299    -2.640329    1.3249497 16
-#> 199 overall         MU     pure     0.5497608    -1.434721    2.4811811 16
+#> 171       7         AD      net -1584.3928039 -3773.332977 -319.8926961 16
+#> 172       7         AD     pure   644.7171382 -1123.100163 2799.5527597 16
+#> 178       7         MU      net    -3.0019073    -5.416250   -0.5298598 16
+#> 179       7         MU     pure     1.2552274    -1.210669    3.5921941 16
+#> 186      14         AD      net  -291.2212972 -1395.583516  810.1136139 16
+#> 187      14         AD     pure  -672.0256073 -2643.776631  687.1611355 16
+#> 193      14         MU      net    -0.9067135    -3.305019    1.5636066 16
+#> 194      14         MU     pure    -0.2166525    -2.526591    2.1748717 16
+#> 201      30         AD      net   231.4838641  -638.940101 1261.0871765 16
+#> 202      30         AD     pure    24.6511477 -1083.843032 1110.7695513 16
+#> 208      30         MU      net     0.9718122    -1.472525    3.2916701 16
+#> 209      30         MU     pure     0.3535512    -2.019895    2.7604308 16
+#> 216      50         AD      net     8.4339010 -1063.035703 1204.6764574 16
+#> 217      50         AD     pure   353.4447110  -593.429209 1492.4134020 16
+#> 223      50         MU      net     0.3694890    -2.003136    2.8015817 16
+#> 224      50         MU     pure     0.8069171    -1.634400    3.1436660 16
+#> 231 overall         AD      net  -408.9240840 -1468.128198  495.5234629 16
+#> 232 overall         AD     pure    87.6968474 -1027.714254 1176.7080566 16
+#> 238 overall         MU      net    -0.6418299    -2.640329    1.3249497 16
+#> 239 overall         MU     pure     0.5497608    -1.434721    2.4811811 16
 #>     p_value p_adjusted status
-#> 140  0.0230  0.1840000     ok
-#> 141  0.4135  0.5600000     ok
-#> 146  0.0210  0.1680000     ok
-#> 147  0.2950  0.8245000     ok
-#> 153  0.4875  0.8770909     ok
-#> 154  0.2780  0.5600000     ok
-#> 159  0.4500  0.7403636     ok
-#> 160  0.8245  0.8245000     ok
-#> 166  0.5660  0.8770909     ok
-#> 167  0.9625  0.9625000     ok
-#> 172  0.3890  0.7403636     ok
-#> 173  0.7605  0.8245000     ok
-#> 179  0.9740  0.9935000     ok
-#> 180  0.4200  0.5600000     ok
-#> 185  0.7585  0.8668571     ok
-#> 186  0.5025  0.8245000     ok
-#> 192  0.3020  0.3825000     ok
-#> 193  0.8480  0.8480000     ok
-#> 198  0.5130  0.5130000     ok
-#> 199  0.5805  0.5805000     ok
+#> 171  0.0230  0.1840000     ok
+#> 172  0.4135  0.5600000     ok
+#> 178  0.0210  0.1680000     ok
+#> 179  0.2950  0.8245000     ok
+#> 186  0.4875  0.8770909     ok
+#> 187  0.2780  0.5600000     ok
+#> 193  0.4500  0.7403636     ok
+#> 194  0.8245  0.8245000     ok
+#> 201  0.5660  0.8770909     ok
+#> 202  0.9625  0.9625000     ok
+#> 208  0.3890  0.7403636     ok
+#> 209  0.7605  0.8245000     ok
+#> 216  0.9740  0.9935000     ok
+#> 217  0.4200  0.5600000     ok
+#> 223  0.7585  0.8668571     ok
+#> 224  0.5025  0.8245000     ok
+#> 231  0.3020  0.3825000     ok
+#> 232  0.8480  0.8480000     ok
+#> 238  0.5130  0.5130000     ok
+#> 239  0.5805  0.5805000     ok
 ```
 
 On day 7 the net deviation of the three stressors is negative under AD
@@ -340,20 +342,20 @@ pairs7 <- e[e$response == "total_density" & e$time == "7" & e$order == 2L &
               e$component == "interaction" & e$null_model != "DO",
             c("stressors", "null_model", "estimate", "lower", "upper", "p_adjusted")]
 pairs7
-#>                  stressors null_model      estimate        lower        upper
-#> 4    herbicide x nutrients         AD  2.007259e+02 -1163.000647 1755.7992896
-#> 8    herbicide x nutrients         MU  1.796003e-02    -1.738837    1.7303797
-#> 49 insecticide x nutrients         AD -1.502493e+03 -3597.879520 -479.7616286
-#> 53 insecticide x nutrients         MU -2.873597e+00    -4.616498   -1.0803669
-#> 94 insecticide x herbicide         AD -9.273429e+02 -2796.992011  133.6516840
-#> 98 insecticide x herbicide         MU -1.401498e+00    -3.128813    0.3860525
-#>    p_adjusted
-#> 4   0.8916923
-#> 8   0.9820000
-#> 49  0.0960000
-#> 53  0.0720000
-#> 94  0.4640000
-#> 98  0.5893333
+#>                   stressors null_model      estimate        lower        upper
+#> 5     herbicide x nutrients         AD  2.007259e+02 -1163.000647 1755.7992896
+#> 10    herbicide x nutrients         MU  1.796003e-02    -1.738837    1.7303797
+#> 60  insecticide x nutrients         AD -1.502493e+03 -3597.879520 -479.7616286
+#> 65  insecticide x nutrients         MU -2.873597e+00    -4.616498   -1.0803669
+#> 115 insecticide x herbicide         AD -9.273429e+02 -2796.992011  133.6516840
+#> 120 insecticide x herbicide         MU -1.401498e+00    -3.128813    0.3860525
+#>     p_adjusted
+#> 5    0.8916923
+#> 10   0.9820000
+#> 60   0.0960000
+#> 65   0.0720000
+#> 115  0.4640000
+#> 120  0.5893333
 summary(est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
 #> Deviating / tested interactions by sampling time:
@@ -383,6 +385,10 @@ summary(est)
 #>        daphnia    AD 1 AD      1 AD 1 AD        
 #>        daphnia    MU 1 AD      1 AD 1 AD        
 #> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 119 interaction(s) without a detected deviation are inconclusive (set
+#> `margin` in estimate_interactions()).
+#> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>       response estimand       7      14      30      50 overall
 #>  total_density      net 0/0/0/4 0/0/0/4 0/0/0/4 0/0/0/4 0/0/0/4
@@ -406,27 +412,40 @@ table(cls$class, cls$order, useNA = "ifany")
 #>   AD   66 20
 #>   <NA> 69 25
 cls[cls$response == "total_density" & cls$time == "7" & cls$null_model == "AD",
-    c("stressors", "pattern", "class", "borderline")]
-#>                              stressors
-#> 1                herbicide x nutrients
-#> 16             insecticide x nutrients
-#> 31             insecticide x herbicide
-#> 46 insecticide x herbicide x nutrients
-#>                                            pattern class borderline
-#> 1                                  a 0 | b 0 | i 0    AD      FALSE
-#> 16                                 a 0 | b 0 | i 0    AD       TRUE
-#> 31                                 a 0 | b 0 | i 0    AD      FALSE
-#> 46 insecticide 0 | herbicide 0 | nutrients 0 | i 0    AD      FALSE
+    c("stressors", "class", "relative", "relative_lower", "relative_upper", "conclusion")]
+#>                              stressors class   relative relative_lower
+#> 1                herbicide x nutrients    AD  0.6680148      -4.984395
+#> 16             insecticide x nutrients    AD -5.0002887     -17.722614
+#> 31             insecticide x herbicide    AD -3.0861924     -12.988694
+#> 46 insecticide x herbicide x nutrients    AD -5.2728510     -19.767826
+#>    relative_upper   conclusion
+#> 1       6.1320667 inconclusive
+#> 16     -0.9127358 inconclusive
+#> 31      0.2913422 inconclusive
+#> 46     -0.5846799 inconclusive
 ```
 
 With the correction for small samples and the adjustment for multiple
 tests, no interaction of this experiment deviates clearly from the null
-models. [`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows
-how each interaction arises: the effect of each stressor alone, the
-combined effect expected under the null model (the observed combined
-effect minus the net interaction), the combined effect observed and the
-interaction, with its class at the right. On day 7, under AD, the first
-null model:
+models. A class never comes alone: `relative` is the size of the
+deviation, (observed − expected) / reference, with its interval, and
+`conclusion` what it supports. Without an equivalence margin, an
+interaction without a detected deviation is `"inconclusive"`, not
+additive: here the intervals of the relative deviations span several
+times the density of the reference (the insecticide alone raised it far
+above), so three mesocosms per combination cannot show that the
+stressors combine as the null model predicts (see “Additive, or only not
+detected?”). The intervals are not adjusted for the number of sets and
+times, so one can exclude zero while the adjusted test does not detect a
+deviation. For a detected deviation, `class_support` gives the share of
+the simulation draws that yield the same class, which shows whether the
+label rests on a comparison of uncertain estimates.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows how each
+interaction arises: the effect of each stressor alone, the combined
+effect that the null model expects from them (with its interval, from
+the same simulations as the other estimates), the combined effect
+observed and the interaction (the difference between the last two), with
+its class at the right. On day 7, under AD, the first null model:
 
 ``` r
 
@@ -453,6 +472,36 @@ plot(est, response = "total_density", type = "models", time = "7")
 which suits many sets and times (`group_by` writes what they share as
 headers), and `type = "time"` follows each set over the sampling times.
 
+With ggplot2 installed,
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+draws the same plots as ggplot objects, which can be modified, combined
+and saved with the tools of ggplot2, with the legends at the bottom.
+Several responses, sets or sampling times become panels of one figure,
+each response with its own axis:
+
+``` r
+
+ggplot2::autoplot(est, type = "interactions", response = c("total_density", "cyclopoida"),
+                  time = "7")
+```
+
+![](must_files/figure-html/example-autoplot-1.png)
+
+``` r
+
+ggplot2::autoplot(est, type = "time", response = "total_density", null_model = "MU",
+                  set_id = c("S01", "S02", "S03"))
+```
+
+![](must_files/figure-html/example-autoplot-2.png)
+
+The colours are those of
+[`must_palette()`](https://pabloamadorc.github.io/must/reference/must_palette.md),
+which returns them for other figures; `palette` (or the option
+`must.palette`) gives every plot another palette, such as `"viridis"` or
+any other of
+[`grDevices::hcl.colors()`](https://rdrr.io/r/grDevices/palettes.html).
+
 ### 6. Methods and decisions
 
 [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
@@ -471,13 +520,13 @@ report <- report_interactions(est, classes = cls)
 cat(report$methods, sep = "\n\n")
 #> The experiment combined 3 stressors, insecticide (absent and chlorpyrifos, with absent as control), herbicide (absent and diuron, with absent as control) and nutrients (ambient and added, with ambient as control), in a full factorial design (8 treatment combinations), with 3 experimental units (mesocosm) per combination, sampled at 4 times (day 7, 14, 30 and 50). The design identified 4 contrast sets: 3 pairwise interactions and 1 three-way interaction, with the stressors outside each set at their control.
 #> 
-#> The analysis was run with the R package must 0.3.0 (Amador Crespo & Rico 2026) in R 4.6.2 (R Core Team 2026). Each response (total_density, cyclopoida and daphnia) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of each response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link), for total_density; Gaussian (identity link), Gaussian (log link) and Tweedie (log link), for cyclopoida and daphnia): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The models selected were Gamma (log link) for total_density; Tweedie (log link) for cyclopoida and daphnia. The means of the treatment combinations with only zeros (6 for daphnia) were fixed at the boundary of the link function; a contrast that compares such a combination with its expectation was tested from the probability of observing only zeros under that expectation, and contrasts that need such a combination to compute it were not estimated. For the inference, the selected models were refitted by restricted maximum likelihood (REML).
+#> The analysis was run with the R package must 0.4.0.9000 (Amador Crespo & Rico 2026) in R 4.6.2 (R Core Team 2026). Each response (total_density, cyclopoida and daphnia) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of each response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link), for total_density; Gaussian (identity link), Gaussian (log link) and Tweedie (log link), for cyclopoida and daphnia): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The models selected were Gamma (log link) for total_density; Tweedie (log link) for cyclopoida and daphnia. The means of the treatment combinations with only zeros (6 for daphnia) were fixed at the boundary of the link function; a contrast that compares such a combination with its expectation was tested from the probability of observing only zeros under that expectation, and contrasts that need such a combination to compute it were not estimated. For the inference, the selected models were refitted by restricted maximum likelihood (REML).
 #> 
 #> Each interaction was tested against simple addition (AD), the multiplicative model (MU) and dominance (DO). The null models were chosen with the guidelines of Schäfer & Piggott (2018), in which must adds two conditions: concentration addition requires that the stressors alone act in the same direction, and stress addition that none of them increases the response. The authors stated that the stressors do not act similarly, one of them acts specifically on physiology, the effect is not mortality and the stressor-effect relationships are not known. They did not state whether the distribution of sensitivities is known or how the sensitivities are correlated. The criteria that depend on the effects of the stressors alone (whether one effect reaches 90% of the effect limit, whether their sum exceeds the limit, whether a stressor alone increases the response and whether two act in opposite directions) were evaluated from the effects estimated by the models in each contrast set and sampling time, with 95% intervals; a criterion was not known when the interval spanned its threshold. Each criterion that was not known (or that differed among contrast sets) took each of its values, and every null model reached was kept.
 #> 
 #> Following Madge Pimentel et al. (2025), each interaction was computed from the means predicted by the models with the random effects at zero (post-estimation inference), as the deviation of the combination of stressors from the expectation of the null model, as a difference on the scale of the response (AD and DO) and as a difference on the log scale (MU). For sets of three or more stressors, both the net deviation from the single effects and the pure highest-order interaction (under AD and MU) were estimated. Dominance is defined for two stressors only. Uncertainty was obtained from 4,000 draws of the fixed effects from their estimated distribution (Krinsky & Robb 1986), which gave percentile intervals and two-sided p-values. To correct for small samples, the covariance came from the REML refit and the distributions were t, with the degrees of freedom given by the replication of the experimental units (16). Intervals were computed at the 95% level, and p-values were adjusted for the false discovery rate (Benjamini & Hochberg 1995) within each response, null model and estimate, across contrast sets and sampling times; effects averaged over the sampling times were tested and adjusted separately. Random numbers were generated with seed 2021.
 #> 
-#> Interactions were classified with the directional scheme of Piggott et al. (2015): each single, combined and interaction effect was coded as positive, negative or not significant from its adjusted p-value (alpha = 0.05), and each net interaction was classed as additive (no deviation detected), as a positive or negative synergism or as a positive or negative antagonism (their Table 1). Dominance, which does not predict the combination from the single effects, was not classified. For three or more stressors, the same rules were applied to the net deviation and the single effects of all the stressors of the set; pure interactions were not classified.
+#> Interactions were classified with the directional scheme of Piggott et al. (2015): each single, combined and interaction effect was coded as positive, negative or not significant from its adjusted p-value (alpha = 0.05), and each net interaction was classed as additive (no deviation detected), as a positive or negative synergism or as a positive or negative antagonism (their Table 1). Under MU, the classes compare the combination with the expectation of that null model rather than with the sum of the single effects, an adaptation of the scheme, which was defined for simple addition. Dominance, which does not predict the combination from the single effects, was not classified. For three or more stressors, the same rules were applied to the net deviation and the single effects of all the stressors of the set; pure interactions were not classified. Each class was reported with the magnitude of the net deviation, relative to the response of the reference combination, (observed - expected) / reference, and its 95% interval. No equivalence margin was set: the relevance of the deviations was not assessed, and interactions without a detected deviation were deemed inconclusive rather than additive (Burgess et al. 2022).
 ```
 
 The table of decisions gives, for every argument, the value used, its
@@ -593,16 +642,16 @@ eq <- estimate_interactions(tank_fit, null_models = c("AD", "MU"), n_sim = 4000,
 eq$estimates[eq$estimates$component == "interaction",
              c("null_model", "relative", "relative_lower", "relative_upper", "p_adjusted",
                "p_equivalence_adjusted")]
-#>   null_model     relative relative_lower relative_upper p_adjusted
-#> 4         AD 0.0609390609    -0.05411084     0.16638163      0.276
-#> 8         MU 0.0007594803    -0.08749538     0.07863754      0.986
-#>   p_equivalence_adjusted
-#> 4              0.2351589
-#> 8              0.0144178
-classify_interactions(eq)[, c("null_model", "class", "verdict")]
-#>   null_model class      verdict
-#> 1         AD    AD inconclusive
-#> 2         MU    AD   equivalent
+#>    null_model     relative relative_lower relative_upper p_adjusted
+#> 5          AD 0.0609394905    -0.04950192     0.16357433     0.2690
+#> 10         MU 0.0007600062    -0.08431417     0.07754135     0.9855
+#>    p_equivalence_adjusted
+#> 5              0.23280075
+#> 10             0.01139509
+classify_interactions(eq)[, c("null_model", "class", "verdict", "conclusion")]
+#>   null_model class      verdict   conclusion
+#> 1         AD    AD inconclusive inconclusive
+#> 2         MU    AD   equivalent   equivalent
 ```
 
 Both null models give the class AD, but only the multiplicative one is
@@ -625,10 +674,16 @@ table(classify_interactions(eq_zoo)$verdict, useNA = "ifany")
 
 The margin has no default: which deviation is negligible depends on the
 response and on the question, and has to be fixed before the results are
-seen. Equivalence also needs replication: in simulated 2 x 2 experiments
-with four units per combination, a margin of ±10% was never reached. The
-test kept its nominal error for Gaussian responses, survival and
-overdispersed counts analysed with a quasi-Poisson
+seen, as the smallest interaction of interest of Burgess et al. (2022),
+who show that experiments with fewer than six replicates per combination
+detect only large deviations. Without a margin, `conclusion` in
+[`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md)
+calls an interaction without a detected deviation `"inconclusive"` and a
+detected one `"deviation (relevance not assessed)"`. Equivalence also
+needs replication: in simulated 2 x 2 experiments with four units per
+combination, a margin of ±10% was never reached. The test kept its
+nominal error for Gaussian responses, survival and overdispersed counts
+analysed with a quasi-Poisson
 [`glm()`](https://rdrr.io/r/stats/glm.html) or with the negative
 binomial of
 [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md).
@@ -640,6 +695,11 @@ uses the Poisson only when the negative binomial does not converge), and
 with [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) (10%;
 see “Equivalence” in
 [`?estimate_interactions`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)).
+For the same reason
+[`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)
+uses the binomial only when the beta-binomial does not converge: with
+overdispersed survival, choosing between them by AIC gave false
+equivalences or deviations in up to 10% of the experiments.
 
 ## Few replicates: the small-sample correction
 
@@ -703,6 +763,224 @@ binomial models without random effects have no variance to estimate and
 keep the normal distribution. `correction = "none"` gives the asymptotic
 procedure, for comparison with published analyses.
 
+The correction is exact only for Gaussian responses without random
+effects; for the other families it is an approximation, and every
+interval is conditional on the distribution that
+[`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)
+selected, with the dispersion and the variances of the random effects
+fixed at their estimates. `workflow_calibration.R`, installed with the
+package, checks the whole procedure: it simulates 2 x 2 factorials with
+three or six units per combination, for counts, sparse counts, Gamma
+responses and survival, and analyses each experiment as above, from the
+choice of the distribution to the tests. Under the null model that
+generated the data, the tests rejected it in 0.6–10% of the experiments
+at the 5% level, and the intervals covered the true interaction in
+90–99% of them: at most 6% for DO, SAM and survival, but more for AD
+with the continuous responses (9–10%) and, with six units, for AD, MU
+and BL with counts (6.5–8.5%). With three samplings of the same units
+the tests rejected in 0–6%. Treat p-values near 0.05 accordingly, and
+rerun the script with the design, family and replication of a planned
+experiment. The rates of every scenario are installed with it; averaged
+over the numbers of units and the sizes of the effects:
+
+``` r
+
+calibration <- read.csv(system.file("simulations", "workflow_calibration.csv",
+                                    package = "must"))
+own <- calibration[calibration$block == "single sampling" & calibration$deviation == 0 &
+                     calibration$null_model == calibration$truth, ]
+aggregate(cbind(detected, coverage) ~ null_model + response, data = own, FUN = mean)
+#>    null_model      response   detected  coverage
+#> 1          AD    continuous 0.09500000 0.9050000
+#> 2          DO    continuous 0.04000000 0.9600000
+#> 3          MU    continuous 0.05750000 0.9425000
+#> 4         SAM    continuous 0.05187395 0.9481260
+#> 5          AD        counts 0.05250000 0.9475000
+#> 6          DO        counts 0.02750000 0.9725000
+#> 7          MU        counts 0.06500000 0.9350000
+#> 8         SAM        counts 0.01306376 0.9868080
+#> 9          AD sparse_counts 0.05015306 0.9495213
+#> 10         DO sparse_counts 0.03750000 0.9598469
+#> 11         MU sparse_counts 0.05500000 0.9447964
+#> 12        SAM sparse_counts 0.04117735 0.9555359
+#> 13         AD      survival 0.03000000 0.9675000
+#> 14         DO      survival 0.04250000 0.9575000
+#> 15         MU      survival 0.03000000 0.9650000
+#> 16        SAM      survival 0.04288504 0.9491644
+```
+
+## Planning an experiment: power and type I error
+
+How many replicates does a design need, and which combinations should it
+include?
+[`simulate_design()`](https://pabloamadorc.github.io/must/reference/simulate_design.md)
+answers before the experiment. It simulates experiments with the
+treatment combinations and replication of a planned design, from effects
+of the stressors alone that you set, and analyses each one with
+[`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)
+and
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md),
+as the real data would be. The effects are relative to the control mean
+(0.6 is 40% less); `truth` is the null model by which they combine in
+the simulated data, and each value of `deviation` is a scenario in which
+every combination deviates from it by that share of the control mean, on
+the scale of the relative deviation and of `margin`. Here, four jars per
+combination of a biomass with a coefficient of variation of 20%, under
+the multiplicative null model:
+
+``` r
+
+plan <- expand.grid(salinity = c("ambient", "high"), warming = c("no", "yes"),
+                    replicate = 1:4, stringsAsFactors = FALSE)
+plan$jar <- seq_len(nrow(plan))
+plan_design <- describe_design(plan, c("salinity", "warming"),
+  control = c(salinity = "ambient", warming = "no"), unit = "jar")
+rates <- simulate_design(plan, plan_design, control_mean = 10,
+  effects = list(salinity = c(high = 0.6), warming = c(yes = 0.8)),
+  family = "gamma", parameters = list(cv = 0.2), deviation = c(0, -0.2),
+  null_models = c("MU", "AD"), families = list(gamma = Gamma("log")),
+  n_experiments = 20, seed = 1, quiet = TRUE)
+rates
+#> <must_simulation> 20 experiments per scenario (seed 1)
+#> Design: 4 treatment combinations, 16 units
+#> Simulated: gamma (cv = 0.2), control mean 10; stressors alone combine as MU
+#> Deviation of the combinations (share of the control mean): 0, -0.2
+#> Analysis: Gamma; null models MU, AD; detected when the adjusted p < 0.05
+#> 
+#>  deviation null_model set  true         rate detected mc_se  n
+#>          0         MU S01     0 type I error    0.000 0.000 20
+#>          0         AD S01  0.08        power    0.000 0.000 20
+#>       -0.2         MU S01  -0.2        power    0.800 0.089 20
+#>       -0.2         AD S01 -0.12        power    0.050 0.049 20
+#> 
+#> Sets: S01 = salinity=high + warming=yes
+#> true: the relative deviation that the true means give under each null model.
+```
+
+Each row is the share of the experiments in which the interaction was
+detected (adjusted p-value below `alpha`), with its Monte Carlo standard
+error. Whether that share is a type I error or a power depends on the
+true interaction under the null model analysed, which `true` gives from
+the true means: data that follow the multiplicative model have no MU
+interaction (type I error) but do have an AD one, because the
+multiplicative expectation is not the additive one. Twenty experiments
+per scenario only show the output; use 200 or more (the default) for
+rates to compare. To compare designs, simulate each one with the same
+effects, for example in a loop over the number of replicates:
+
+``` r
+
+by_replicates <- lapply(c(4, 6, 8), function(n) {
+  plan <- expand.grid(salinity = c("ambient", "high"), warming = c("no", "yes"),
+                      replicate = seq_len(n), stringsAsFactors = FALSE)
+  plan$jar <- seq_len(nrow(plan))
+  plan_design <- describe_design(plan, c("salinity", "warming"),
+    control = c(salinity = "ambient", warming = "no"), unit = "jar")
+  sim <- simulate_design(plan, plan_design, control_mean = 10,
+    effects = list(salinity = c(high = 0.6), warming = c(yes = 0.8)),
+    family = "gamma", parameters = list(cv = 0.2), deviation = c(0, -0.2),
+    null_models = "MU", families = list(gamma = Gamma("log")), seed = 1)
+  cbind(replicates = n, sim$results[, c("deviation", "quantity", "detected")])
+})
+do.call(rbind, by_replicates)
+```
+
+Interactions need far more replication than effects of single stressors.
+In 2 x 2 experiments with Gaussian responses whose standard deviation
+was 10% of the control mean, analysed under AD (300 simulated
+experiments per design), a combination 25% of the control away from the
+additive expectation was detected in 66% of the experiments with four
+replicates, 84% with six and 94% with eight, as the exact t test
+predicts (63%, 83% and 93%); one 15% away, in 30%, 42% and 55%.
+
+With a `margin`, the shares of the four verdicts tell how often an
+experiment would show equivalence;
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the share
+of detections against the deviation, a power curve for each null model.
+Effects given as functions of the dose
+(`function(x) 1 / (1 + (x / 10)^2)`) give the effect at any dose, which
+concentration addition needs as `truth` and ray designs need for the
+mixtures whose doses were not tested alone.
+
+Designs with sampling times are simulated as well, and each time after
+the baseline gets its rates, as does the average over times
+(`"overall"`). The control mean and the effects may change with the
+sampling time or the `by` group: give a data frame with the time or
+group column, such as
+`data.frame(day = c(7, 21), control_mean = c(10, 14))` or, for one
+stressor,
+`data.frame(level = "high", day = c(7, 21), effect = c(0.8, 0.5))`, or a
+function of the dose with an argument named after that column. Before
+its baseline times a stressor has no effect. With repeated samplings of
+the same units, `random_sd` gives how much the units differ and
+`time_correlation` how much those differences persist from one time to
+the next. By default every combination of two or more stressors deviates
+by the same share of the control mean; `deviation_weights` says which
+combinations, times or groups deviate and by how much, for instance
+`data.frame(salinity = "high", warming = "yes", nutrients = "added", weight = 1)`
+for a deviation of the three-stressor combination alone, which is then
+the pure interaction. For a response whose increase means sensitivity,
+such as dead individuals, `sensitivity = TRUE` simulates it from the
+null models of its complement (survival), so `control_mean`, `effects`
+and `deviation` describe survival, and analyses it with `sensitivity` in
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md).
+Each experiment is a model fit and its estimates, a fraction of a second
+for a 2 x 2 design; `cores` analyses batches of experiments in parallel
+R processes, with the same results.
+
+## Testing by resampling the units
+
+For AD and MU there is a second way of testing the net interaction,
+which does not rely on the distribution of the estimates. With
+`inference = "resampling"` a generalised linear model of the
+distribution that
+[`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)
+selected is fitted twice to the samples of the reference, of each
+stressor alone and of the combination: with one mean per combination,
+and under the null model, the effects of the stressors adding up on the
+response scale (AD, an identity link, with means that cannot be
+negative) or on the log scale (MU, a log link). The drop in deviance is
+compared with its distribution in resamples of whole experimental units
+generated under the null model, the PIT-trap of Warton et al. (2017).
+The estimates and intervals stay those of the post-estimation inference:
+
+``` r
+
+net_tests <- function(x) {
+  e <- x$estimates
+  e[e$component == "interaction",
+    c("null_model", "estimate", "lower", "upper", "p_value", "inference")]
+}
+rbind(
+  net_tests(estimate_interactions(small_fit, null_models = c("AD", "MU"), n_sim = 20000,
+                                  seed = 1)),
+  net_tests(estimate_interactions(small_fit, null_models = c("AD", "MU"),
+                                  inference = "resampling", n_sim = 20000, n_boot = 1999,
+                                  seed = 1))
+)
+#>     null_model   estimate      lower       upper p_value  inference
+#> 5           AD -1.1000000 -3.2364039  1.01369345  0.2674 simulation
+#> 10          MU -0.3613761 -0.7413924 -0.02157145  0.0397 simulation
+#> 51          AD -1.1000000 -3.2364039  1.01369345  0.2585 resampling
+#> 101         MU -0.3613761 -0.7413924 -0.02157145  0.0405 resampling
+```
+
+Madge Pimentel et al. (2025) advise against fitting identity and log
+links to distributions bounded at zero, because the fits fail and their
+intervals are biased; here the means are fitted within their bounds and
+no interval comes from these models. In simulated 2 x 2 experiments with
+four units per combination (negative binomial counts, Tweedie densities,
+gamma and Gaussian responses), the resampling tests rejected a true null
+model in 3–6% of the experiments and the post-estimation tests in 3–7%,
+and both detected the other null model about as often. A combination
+without any individual is tested like any other (the post-estimation
+inference needs a test of its own, `status = "boundary"`), and when AD
+expects a negative mean for the combination the null model is fitted at
+zero, so that its absence is a deviation. DO, BL, SAM and CA have no
+link function and are not tested this way; proportions, and sets with a
+stressor applied to whole groups of units, keep the post-estimation test
+(note `"resampling_not_available"`).
+
 ## Interactions in the presence of other stressors
 
 By default each interaction is estimated with the stressors outside the
@@ -729,7 +1007,8 @@ design_all$sets[, c("set_id", "stressors", "background")]
 
 ## When an increase means sensitivity
 
-MU and DO describe mechanisms (independent action, dominance of the
+MU and DO describe mechanisms (effects that multiply, as the
+probabilities of surviving each stressor do, and the dominance of the
 strongest stressor) only when an increase in the response means
 tolerance: survival rather than mortality, abundance rather than damage.
 For responses measured the other way, give their names in `sensitivity`:
@@ -755,10 +1034,10 @@ mortality <- estimate_interactions(jar_fit, null_models = c("AD", "MU", "DO"), n
                                    seed = 1, sensitivity = "dead")
 mortality$estimates[mortality$estimates$component == "interaction",
                     c("null_model", "estimate", "lower", "upper", "p_value", "note")]
-#>   null_model  estimate      lower      upper p_value       note
-#> 4         AD -0.500000 -0.6910995 -0.2712554 0.00025 complement
-#> 8         MU -1.828127 -2.7197856 -1.0132270 0.00025 complement
-#> 9         DO -0.600000 -0.7131528 -0.4260601 0.00025 complement
+#>    null_model  estimate      lower      upper p_value       note
+#> 5          AD -0.500000 -0.6910995 -0.2712554 0.00025 complement
+#> 10         MU -1.828127 -2.7197856 -1.0132270 0.00025 complement
+#> 11         DO -0.600000 -0.7131528 -0.4260601 0.00025 complement
 ```
 
 ## What a design can and cannot identify
@@ -787,14 +1066,16 @@ ray_design
 #> Stressors (control): fungicide (0), insecticide (0)
 #> Unit: mesocosm | Time: none | By: none | Groups: none
 #> Contrast sets: 3 candidate(s), 3 identifiable
+#> Rays: 1 fixed-ratio mixture(s) of fungicide:insecticide (50:50)
 #> Checks:
 #>   info     Experimental unit: 'mesocosm' (30 units, each in a single
 #>            treatment combination).
 #>   info     Units per treatment combination: 3.
-#>   info     6 of the 16 combinations of the observed levels are absent
-#>            ('fungicide=2 + insecticide=20', 'fungicide=2 +
-#>            insecticide=200', 'fungicide=20 + insecticide=2' and 3 more).
-#>            Interactions that need them are not identifiable (see `sets`).
+#>   info     The mixtures form 1 fixed-ratio ray of fungicide:insecticide
+#>            (50:50), each at 3 doses: a ray design, in which most
+#>            combinations of the levels are not part of the design (6 of the
+#>            16 combinations are absent). Every mixture has each stressor
+#>            tested alone at its dose: all null models apply.
 #>   info     Identifiable contrast sets (net deviation): 3 with 2 stressors.
 #>   info     3 identifiable set(s) share cells (one cell is used by up to 3
 #>            sets, typically the control): their estimates are correlated,
@@ -943,11 +1224,11 @@ stream_est <- estimate_interactions(stream_fit, null_models = "AD",
 int <- stream_est$estimates[stream_est$estimates$component == "interaction", ]
 int[, c("stressors", "estimand", "estimate", "lower", "upper")]
 #>                    stressors estimand estimate       lower      upper
-#> 4            sediment x flow      net      0.5 -0.92614184  1.9261418
-#> 8             nitrate x flow      net     -1.0 -2.42614184  0.4261418
-#> 12        nitrate x sediment      net      1.5  0.07385816  2.9261418
-#> 17 nitrate x sediment x flow      net     -1.5 -3.51686913  0.5168691
-#> 18 nitrate x sediment x flow     pure     -2.5 -4.51686913 -0.4831309
+#> 5            sediment x flow      net      0.5 -0.92614184  1.9261418
+#> 10            nitrate x flow      net     -1.0 -2.42614184  0.4261418
+#> 15        nitrate x sediment      net      1.5  0.07385816  2.9261418
+#> 21 nitrate x sediment x flow      net     -1.5 -3.51686913  0.5168691
+#> 22 nitrate x sediment x flow     pure     -2.5 -4.51686913 -0.4831309
 ```
 
 The net deviation of the triple equals its pure interaction plus the
@@ -976,15 +1257,15 @@ b[b$component == "interaction" & b$order == 3L,
   c("null_model", "estimand", "estimate", "lower", "upper", "p_value", "rescaled",
     "rescaled_class")]
 #>    null_model estimand   estimate      lower       upper p_value   rescaled
-#> 29         MU      net -0.2534175 -0.3868353 -0.12238921  0.0005         NA
-#> 30         MU     pure -0.2356213 -0.3735154 -0.09740633  0.0015         NA
-#> 35         BL      net -0.1370000 -0.2199437 -0.06367197  0.0005 -0.2238562
-#> 36         BL     pure -0.1297500 -0.2064398 -0.04819120  0.0035 -0.2145515
+#> 36         MU      net -0.2534175 -0.3868353 -0.12238921  0.0005         NA
+#> 37         MU     pure -0.2356213 -0.3735154 -0.09740633  0.0015         NA
+#> 43         BL      net -0.1370000 -0.2199437 -0.06367197  0.0005 -0.2238562
+#> 44         BL     pure -0.1297500 -0.2064398 -0.04819120  0.0035 -0.2145515
 #>    rescaled_class
-#> 29           <NA>
-#> 30           <NA>
-#> 35       additive
-#> 36       additive
+#> 36           <NA>
+#> 37           <NA>
+#> 43       additive
+#> 44       additive
 ```
 
 The net BL interaction tests the same hypothesis as the net MU
@@ -1020,8 +1301,9 @@ stressor alone with the same effect, add up to one (Loewe 1953; Tang et
 al. 2015). CA needs the dose-response curve of each stressor, so it
 needs at least two doses of each stressor tested alone, with numeric
 levels; in two-level factorials it is `not_defined`. must fits a
-two-parameter log-logistic curve to the responses at those doses,
-relative to the control, and refits it in each simulation draw.
+dose-response curve to the responses at those doses, relative to the
+control (by default a two-parameter log-logistic; see `curve`), and
+refits it in each simulation draw.
 
 In this ray design, survivors out of 20 animals per jar were generated
 so that the two pesticides follow concentration addition exactly:
@@ -1051,25 +1333,25 @@ m <- mix$estimates
 m[m$component == "interaction",
   c("levels", "null_model", "estimate", "lower", "upper", "p_adjusted")]
 #>                           levels null_model      estimate       lower
-#> 4    fungicide=5 | insecticide=1         BL -0.0664813021 -0.22958397
-#> 8    fungicide=5 | insecticide=1        SAM  0.0591415038 -0.16612942
-#> 12   fungicide=5 | insecticide=1         CA -0.0010319240 -0.11463724
-#> 16  fungicide=20 | insecticide=4         BL -0.0680426934 -0.23211822
-#> 20  fungicide=20 | insecticide=4        SAM  0.3426774217  0.20093009
-#> 24  fungicide=20 | insecticide=4         CA  0.0004280039 -0.12958529
-#> 28 fungicide=80 | insecticide=16         BL  0.0283938386 -0.01355510
-#> 32 fungicide=80 | insecticide=16        SAM  0.0526320269  0.01948737
-#> 36 fungicide=80 | insecticide=16         CA  0.0015965112 -0.05030239
+#> 5    fungicide=5 | insecticide=1         BL -0.0664813021 -0.22958397
+#> 10   fungicide=5 | insecticide=1        SAM  0.0591415038 -0.16612942
+#> 15   fungicide=5 | insecticide=1         CA -0.0010319240 -0.11463724
+#> 20  fungicide=20 | insecticide=4         BL -0.0680426934 -0.23211822
+#> 25  fungicide=20 | insecticide=4        SAM  0.3426774217  0.20093009
+#> 30  fungicide=20 | insecticide=4         CA  0.0004280039 -0.12958529
+#> 35 fungicide=80 | insecticide=16         BL  0.0283938386 -0.01355510
+#> 40 fungicide=80 | insecticide=16        SAM  0.0526320269  0.01948737
+#> 45 fungicide=80 | insecticide=16         CA  0.0015965112 -0.05030239
 #>         upper p_adjusted
-#> 4  0.07088187    0.37850
-#> 8  0.35553938    0.84150
-#> 12 0.10348662    0.98500
-#> 16 0.08589054    0.37850
-#> 20 0.46049045    0.00150
-#> 24 0.13306726    0.98500
-#> 28 0.10618724    0.37850
-#> 32 0.13336801    0.00075
-#> 36 0.08461208    0.98500
+#> 5  0.07088187    0.37850
+#> 10 0.35553938    0.84150
+#> 15 0.10348662    0.98500
+#> 20 0.08589054    0.37850
+#> 25 0.46049045    0.00150
+#> 30 0.13306726    0.98500
+#> 35 0.10618724    0.37850
+#> 40 0.13336801    0.00075
+#> 45 0.08461208    0.98500
 ```
 
 The same mixtures are additive under CA, show no clear deviation from
@@ -1096,9 +1378,362 @@ flags them. An interaction that every plausible null model flags with
 the same sign (`"robust"`) does not depend on that choice; one that only
 some of them flag, or that they flag in opposite directions
 (`"conflicting"`), needs the mechanistic hypothesis to be interpreted.
-With two or more null models,
+With a `margin` in
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md),
+[`compare_null_models()`](https://pabloamadorc.github.io/must/reference/compare_null_models.md)
+also says whether each interaction is within the margin under every null
+model compared (`equivalence = "robust"`): the conclusion of additivity,
+or of a negligible interaction, does not depend on the null model
+either. With two or more null models,
 [`summary()`](https://rdrr.io/r/base/summary.html) also counts these
 cases.
+
+### Mixtures at fixed ratios: ray designs
+
+In a ray design, mixtures are tested at fixed proportions of their total
+dose (rays), each at several total doses, and each stressor alone at its
+own series of doses. The doses of a mixture rarely match those tested
+alone, so AD, MU, DO and SAM, which compare the mixture with each
+stressor alone at its dose, cannot analyse most mixtures. CA and BL can:
+with numeric doses and at least two doses of each stressor alone, must
+takes their expectations from the dose-response curves of the stressors
+alone. In these simulated pots, the growth of a plant follows
+concentration addition of two herbicides and levels off at a tenth of
+the control at high doses:
+
+``` r
+
+lower <- 0.1
+growth <- function(a, b) {
+  dose_a <- function(w) 10 * ((1 - lower) / (w - lower) - 1)^(1 / 2)
+  dose_b <- function(w) 40 * ((1 - lower) / (w - lower) - 1)^(1 / 1.5)
+  if (a == 0 && b == 0) return(1)
+  eq <- function(w) a / dose_a(w) + b / dose_b(w) - 1
+  uniroot(eq, c(lower + 1e-9, 1 - 1e-9), tol = 1e-12)$root
+}
+pots <- rbind(
+  data.frame(herbicide_a = 0, herbicide_b = 0),
+  data.frame(herbicide_a = c(2.5, 5, 10, 20, 40, 80), herbicide_b = 0),
+  data.frame(herbicide_a = 0, herbicide_b = c(10, 20, 40, 80, 160, 320)),
+  data.frame(herbicide_a = rep(c(0.25, 0.5, 0.75), each = 4) * c(12, 30, 75, 190),
+             herbicide_b = rep(c(0.75, 0.5, 0.25), each = 4) * c(12, 30, 75, 190))
+)
+pots$w <- mapply(growth, pots$herbicide_a, pots$herbicide_b)
+pots <- pots[rep(seq_len(nrow(pots)), each = 4), ]
+pots$growth <- 100 * pots$w * c(0.95, 0.98, 1.02, 1.05)
+pots$pot <- seq_len(nrow(pots))
+pot_design <- describe_design(pots, c("herbicide_a", "herbicide_b"),
+  control = c(herbicide_a = "0", herbicide_b = "0"), unit = "pot")
+pot_design$rays
+#>   ray context                 stressors proportions n_doses  doses n_from_cells
+#> 1  R1         herbicide_a x herbicide_b       25:75       4 12-190            0
+#> 2  R2         herbicide_a x herbicide_b       50:50       4 12-190            0
+#> 3  R3         herbicide_a x herbicide_b       75:25       4 12-190            0
+#>   n_from_curves
+#> 1             4
+#> 2             4
+#> 3             4
+```
+
+None of the twelve mixtures has each herbicide alone at its dose, so
+they can be estimated only under CA and BL. The growth levels off above
+zero, so the curves need a lower limit (`curve = "log-logistic-lower"`;
+the Weibull curves are the alternatives):
+
+``` r
+
+pot_fit <- fit_responses(pots, "growth", pot_design, residual_checks = FALSE, seed = 1,
+                         quiet = TRUE)
+by_ray <- estimate_interactions(pot_fit, null_models = c("CA", "BL"), n_sim = 2000, seed = 1,
+                                curve = "log-logistic-lower")
+r <- by_ray$estimates
+r <- r[r$component == "interaction", ]
+r$ray <- pot_design$sets$ray[match(r$set_id, pot_design$sets$set_id)]
+r$estimate <- round(r$estimate, 3)
+r$p_adjusted <- signif(r$p_adjusted, 2)
+r[, c("ray", "levels", "null_model", "expected_from", "estimate", "p_adjusted")]
+#>     ray                                levels null_model expected_from estimate
+#> 5    R1         herbicide_a=3 | herbicide_b=9         BL        curves   -0.067
+#> 10   R1         herbicide_a=3 | herbicide_b=9         CA        curves    0.000
+#> 15   R2         herbicide_a=6 | herbicide_b=6         BL        curves   -0.056
+#> 20   R2         herbicide_a=6 | herbicide_b=6         CA        curves    0.000
+#> 25   R1    herbicide_a=7.5 | herbicide_b=22.5         BL        curves   -0.051
+#> 30   R1    herbicide_a=7.5 | herbicide_b=22.5         CA        curves    0.000
+#> 35   R3         herbicide_a=9 | herbicide_b=3         BL        curves   -0.025
+#> 40   R3         herbicide_a=9 | herbicide_b=3         CA        curves    0.000
+#> 45   R2       herbicide_a=15 | herbicide_b=15         BL        curves   -0.003
+#> 50   R2       herbicide_a=15 | herbicide_b=15         CA        curves    0.000
+#> 55   R1 herbicide_a=18.75 | herbicide_b=56.25         BL        curves    0.067
+#> 60   R1 herbicide_a=18.75 | herbicide_b=56.25         CA        curves    0.000
+#> 65   R3    herbicide_a=22.5 | herbicide_b=7.5         BL        curves    0.002
+#> 70   R3    herbicide_a=22.5 | herbicide_b=7.5         CA        curves    0.000
+#> 75   R2   herbicide_a=37.5 | herbicide_b=37.5         BL        curves    0.054
+#> 80   R2   herbicide_a=37.5 | herbicide_b=37.5         CA        curves    0.000
+#> 85   R1  herbicide_a=47.5 | herbicide_b=142.5         BL        curves    0.090
+#> 90   R1  herbicide_a=47.5 | herbicide_b=142.5         CA        curves    0.000
+#> 95   R3 herbicide_a=56.25 | herbicide_b=18.75         BL        curves    0.026
+#> 100  R3 herbicide_a=56.25 | herbicide_b=18.75         CA        curves    0.000
+#> 105  R2       herbicide_a=95 | herbicide_b=95         BL        curves    0.076
+#> 110  R2       herbicide_a=95 | herbicide_b=95         CA        curves    0.000
+#> 115  R3  herbicide_a=142.5 | herbicide_b=47.5         BL        curves    0.053
+#> 120  R3  herbicide_a=142.5 | herbicide_b=47.5         CA        curves    0.000
+#>     p_adjusted
+#> 5        0.014
+#> 10       1.000
+#> 15       0.032
+#> 20       1.000
+#> 25       0.030
+#> 30       1.000
+#> 35       0.180
+#> 40       1.000
+#> 45       0.820
+#> 50       1.000
+#> 55       0.001
+#> 60       1.000
+#> 65       0.820
+#> 70       1.000
+#> 75       0.001
+#> 80       1.000
+#> 85       0.001
+#> 90       1.000
+#> 95       0.001
+#> 100      1.000
+#> 105      0.001
+#> 110      1.000
+#> 115      0.001
+#> 120      1.000
+```
+
+Every expectation comes from the curves (`expected_from = "curves"`). CA
+finds no deviation, as simulated, while BL departs from these data, with
+less growth than it expects at low doses and more at high doses. With
+the default two-parameter curve, which falls to zero, CA would expect
+too little growth at the highest doses and report antagonism that is an
+artefact of the curve. A curve-based expectation is only as good as the
+fit of the curves, and rows that evaluate a curve beyond the doses
+tested alone carry the note `"curve_extrapolated"`. AD and MU are not
+taken from curves: they compare observed cells, so in a ray design they
+analyse only the mixtures whose doses were also tested alone.
+
+## Gradients: interaction surfaces
+
+When two stressors are applied along gradients, with many levels and few
+replicates (or none) per combination, the question is no longer whether
+a handful of combinations deviate, but where on the two gradients they
+do.
+[`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)
+fits to each response a generalised additive model with a smooth of each
+stressor and a smooth of their interaction, `s(x1) + s(x2) + ti(x1, x2)`
+(Wood 2017), and
+[`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)
+evaluates the interaction under each null model at every point of a
+grid, from the fitted means of the control, of each stressor alone along
+its gradient and of their combination, with the same formulas as
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md).
+The distribution of each response is chosen as in
+[`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md),
+among candidates that suit its values, by convergence, the DHARMa
+residual checks and AIC, and a smooth whose basis proves too small is
+given a larger one (see
+[`?fit_surfaces`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)).
+Here, biomass in jars at five temperatures and five copper
+concentrations, two jars per combination, with a combined effect below
+the multiplicative expectation that grows with both stressors (the
+residual checks are switched off only because the vignette must build
+without DHARMa):
+
+``` r
+
+jars <- expand.grid(temperature = c(0, 2, 4, 6, 8),
+                    copper = c(0, 5, 10, 20, 40), jar = 1:2)
+set.seed(1)
+jars$biomass <- rgamma(nrow(jars), shape = 25,
+  scale = 100 * exp(-0.06 * jars$temperature - 0.02 * jars$copper -
+                      0.003 * jars$temperature * jars$copper) / 25)
+gradient <- describe_design(jars, c("temperature", "copper"),
+  control = c(temperature = "0", copper = "0"))
+surface_fit <- fit_surfaces(jars, "biomass", gradient, residual_checks = FALSE,
+                            seed = 1, quiet = TRUE)
+surfaces <- estimate_surfaces(surface_fit, null_models = c("MU", "AD"),
+                              n_grid = 30, seed = 1)
+surfaces
+#> <must_surfaces> interactions over temperature x copper; 30 x 30 grid; simultaneous 95% bands from 2000 draws (seed 1)
+#> 
+#>  response null_model p_global detected +S  -S +A -A   AD
+#>   biomass         MU   0.0005      41% 0% 41% 0% 0%  59%
+#>   biomass         AD   0.5167       0% 0%  0% 0% 0% 100%
+#> detected: share of the surface where the simultaneous band excludes zero; +S to AD: shares in each class of classify_interactions().
+```
+
+With more levels, fewer replicates or a space-filling design (a Latin
+hypercube with control units and each stressor alone),
+[`describe_design()`](https://pabloamadorc.github.io/must/reference/describe_design.md)
+reports the two stressors as gradients for
+[`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)
+and leaves out the checks of a factorial analysis that do not apply; a
+stressor never observed alone is a warning, because
+[`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)
+computes the net deviation under every null model from its effect alone.
+Designs without them can still be analysed through their local
+interactions (below).
+
+The interactions are tested simultaneously over the whole surface: the
+coefficients are drawn from their approximate posterior, with the
+covariance corrected for the uncertainty of the smoothing parameters
+(Wood et al. 2016), and the band around the estimate uses the largest
+standardized deviation over all the points (Ruppert et al. 2003; Simpson
+2018). `p_global` tests that there is no interaction anywhere;
+`detected` is the share of the surface where the band excludes zero, and
+the classes of Piggott et al. (2015) are given point by point.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+interaction as a heat map with isolines, outlining the region where it
+was detected, or the map of classes:
+
+``` r
+
+plot(surfaces, null_model = "MU")
+```
+
+![](must_files/figure-html/surface-plot-1.png)
+
+``` r
+
+plot(surfaces, null_model = "MU", type = "class")
+```
+
+![](must_files/figure-html/surface-plot-2.png)
+
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+draws the maps of several null models, groups or times side by side (the
+interactions themselves only one at a time, since each null model has
+its own scale):
+
+``` r
+
+ggplot2::autoplot(surfaces, type = "class", null_model = c("AD", "MU"))
+```
+
+![](must_files/figure-html/surface-autoplot-1.png)
+
+Each sampling time after the baseline gets its own surface (with random
+intercepts linking the samplings of each unit), and so does each `by`
+group; `overall` averages the surfaces over times, and `sensitivity`
+analyses mortality through survival, as in
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md).
+Points beyond the region that the design covers are left out, so the
+corner of a design that was never tested is not extrapolated, and the
+interaction is zero by definition on the lines where one stressor is at
+its control.
+
+These net deviations compare each combination with the control and with
+each stressor alone at its level. Madge Pimentel et al. (2025) propose,
+for two gradients, a local interaction instead: at each point, the
+observed levels play the control and a small increase of each stressor
+the stress, and the interaction of those four means, per unit of each
+stressor, is the rate at which the slope of one stressor changes with
+the level of the other (the cross derivative of the surface, on the
+response scale under AD and on the log scale under MU). It is zero
+everywhere when the null model holds, and it needs neither the control
+nor each stressor alone, so a Latin hypercube without control units can
+be analysed; its average over the observations summarises the whole
+design. Here, 60 jars spread over the two gradients, none at the
+control, from the same kind of surface as above:
+
+``` r
+
+set.seed(4)
+spread <- data.frame(temperature = 0.5 + 7.5 * (sample(60) - runif(60)) / 60,
+                     copper = 2 + 38 * (sample(60) - runif(60)) / 60)
+spread$biomass <- rgamma(60, shape = 25,
+  scale = 100 * exp(-0.06 * spread$temperature - 0.02 * spread$copper -
+                      0.003 * spread$temperature * spread$copper) / 25)
+spread$jar <- seq_len(60)
+hypercube <- describe_design(spread, c("temperature", "copper"),
+  control = c(temperature = "0", copper = "0"), unit = "jar")
+hypercube_fit <- fit_surfaces(spread, "biomass", hypercube, residual_checks = FALSE,
+                              seed = 1, quiet = TRUE)
+local <- estimate_surfaces(hypercube_fit, null_models = c("MU", "AD"), type = "local",
+                           n_grid = 30, seed = 1)
+local
+#> <must_surfaces> local interactions over temperature x copper; 30 x 30 grid; simultaneous 95% bands from 2000 draws (seed 1)
+#> 
+#>  response null_model p_global detected +S -S +A -A   AD
+#>   biomass         MU     0.10       0% 0% 0% 0% 0% 100%
+#>   biomass         AD     0.16       0% 0% 0% 0% 0% 100%
+#>                         average
+#>  -0.00282 [-0.00512, -0.000493]
+#>          0.0104 [-0.0997, 0.13]
+#> detected: share of the surface where the simultaneous band excludes zero; +S to AD: shares in each class of classify_interactions() from the local slopes; average: mean local interaction over the observations (per unit of each stressor), with its 95% interval.
+```
+
+[`describe_design()`](https://pabloamadorc.github.io/must/reference/describe_design.md)
+warns that without the controls only local interactions can be
+estimated, and
+[`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)
+refuses the net deviations. The data were simulated with a local
+interaction of -0.003 on the log scale at every point (the coefficient
+of the product of temperature and copper): the `average` under MU
+estimates it, and its interval, from the same draws, excludes zero,
+while the simultaneous band, which must hold at every point of the
+surface at once, excludes it nowhere (`detected` is 0%): the average
+pools the whole design. Where a band does exclude zero, the classes come
+from the local slopes of each stressor: a negative local interaction
+where both stressors reduce biomass steepens their decline (`-S`). Under
+AD the local interaction of the same surface is of either sign: the null
+model decides what counts as an interaction, for local interactions as
+for net deviations.
+[`simulate_surfaces()`](https://pabloamadorc.github.io/must/reference/simulate_surfaces.md)
+estimates the power of a design for them with
+`estimate_args = list(type = "local")`.
+
+How the interaction smooth is penalized is a scientific choice, set with
+`interaction` in
+[`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md).
+By default (`"smooth"`) it is pulled towards a product of linear trends
+of the two stressors, which the penalty keeps free: interactions are
+found more often, but when the fit settles on that simple shape the
+bands are too narrow, as Marra and Wood (2012) found for smooths close
+to a plane, and a detected region can extend towards the controls, where
+the true interaction is small or zero. The default prefers marking a
+region where an interaction may not exist to missing one that does, so
+the edges of a detected region are uncertain. `"shrink"` pulls the
+interaction towards none instead, which in simulations kept the detected
+regions within the true ones at the cost of power (see
+[`?fit_surfaces`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)).
+[`simulate_surfaces()`](https://pabloamadorc.github.io/must/reference/simulate_surfaces.md)
+tells which a planned design can afford. It simulates gradient
+experiments from effects of the stressors alone given as functions of
+the dose and analyses each one in the same way; by default the deviation
+grows with the product of the single effects and equals `deviation`, as
+a share of the control mean, where both act most strongly:
+
+``` r
+
+plan <- expand.grid(temperature = c(0, 2, 4, 6, 8),
+                    copper = c(0, 5, 10, 20, 40), jar = 1:2)
+plan_gradient <- describe_design(plan, c("temperature", "copper"),
+  control = c(temperature = "0", copper = "0"))
+power <- simulate_surfaces(plan, plan_gradient, control_mean = 100,
+  effects = list(temperature = function(x) exp(-0.06 * x),
+                 copper = function(x) exp(-0.02 * x)),
+  family = "gamma", parameters = list(cv = 0.2), deviation = c(0, -0.15),
+  null_models = "MU", families = list(gamma = Gamma("log")),
+  n_experiments = 10, estimate_args = list(n_grid = 10, n_sim = 500),
+  seed = 1, quiet = TRUE)
+power$results[, c("deviation", "quantity", "detected", "share_detected",
+                  "false_detected", "coverage")]
+#>   deviation     quantity detected share_detected false_detected coverage
+#> 1      0.00 type I error      0.0       0.000000              0      1.0
+#> 2     -0.15        power      0.9       0.482716              0      0.8
+```
+
+`detected` is the share of experiments that found an interaction
+somewhere on the surface, `false_detected` the share that marked a point
+where the true interaction is zero or of the other sign, and `coverage`
+the share whose simultaneous band contained the whole true surface.
+`plot(power)` maps the share of detections at every point, which shows
+where on the gradients an interaction of that size would be found. Ten
+experiments only show the output; use 200 or more.
 
 ## The default null model
 
@@ -1107,20 +1742,39 @@ that represents it should be named in `null_models` (Madge Pimentel et
 al. 2025), and
 [`suggest_null_models()`](https://pabloamadorc.github.io/must/reference/suggest_null_models.md)
 derives the null models that the guidelines of Schäfer & Piggott (2018)
-give for what is known. Without either, must uses simple addition. That
-default was chosen by simulation, with a rule fixed before the results
-were seen: among the null models defined in two-level factorials and
-with at least 80% of the highest average power against interactions that
-no mechanism explains, the one with the fewest false interactions on
-average over five mechanisms of no interaction, each with the same
-weight. The simulated experiments were 2 x 2 factorials and 3 x 3 dose
-factorials with four units per combination, with survival out of 20
-animals or overdispersed counts as the response, and moderate or weak
-single effects. The data of each experiment followed one of the five
-mechanisms without interaction, or a synergy (half the response that the
-most harmful mechanism predicts) or an antagonism (halfway between the
-most affected single stressor and the control) that none of them
-explains. Each experiment was analysed with a cell-means
+give for what is known: the mechanisms, the sensitivities and the
+relationships between the intensity of each stressor and its effect.
+Without either, must uses simple addition as a reference: it asks
+whether the absolute effects of the stressors add up. That is a
+convention, not evidence that the stressors act independently, and
+interpreting a deviation from it as a mechanism needs the same argument
+as for any other null model.
+
+Two properties of a null model must be kept apart. The first is its
+calibration: when the data follow it exactly, it should flag
+interactions at the nominal rate. The second is its mismatch with other
+mechanisms: when the data follow another mechanism without interaction,
+it detects a deviation that is real, but is not an interaction in the
+sense of that mechanism. With a reference of 100, 80 with each stressor
+alone and 64 with both, the multiplicative model predicts 64 exactly and
+simple addition 60: the deviation of +4 from AD exists, although the
+process is purely multiplicative. A deviation is always a deviation from
+a named null model.
+
+The default was chosen in a simulation of must 0.1.0.9000 that measured
+both, with a rule fixed before the results were seen: among the null
+models defined in two-level factorials and with at least 80% of the
+highest average power against interactions that no mechanism explains,
+the one with the fewest deviations from data generated by five
+mechanisms without interaction, each with the same weight. The simulated
+experiments were 2 x 2 factorials and 3 x 3 dose factorials with four
+units per combination, with survival out of 20 animals or overdispersed
+counts as the response, and moderate or weak single effects. The data of
+each experiment followed one of the five mechanisms without interaction,
+or a synergy (half the response that the most harmful mechanism
+predicts) or an antagonism (halfway between the most affected single
+stressor and the control) that none of them explains. Each experiment
+was analysed with a cell-means
 [`glm()`](https://rdrr.io/r/stats/glm.html) and
 `estimate_interactions(model, design)`, and an interaction was flagged
 when p \< 0.05 (100 experiments per scenario).
@@ -1142,26 +1796,31 @@ only; for two stressors MU and BL give the same test):
 | *Power, mean*              | *58.3* | *67.1* | *60.5* | *37.8* | *51.5* |
 
 Each null model flags interactions at about the nominal rate when the
-data follow its own mechanism (the diagonal); elsewhere in the first
-five rows the tests are not wrong: the definitions of “no interaction”
-disagree. No null model was robust to every mechanism: data generated by
-stress addition looked synergistic to all the others, and data generated
-by the others looked antagonistic to stress addition. AD had the fewest
-false interactions among the null models that two-level factorials can
-test. CA had fewer in the dose design (16%, against 23% for AD there),
-with less power (51% against 63%), and needs at least two doses of each
-stressor tested alone. AD was also chosen within each design, each size
-of the single effects and with survival as the response. Without the
-stress addition mechanism, MU and BL came within one percentage point of
-AD and, being more powerful, would have been chosen; with counts only,
-the power of AD fell below 80% of theirs, and they would have been
-chosen too. Requiring every null model to agree (`agreement = "robust"`
+data follow its own mechanism (the diagonal): they are calibrated.
+Elsewhere in the first five rows the tests are not wrong: the
+definitions of “no interaction” disagree, and those rates measure
+mismatch, not type I error. No null model was robust to every mechanism:
+data generated by stress addition deviated synergistically from all the
+others, and data generated by the others antagonistically from stress
+addition. AD had the fewest deviations on average among the null models
+that two-level factorials can test. CA had fewer in the dose design
+(16%, against 23% for AD there), with less power (51% against 63%), and
+needs at least two doses of each stressor tested alone. AD was also
+chosen within each design, each size of the single effects and with
+survival as the response. The equal weights of the five mechanisms are
+an assumption, not a fact about experiments: without the stress addition
+mechanism, MU and BL came within one percentage point of AD and, being
+more powerful, would have been chosen, and with counts only the power of
+AD fell below 80% of theirs, and they would have been chosen too. The
+default is therefore a pragmatic reference for analyses without a
+hypothesis, not a demonstration that simple addition suits a given
+experiment. Requiring every null model to agree (`agreement = "robust"`
 in
 [`compare_null_models()`](https://pabloamadorc.github.io/must/reference/compare_null_models.md))
-flagged under 3% false interactions, but detected only 15% of the
-interactions that no mechanism explains: too strict to detect
-interactions, but a label for those that do not depend on the null
-model.
+flagged deviations in under 3% of the experiments without interaction,
+but detected only 15% of the interactions that no mechanism explains:
+too strict to detect interactions, but a label for those that do not
+depend on the null model.
 
 The script, the rates of every scenario and the report of the simulation
 are installed with the package, so that the table can be checked and the
@@ -1172,13 +1831,23 @@ of units:
 
 dir(system.file("simulations", package = "must"))
 #> [1] "null_model_robustness.csv" "null_model_robustness.md" 
-#> [3] "null_model_robustness.R"
+#> [3] "null_model_robustness.R"   "workflow_calibration.csv" 
+#> [5] "workflow_calibration.md"   "workflow_calibration.R"
 ```
 
 `source(system.file("simulations", "null_model_robustness.R", package = "must"))`
 repeats it with 100 experiments per scenario in about 45 minutes on two
 cores (`CORES <- 2` before sourcing it; parallel runs need a Unix-alike)
 and about 1.5 hours on one.
+
+The simulation of the whole workflow of the current version
+(`workflow_calibration.R`, see “Few replicates: the small-sample
+correction”) measured the same mismatch with the defaults of must: off
+their own mechanism, AD flagged deviations in 21% of the experiments on
+average, MU and BL in 33%, SAM in 39% and DO in 43%. Stress addition
+could not be tested in 18–40% of the experiments with counts or
+continuous responses, where a weak stressor alone was often estimated to
+raise the response, which the model excludes.
 
 ## Models fitted outside must
 
@@ -1205,9 +1874,9 @@ lm_est <- estimate_interactions(reference, small_design, null_models = c("AD", "
 lm_est$estimates[lm_est$estimates$component == "interaction",
                  c("null_model", "estimate", "lower", "upper", "df", "p_value")]
 #>    null_model   estimate      lower        upper df    p_value
-#> 4          AD -1.1000000 -3.1994631  0.999463075  8 0.26146419
-#> 8          MU -0.3613761 -0.7120743 -0.010677804  8 0.04480957
-#> 12         BL -0.1686439 -0.3384971  0.001209248  8 0.05129793
+#> 5          AD -1.1000000 -3.1994631  0.999463075  8 0.26146419
+#> 10         MU -0.3613761 -0.7120743 -0.010677804  8 0.04480957
+#> 15         BL -0.1686439 -0.3384971  0.001209248  8 0.05129793
 ```
 
 Three things are left to the model and to the user. The model is used as
@@ -1231,8 +1900,8 @@ z <- zoo_est$estimates
 z[z$time == "7" & z$order == 3L & z$component == "interaction",
   c("estimand", "estimate", "lower", "upper", "df", "p_adjusted")]
 #>    estimand  estimate     lower     upper df p_adjusted
-#> 65      net -2.998546 -5.100800 -1.009241 16      0.048
-#> 66     pure  1.254430 -0.735697  3.199227 16      0.774
+#> 81      net -2.998546 -5.100800 -1.009241 16      0.048
+#> 82     pure  1.254430 -0.735697  3.199227 16      0.774
 ```
 
 The estimates are close to those of the model selected by
@@ -1266,7 +1935,8 @@ maximum-likelihood fit rather than from the REML refit.
 | Intervals of those effects | `level` in [`suggest_null_models()`](https://pabloamadorc.github.io/must/reference/suggest_null_models.md) | 95% |
 | Equivalence margin | `margin` | none (no test of equivalence) |
 | Shape of the stress capacity in SAM | `sam_shape` | 3.2 (Liess et al. 2016) |
-| Uncertainty | `inference`, `n_sim` | Krinsky–Robb simulation, 10000 draws |
+| Dose-response curves (CA; BL without each stressor alone) | `curve` | two-parameter log-logistic |
+| Uncertainty | `inference`, `n_sim`, `n_boot` | Krinsky–Robb simulation, 10000 draws (with `"resampling"`, AD and MU tested with 999 resamples of the units) |
 | Small-sample correction | `correction` | REML and t distribution |
 | Degrees of freedom of a model fitted outside must | `df` | those of emmeans |
 | Responses where more means worse | `sensitivity` | none |
@@ -1274,20 +1944,36 @@ maximum-likelihood fit rather than from the REML refit.
 | Multiple testing | `p_adjust` | Benjamini–Hochberg |
 | Random numbers | `seed` | drawn and stored in `settings$seed` |
 | Why these null models | `justification` in [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md) | the criteria of [`suggest_null_models()`](https://pabloamadorc.github.io/must/reference/suggest_null_models.md), or none |
+| Effects, distribution and deviations to simulate | `control_mean`, `effects`, `family`, `parameters`, `deviation` in [`simulate_design()`](https://pabloamadorc.github.io/must/reference/simulate_design.md) | none (required) |
+| How the simulated stressors combine | `truth` | the first of `null_models` |
+| Which simulated combinations deviate, and how much | `deviation_weights` | all, by the whole deviation |
+| Whether an increase in the simulated response means sensitivity (mortality) | `sensitivity` in [`simulate_design()`](https://pabloamadorc.github.io/must/reference/simulate_design.md) | `FALSE` |
+| Persistence over time of the differences among simulated units | `time_correlation` | none (the same random intercept at every time) |
+| Simulated experiments per scenario | `n_experiments` | 200 |
+| R processes that analyse the simulated experiments | `cores` | 1 |
 
 ## What a class means
 
 [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md)
-follows Table 1 of Piggott et al. (2015) under AD, MU, BL, SAM and CA.
-For three or more stressors the same rules are applied to the net
-deviation and its k single effects, a generalization made by this
-package. “AD” means that no deviation was detected, not that additivity
-was shown; under the other null models, synergism and antagonism are
-relative to their own expectation. `borderline = TRUE` marks classes
-whose adjusted p-values are so close to `alpha` that another seed could
-change them. MU and DO only represent their mechanistic assumptions when
-an increase in the response means tolerance (survival, abundance), and
-AD can predict impossible negative values (flagged as
+follows Table 1 of Piggott et al. (2015), which was defined for two
+stressors under AD. Its use under MU, BL, SAM and CA, where synergism
+and antagonism are relative to the expectation of each null model, and
+for three or more stressors, with the same rules applied to the net
+deviation and its k single effects, are adaptations made by this
+package: report them as such (“more negative than the multiplicative
+expectation”). “AD” means that no deviation was detected, not that
+additivity was shown. The class rests on point estimates: the sign of
+each significant effect and, for the strong cases, the comparison of the
+combined effect with the single effects. `class_support` is the share of
+the simulation draws that give the same class when every effect keeps
+its significance but takes the sign of its draw, and `borderline = TRUE`
+marks classes whose adjusted p-values are so close to `alpha` that
+another seed could change them. Each class is reported with the
+magnitude of the deviation and its interval (`relative`), and
+`conclusion` adds what the equivalence margin, or its absence, allows to
+conclude. MU and DO only represent their mechanistic assumptions when an
+increase in the response means tolerance (survival, abundance), and AD
+can predict impossible negative values (flagged as
 `expected_below_zero`), in which case a deviation from it says little
 about the mechanism (Madge Pimentel et al. 2025).
 
@@ -1302,6 +1988,11 @@ Royal Society Interface*, 13, 20160800.
 Bliss, C. I. (1939). The toxicity of poisons applied jointly. *Annals of
 Applied Biology*, 26(3), 585–615.
 <https://doi.org/10.1111/j.1744-7348.1939.tb06990.x>
+
+Burgess, B. J., Jackson, M. C., & Murrell, D. J. (2022). Are experiment
+sample sizes adequate to detect biologically important interactions
+between multiple stressors? *Ecology and Evolution*, 12(9), e9289.
+<https://doi.org/10.1002/ece3.9289>
 
 Krinsky, I., & Robb, A. L. (1986). On approximating the statistical
 properties of elasticities. *The Review of Economics and Statistics*,
@@ -1325,6 +2016,11 @@ J., Matthaei, C. D., Orr, J. A., Piggott, J. J., & Schäfer, R. B.
 framework for stressor interactions. *Ecology and Evolution*, 15,
 e71959. <https://doi.org/10.1002/ece3.71959>
 
+Marra, G., & Wood, S. N. (2012). Coverage properties of confidence
+intervals for generalized additive model components. *Scandinavian
+Journal of Statistics*, 39(1), 53–74.
+<https://doi.org/10.1111/j.1467-9469.2011.00760.x>
+
 Piggott, J. J., Townsend, C. R., & Matthaei, C. D. (2015).
 Reconceptualizing synergism and antagonism among multiple stressors.
 *Ecology and Evolution*, 5(7), 1538–1547.
@@ -1334,6 +2030,10 @@ Polazzo, F., & Rico, A. (2021). Effects of multiple stressors on the
 dimensionality of ecological stability. *Ecology Letters*, 24(8),
 1594–1606. <https://doi.org/10.1111/ele.13770>. Data:
 <https://doi.org/10.5061/dryad.qfttdz0gt> (CC0 1.0).
+
+Ruppert, D., Wand, M. P., & Carroll, R. J. (2003). *Semiparametric
+Regression*. Cambridge University Press.
+<https://doi.org/10.1017/CBO9780511755453>
 
 Schäfer, R. B., & Piggott, J. J. (2018). Advancing understanding and
 prediction in multiple stressor research through a mechanistic basis for
@@ -1349,6 +2049,10 @@ Segrè, D., DeLuna, A., Church, G. M., & Kishony, R. (2005). Modular
 epistasis in yeast metabolism. *Nature Genetics*, 37, 77–83.
 <https://doi.org/10.1038/ng1489>
 
+Simpson, G. L. (2018). Modelling palaeoecological time series using
+generalised additive models. *Frontiers in Ecology and Evolution*, 6,
+149. <https://doi.org/10.3389/fevo.2018.00149>
+
 Tang, J., Wennerberg, K., & Aittokallio, T. (2015). What is synergy? The
 Saariselkä agreement revisited. *Frontiers in Pharmacology*, 6, 181.
 <https://doi.org/10.3389/fphar.2015.00181>
@@ -1357,3 +2061,17 @@ Thompson, P. L., MacLennan, M. M., & Vinebrooke, R. D. (2018). An
 improved null model for assessing the net effects of multiple stressors
 on communities. *Global Change Biology*, 24(1), 517–525.
 <https://doi.org/10.1111/gcb.13852>
+
+Warton, D. I., Thibaut, L., & Wang, Y. A. (2017). The PIT-trap—A
+“model-free” bootstrap procedure for inference about regression models
+with discrete, multivariate responses. *PLoS ONE*, 12(7), e0181790.
+<https://doi.org/10.1371/journal.pone.0181790>
+
+Wood, S. N. (2017). *Generalized Additive Models: An Introduction with
+R* (2nd ed.). Chapman and Hall/CRC.
+<https://doi.org/10.1201/9781315370279>
+
+Wood, S. N., Pya, N., & Säfken, B. (2016). Smoothing parameter and model
+selection for general smooth models. *Journal of the American
+Statistical Association*, 111(516), 1548–1563.
+<https://doi.org/10.1080/01621459.2016.1180986>

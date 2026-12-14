@@ -30,6 +30,7 @@ plot(
   ylim = NULL,
   ylim_interaction = NULL,
   main = NULL,
+  palette = NULL,
   ...
 )
 ```
@@ -157,6 +158,16 @@ plot(
 
   Title. Default: the response, the null model and the estimand.
 
+- palette:
+
+  Colours: `NULL` (default) for the option `must.palette` (`"must"`, the
+  palette of the package, unless set otherwise), the name of a palette
+  of
+  [`grDevices::hcl.colors()`](https://rdrr.io/r/grDevices/palettes.html)
+  such as `"viridis"`, a vector of colours or a function of the number
+  of colours (see
+  [`must_palette()`](https://pabloamadorc.github.io/must/reference/must_palette.md)).
+
 - ...:
 
   Not used.
@@ -213,9 +224,11 @@ scale of the null model and relative to the reference cell of the set
 [`describe_design()`](https://pabloamadorc.github.io/must/reference/describe_design.md)):
 differences in response units for AD, differences of logarithms for MU
 and responses relative to the reference for BL, SAM and CA. The combined
-effect expected under the null model is the observed combined effect
-minus the net interaction; its interval is not computed, so it is drawn
-without one.
+effect expected under the null model (`component = "expected"` in the
+estimates) is drawn with its interval; it is not tested, so it is an
+open diamond. The net interaction is the observed combined effect minus
+the expected one. In `type = "time"` the series are drawn slightly apart
+at each time, so that their intervals do not overlap.
 
 What the rows of a page share (the `by` group, the sampling time) is
 written under the title rather than in every label.
@@ -223,9 +236,11 @@ written under the title rather than in every label.
 ## See also
 
 [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md)
-for the classes and
+for the classes,
 [`compare_null_models()`](https://pabloamadorc.github.io/must/reference/compare_null_models.md)
-for the agreement between null models.
+for the agreement between null models and
+[`autoplot.must_interactions()`](https://pabloamadorc.github.io/must/reference/autoplot.must_interactions.md)
+for the same plots with ggplot2.
 
 ## Examples
 

@@ -9,7 +9,8 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Multiple-stressor interactions with must">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Multiple-stressor interactions with must">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +68,9 @@
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pabloamadorc.github.io/must/">must</a></span><span class="op">)</span></span>
-<span><span class="va">has_emmeans</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"emmeans"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">has_emmeans</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"emmeans"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">has_ggplot2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span>  <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"ggplot2"</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="st">"3.5.0"</span></span></code></pre></div>
 <p>Calling a combined effect additive, synergistic or antagonistic is a
 statement about a null model, not about the data alone. must separates
 the three decisions behind such a statement and makes each one visible
@@ -335,47 +338,47 @@ al. (2025). <code><a href="../reference/estimate_interactions.html">estimate_in
 <span>              <span class="st">"p_value"</span>, <span class="st">"p_adjusted"</span>, <span class="st">"status"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">triple</span></span>
 <span><span class="co">#&gt;        time null_model estimand      estimate        lower        upper df</span></span>
-<span><span class="co">#&gt; 140       7         AD      net -1584.3928039 -3773.332977 -319.8926961 16</span></span>
-<span><span class="co">#&gt; 141       7         AD     pure   644.7171382 -1123.100163 2799.5527597 16</span></span>
-<span><span class="co">#&gt; 146       7         MU      net    -3.0019073    -5.416250   -0.5298598 16</span></span>
-<span><span class="co">#&gt; 147       7         MU     pure     1.2552274    -1.210669    3.5921941 16</span></span>
-<span><span class="co">#&gt; 153      14         AD      net  -291.2212972 -1395.583516  810.1136139 16</span></span>
-<span><span class="co">#&gt; 154      14         AD     pure  -672.0256073 -2643.776631  687.1611355 16</span></span>
-<span><span class="co">#&gt; 159      14         MU      net    -0.9067135    -3.305019    1.5636066 16</span></span>
-<span><span class="co">#&gt; 160      14         MU     pure    -0.2166525    -2.526591    2.1748717 16</span></span>
-<span><span class="co">#&gt; 166      30         AD      net   231.4838641  -638.940101 1261.0871765 16</span></span>
-<span><span class="co">#&gt; 167      30         AD     pure    24.6511477 -1083.843032 1110.7695513 16</span></span>
-<span><span class="co">#&gt; 172      30         MU      net     0.9718122    -1.472525    3.2916701 16</span></span>
-<span><span class="co">#&gt; 173      30         MU     pure     0.3535512    -2.019895    2.7604308 16</span></span>
-<span><span class="co">#&gt; 179      50         AD      net     8.4339010 -1063.035703 1204.6764574 16</span></span>
-<span><span class="co">#&gt; 180      50         AD     pure   353.4447110  -593.429209 1492.4134020 16</span></span>
-<span><span class="co">#&gt; 185      50         MU      net     0.3694890    -2.003136    2.8015817 16</span></span>
-<span><span class="co">#&gt; 186      50         MU     pure     0.8069171    -1.634400    3.1436660 16</span></span>
-<span><span class="co">#&gt; 192 overall         AD      net  -408.9240840 -1468.128198  495.5234629 16</span></span>
-<span><span class="co">#&gt; 193 overall         AD     pure    87.6968474 -1027.714254 1176.7080566 16</span></span>
-<span><span class="co">#&gt; 198 overall         MU      net    -0.6418299    -2.640329    1.3249497 16</span></span>
-<span><span class="co">#&gt; 199 overall         MU     pure     0.5497608    -1.434721    2.4811811 16</span></span>
+<span><span class="co">#&gt; 171       7         AD      net -1584.3928039 -3773.332977 -319.8926961 16</span></span>
+<span><span class="co">#&gt; 172       7         AD     pure   644.7171382 -1123.100163 2799.5527597 16</span></span>
+<span><span class="co">#&gt; 178       7         MU      net    -3.0019073    -5.416250   -0.5298598 16</span></span>
+<span><span class="co">#&gt; 179       7         MU     pure     1.2552274    -1.210669    3.5921941 16</span></span>
+<span><span class="co">#&gt; 186      14         AD      net  -291.2212972 -1395.583516  810.1136139 16</span></span>
+<span><span class="co">#&gt; 187      14         AD     pure  -672.0256073 -2643.776631  687.1611355 16</span></span>
+<span><span class="co">#&gt; 193      14         MU      net    -0.9067135    -3.305019    1.5636066 16</span></span>
+<span><span class="co">#&gt; 194      14         MU     pure    -0.2166525    -2.526591    2.1748717 16</span></span>
+<span><span class="co">#&gt; 201      30         AD      net   231.4838641  -638.940101 1261.0871765 16</span></span>
+<span><span class="co">#&gt; 202      30         AD     pure    24.6511477 -1083.843032 1110.7695513 16</span></span>
+<span><span class="co">#&gt; 208      30         MU      net     0.9718122    -1.472525    3.2916701 16</span></span>
+<span><span class="co">#&gt; 209      30         MU     pure     0.3535512    -2.019895    2.7604308 16</span></span>
+<span><span class="co">#&gt; 216      50         AD      net     8.4339010 -1063.035703 1204.6764574 16</span></span>
+<span><span class="co">#&gt; 217      50         AD     pure   353.4447110  -593.429209 1492.4134020 16</span></span>
+<span><span class="co">#&gt; 223      50         MU      net     0.3694890    -2.003136    2.8015817 16</span></span>
+<span><span class="co">#&gt; 224      50         MU     pure     0.8069171    -1.634400    3.1436660 16</span></span>
+<span><span class="co">#&gt; 231 overall         AD      net  -408.9240840 -1468.128198  495.5234629 16</span></span>
+<span><span class="co">#&gt; 232 overall         AD     pure    87.6968474 -1027.714254 1176.7080566 16</span></span>
+<span><span class="co">#&gt; 238 overall         MU      net    -0.6418299    -2.640329    1.3249497 16</span></span>
+<span><span class="co">#&gt; 239 overall         MU     pure     0.5497608    -1.434721    2.4811811 16</span></span>
 <span><span class="co">#&gt;     p_value p_adjusted status</span></span>
-<span><span class="co">#&gt; 140  0.0230  0.1840000     ok</span></span>
-<span><span class="co">#&gt; 141  0.4135  0.5600000     ok</span></span>
-<span><span class="co">#&gt; 146  0.0210  0.1680000     ok</span></span>
-<span><span class="co">#&gt; 147  0.2950  0.8245000     ok</span></span>
-<span><span class="co">#&gt; 153  0.4875  0.8770909     ok</span></span>
-<span><span class="co">#&gt; 154  0.2780  0.5600000     ok</span></span>
-<span><span class="co">#&gt; 159  0.4500  0.7403636     ok</span></span>
-<span><span class="co">#&gt; 160  0.8245  0.8245000     ok</span></span>
-<span><span class="co">#&gt; 166  0.5660  0.8770909     ok</span></span>
-<span><span class="co">#&gt; 167  0.9625  0.9625000     ok</span></span>
-<span><span class="co">#&gt; 172  0.3890  0.7403636     ok</span></span>
-<span><span class="co">#&gt; 173  0.7605  0.8245000     ok</span></span>
-<span><span class="co">#&gt; 179  0.9740  0.9935000     ok</span></span>
-<span><span class="co">#&gt; 180  0.4200  0.5600000     ok</span></span>
-<span><span class="co">#&gt; 185  0.7585  0.8668571     ok</span></span>
-<span><span class="co">#&gt; 186  0.5025  0.8245000     ok</span></span>
-<span><span class="co">#&gt; 192  0.3020  0.3825000     ok</span></span>
-<span><span class="co">#&gt; 193  0.8480  0.8480000     ok</span></span>
-<span><span class="co">#&gt; 198  0.5130  0.5130000     ok</span></span>
-<span><span class="co">#&gt; 199  0.5805  0.5805000     ok</span></span></code></pre></div>
+<span><span class="co">#&gt; 171  0.0230  0.1840000     ok</span></span>
+<span><span class="co">#&gt; 172  0.4135  0.5600000     ok</span></span>
+<span><span class="co">#&gt; 178  0.0210  0.1680000     ok</span></span>
+<span><span class="co">#&gt; 179  0.2950  0.8245000     ok</span></span>
+<span><span class="co">#&gt; 186  0.4875  0.8770909     ok</span></span>
+<span><span class="co">#&gt; 187  0.2780  0.5600000     ok</span></span>
+<span><span class="co">#&gt; 193  0.4500  0.7403636     ok</span></span>
+<span><span class="co">#&gt; 194  0.8245  0.8245000     ok</span></span>
+<span><span class="co">#&gt; 201  0.5660  0.8770909     ok</span></span>
+<span><span class="co">#&gt; 202  0.9625  0.9625000     ok</span></span>
+<span><span class="co">#&gt; 208  0.3890  0.7403636     ok</span></span>
+<span><span class="co">#&gt; 209  0.7605  0.8245000     ok</span></span>
+<span><span class="co">#&gt; 216  0.9740  0.9935000     ok</span></span>
+<span><span class="co">#&gt; 217  0.4200  0.5600000     ok</span></span>
+<span><span class="co">#&gt; 223  0.7585  0.8668571     ok</span></span>
+<span><span class="co">#&gt; 224  0.5025  0.8245000     ok</span></span>
+<span><span class="co">#&gt; 231  0.3020  0.3825000     ok</span></span>
+<span><span class="co">#&gt; 232  0.8480  0.8480000     ok</span></span>
+<span><span class="co">#&gt; 238  0.5130  0.5130000     ok</span></span>
+<span><span class="co">#&gt; 239  0.5805  0.5805000     ok</span></span></code></pre></div>
 <p>On day 7 the net deviation of the three stressors is negative under
 AD and MU, while the pure three-way interaction is not: the deviation is
 carried by the pairwise interactions, which the full factorial lets us
@@ -388,20 +391,20 @@ samplings.</p>
 <span>              <span class="va">e</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span> <span class="op">&amp;</span> <span class="va">e</span><span class="op">$</span><span class="va">null_model</span> <span class="op">!=</span> <span class="st">"DO"</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stressors"</span>, <span class="st">"null_model"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"p_adjusted"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">pairs7</span></span>
-<span><span class="co">#&gt;                  stressors null_model      estimate        lower        upper</span></span>
-<span><span class="co">#&gt; 4    herbicide x nutrients         AD  2.007259e+02 -1163.000647 1755.7992896</span></span>
-<span><span class="co">#&gt; 8    herbicide x nutrients         MU  1.796003e-02    -1.738837    1.7303797</span></span>
-<span><span class="co">#&gt; 49 insecticide x nutrients         AD -1.502493e+03 -3597.879520 -479.7616286</span></span>
-<span><span class="co">#&gt; 53 insecticide x nutrients         MU -2.873597e+00    -4.616498   -1.0803669</span></span>
-<span><span class="co">#&gt; 94 insecticide x herbicide         AD -9.273429e+02 -2796.992011  133.6516840</span></span>
-<span><span class="co">#&gt; 98 insecticide x herbicide         MU -1.401498e+00    -3.128813    0.3860525</span></span>
-<span><span class="co">#&gt;    p_adjusted</span></span>
-<span><span class="co">#&gt; 4   0.8916923</span></span>
-<span><span class="co">#&gt; 8   0.9820000</span></span>
-<span><span class="co">#&gt; 49  0.0960000</span></span>
-<span><span class="co">#&gt; 53  0.0720000</span></span>
-<span><span class="co">#&gt; 94  0.4640000</span></span>
-<span><span class="co">#&gt; 98  0.5893333</span></span>
+<span><span class="co">#&gt;                   stressors null_model      estimate        lower        upper</span></span>
+<span><span class="co">#&gt; 5     herbicide x nutrients         AD  2.007259e+02 -1163.000647 1755.7992896</span></span>
+<span><span class="co">#&gt; 10    herbicide x nutrients         MU  1.796003e-02    -1.738837    1.7303797</span></span>
+<span><span class="co">#&gt; 60  insecticide x nutrients         AD -1.502493e+03 -3597.879520 -479.7616286</span></span>
+<span><span class="co">#&gt; 65  insecticide x nutrients         MU -2.873597e+00    -4.616498   -1.0803669</span></span>
+<span><span class="co">#&gt; 115 insecticide x herbicide         AD -9.273429e+02 -2796.992011  133.6516840</span></span>
+<span><span class="co">#&gt; 120 insecticide x herbicide         MU -1.401498e+00    -3.128813    0.3860525</span></span>
+<span><span class="co">#&gt;     p_adjusted</span></span>
+<span><span class="co">#&gt; 5    0.8916923</span></span>
+<span><span class="co">#&gt; 10   0.9820000</span></span>
+<span><span class="co">#&gt; 60   0.0960000</span></span>
+<span><span class="co">#&gt; 65   0.0720000</span></span>
+<span><span class="co">#&gt; 115  0.4640000</span></span>
+<span><span class="co">#&gt; 120  0.5893333</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">est</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05</span></span>
 <span><span class="co">#&gt; Deviating / tested interactions by sampling time:</span></span>
@@ -431,6 +434,10 @@ samplings.</p>
 <span><span class="co">#&gt;        daphnia    AD 1 AD      1 AD 1 AD        </span></span>
 <span><span class="co">#&gt;        daphnia    MU 1 AD      1 AD 1 AD        </span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; No equivalence margin: the relevance of the deviations was not assessed, and</span></span>
+<span><span class="co">#&gt; 119 interaction(s) without a detected deviation are inconclusive (set</span></span>
+<span><span class="co">#&gt; `margin` in estimate_interactions()).</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:</span></span>
 <span><span class="co">#&gt;       response estimand       7      14      30      50 overall</span></span>
 <span><span class="co">#&gt;  total_density      net 0/0/0/4 0/0/0/4 0/0/0/4 0/0/0/4 0/0/0/4</span></span>
@@ -453,24 +460,38 @@ samplings.</p>
 <span><span class="co">#&gt;   AD   66 20</span></span>
 <span><span class="co">#&gt;   &lt;NA&gt; 69 25</span></span>
 <span><span class="va">cls</span><span class="op">[</span><span class="va">cls</span><span class="op">$</span><span class="va">response</span> <span class="op">==</span> <span class="st">"total_density"</span> <span class="op">&amp;</span> <span class="va">cls</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="st">"7"</span> <span class="op">&amp;</span> <span class="va">cls</span><span class="op">$</span><span class="va">null_model</span> <span class="op">==</span> <span class="st">"AD"</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stressors"</span>, <span class="st">"pattern"</span>, <span class="st">"class"</span>, <span class="st">"borderline"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                              stressors</span></span>
-<span><span class="co">#&gt; 1                herbicide x nutrients</span></span>
-<span><span class="co">#&gt; 16             insecticide x nutrients</span></span>
-<span><span class="co">#&gt; 31             insecticide x herbicide</span></span>
-<span><span class="co">#&gt; 46 insecticide x herbicide x nutrients</span></span>
-<span><span class="co">#&gt;                                            pattern class borderline</span></span>
-<span><span class="co">#&gt; 1                                  a 0 | b 0 | i 0    AD      FALSE</span></span>
-<span><span class="co">#&gt; 16                                 a 0 | b 0 | i 0    AD       TRUE</span></span>
-<span><span class="co">#&gt; 31                                 a 0 | b 0 | i 0    AD      FALSE</span></span>
-<span><span class="co">#&gt; 46 insecticide 0 | herbicide 0 | nutrients 0 | i 0    AD      FALSE</span></span></code></pre></div>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stressors"</span>, <span class="st">"class"</span>, <span class="st">"relative"</span>, <span class="st">"relative_lower"</span>, <span class="st">"relative_upper"</span>, <span class="st">"conclusion"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;                              stressors class   relative relative_lower</span></span>
+<span><span class="co">#&gt; 1                herbicide x nutrients    AD  0.6680148      -4.984395</span></span>
+<span><span class="co">#&gt; 16             insecticide x nutrients    AD -5.0002887     -17.722614</span></span>
+<span><span class="co">#&gt; 31             insecticide x herbicide    AD -3.0861924     -12.988694</span></span>
+<span><span class="co">#&gt; 46 insecticide x herbicide x nutrients    AD -5.2728510     -19.767826</span></span>
+<span><span class="co">#&gt;    relative_upper   conclusion</span></span>
+<span><span class="co">#&gt; 1       6.1320667 inconclusive</span></span>
+<span><span class="co">#&gt; 16     -0.9127358 inconclusive</span></span>
+<span><span class="co">#&gt; 31      0.2913422 inconclusive</span></span>
+<span><span class="co">#&gt; 46     -0.5846799 inconclusive</span></span></code></pre></div>
 <p>With the correction for small samples and the adjustment for multiple
 tests, no interaction of this experiment deviates clearly from the null
-models. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> shows how each interaction arises: the
-effect of each stressor alone, the combined effect expected under the
-null model (the observed combined effect minus the net interaction), the
-combined effect observed and the interaction, with its class at the
-right. On day 7, under AD, the first null model:</p>
+models. A class never comes alone: <code>relative</code> is the size of
+the deviation, (observed − expected) / reference, with its interval, and
+<code>conclusion</code> what it supports. Without an equivalence margin,
+an interaction without a detected deviation is
+<code>"inconclusive"</code>, not additive: here the intervals of the
+relative deviations span several times the density of the reference (the
+insecticide alone raised it far above), so three mesocosms per
+combination cannot show that the stressors combine as the null model
+predicts (see “Additive, or only not detected?”). The intervals are not
+adjusted for the number of sets and times, so one can exclude zero while
+the adjusted test does not detect a deviation. For a detected deviation,
+<code>class_support</code> gives the share of the simulation draws that
+yield the same class, which shows whether the label rests on a
+comparison of uncertain estimates. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> shows how each
+interaction arises: the effect of each stressor alone, the combined
+effect that the null model expects from them (with its interval, from
+the same simulations as the other estimates), the combined effect
+observed and the interaction (the difference between the last two), with
+its class at the right. On day 7, under AD, the first null model:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">est</span>, response <span class="op">=</span> <span class="st">"total_density"</span>, time <span class="op">=</span> <span class="st">"7"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="must_files/figure-html/example-plot-1.png" class="r-plt" alt="" width="672"></p>
@@ -488,6 +509,24 @@ each:</p>
 row each, which suits many sets and times (<code>group_by</code> writes
 what they share as headers), and <code>type = "time"</code> follows each
 set over the sampling times.</p>
+<p>With ggplot2 installed, <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws the same plots
+as ggplot objects, which can be modified, combined and saved with the
+tools of ggplot2, with the legends at the bottom. Several responses,
+sets or sampling times become panels of one figure, each response with
+its own axis:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">est</span>, type <span class="op">=</span> <span class="st">"interactions"</span>, response <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"total_density"</span>, <span class="st">"cyclopoida"</span><span class="op">)</span>,</span>
+<span>                  time <span class="op">=</span> <span class="st">"7"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="must_files/figure-html/example-autoplot-1.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">est</span>, type <span class="op">=</span> <span class="st">"time"</span>, response <span class="op">=</span> <span class="st">"total_density"</span>, null_model <span class="op">=</span> <span class="st">"MU"</span>,</span>
+<span>                  set_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"S01"</span>, <span class="st">"S02"</span>, <span class="st">"S03"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="must_files/figure-html/example-autoplot-2.png" class="r-plt" alt="" width="672"></p>
+<p>The colours are those of <code><a href="../reference/must_palette.html">must_palette()</a></code>, which returns
+them for other figures; <code>palette</code> (or the option
+<code>must.palette</code>) gives every plot another palette, such as
+<code>"viridis"</code> or any other of
+<code><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">grDevices::hcl.colors()</a></code>.</p>
 </div>
 <div class="section level3">
 <h3 id="methods-and-decisions">6. Methods and decisions<a class="anchor" aria-label="anchor" href="#methods-and-decisions"></a>
@@ -500,18 +539,18 @@ behind them, and how the interactions were estimated and tested, with
 the works cited. Every value comes from the objects, so the text matches
 the analysis that was run; the description of the experiment itself
 (organisms, exposure, measurements) is left to the authors.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/report_interactions.html">report_interactions</a></span><span class="op">(</span><span class="va">est</span>, classes <span class="op">=</span> <span class="va">cls</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">report</span><span class="op">$</span><span class="va">methods</span>, sep <span class="op">=</span> <span class="st">"\n\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; The experiment combined 3 stressors, insecticide (absent and chlorpyrifos, with absent as control), herbicide (absent and diuron, with absent as control) and nutrients (ambient and added, with ambient as control), in a full factorial design (8 treatment combinations), with 3 experimental units (mesocosm) per combination, sampled at 4 times (day 7, 14, 30 and 50). The design identified 4 contrast sets: 3 pairwise interactions and 1 three-way interaction, with the stressors outside each set at their control.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; The analysis was run with the R package must 0.3.0 (Amador Crespo &amp; Rico 2026) in R 4.6.2 (R Core Team 2026). Each response (total_density, cyclopoida and daphnia) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of each response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link), for total_density; Gaussian (identity link), Gaussian (log link) and Tweedie (log link), for cyclopoida and daphnia): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The models selected were Gamma (log link) for total_density; Tweedie (log link) for cyclopoida and daphnia. The means of the treatment combinations with only zeros (6 for daphnia) were fixed at the boundary of the link function; a contrast that compares such a combination with its expectation was tested from the probability of observing only zeros under that expectation, and contrasts that need such a combination to compute it were not estimated. For the inference, the selected models were refitted by restricted maximum likelihood (REML).</span></span>
+<span><span class="co">#&gt; The analysis was run with the R package must 0.4.0.9000 (Amador Crespo &amp; Rico 2026) in R 4.6.2 (R Core Team 2026). Each response (total_density, cyclopoida and daphnia) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of each response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link), for total_density; Gaussian (identity link), Gaussian (log link) and Tweedie (log link), for cyclopoida and daphnia): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The models selected were Gamma (log link) for total_density; Tweedie (log link) for cyclopoida and daphnia. The means of the treatment combinations with only zeros (6 for daphnia) were fixed at the boundary of the link function; a contrast that compares such a combination with its expectation was tested from the probability of observing only zeros under that expectation, and contrasts that need such a combination to compute it were not estimated. For the inference, the selected models were refitted by restricted maximum likelihood (REML).</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Each interaction was tested against simple addition (AD), the multiplicative model (MU) and dominance (DO). The null models were chosen with the guidelines of Schäfer &amp; Piggott (2018), in which must adds two conditions: concentration addition requires that the stressors alone act in the same direction, and stress addition that none of them increases the response. The authors stated that the stressors do not act similarly, one of them acts specifically on physiology, the effect is not mortality and the stressor-effect relationships are not known. They did not state whether the distribution of sensitivities is known or how the sensitivities are correlated. The criteria that depend on the effects of the stressors alone (whether one effect reaches 90% of the effect limit, whether their sum exceeds the limit, whether a stressor alone increases the response and whether two act in opposite directions) were evaluated from the effects estimated by the models in each contrast set and sampling time, with 95% intervals; a criterion was not known when the interval spanned its threshold. Each criterion that was not known (or that differed among contrast sets) took each of its values, and every null model reached was kept.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Following Madge Pimentel et al. (2025), each interaction was computed from the means predicted by the models with the random effects at zero (post-estimation inference), as the deviation of the combination of stressors from the expectation of the null model, as a difference on the scale of the response (AD and DO) and as a difference on the log scale (MU). For sets of three or more stressors, both the net deviation from the single effects and the pure highest-order interaction (under AD and MU) were estimated. Dominance is defined for two stressors only. Uncertainty was obtained from 4,000 draws of the fixed effects from their estimated distribution (Krinsky &amp; Robb 1986), which gave percentile intervals and two-sided p-values. To correct for small samples, the covariance came from the REML refit and the distributions were t, with the degrees of freedom given by the replication of the experimental units (16). Intervals were computed at the 95% level, and p-values were adjusted for the false discovery rate (Benjamini &amp; Hochberg 1995) within each response, null model and estimate, across contrast sets and sampling times; effects averaged over the sampling times were tested and adjusted separately. Random numbers were generated with seed 2021.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Interactions were classified with the directional scheme of Piggott et al. (2015): each single, combined and interaction effect was coded as positive, negative or not significant from its adjusted p-value (alpha = 0.05), and each net interaction was classed as additive (no deviation detected), as a positive or negative synergism or as a positive or negative antagonism (their Table 1). Dominance, which does not predict the combination from the single effects, was not classified. For three or more stressors, the same rules were applied to the net deviation and the single effects of all the stressors of the set; pure interactions were not classified.</span></span></code></pre></div>
+<span><span class="co">#&gt; Interactions were classified with the directional scheme of Piggott et al. (2015): each single, combined and interaction effect was coded as positive, negative or not significant from its adjusted p-value (alpha = 0.05), and each net interaction was classed as additive (no deviation detected), as a positive or negative synergism or as a positive or negative antagonism (their Table 1). Under MU, the classes compare the combination with the expectation of that null model rather than with the sum of the single effects, an adaptation of the scheme, which was defined for simple addition. Dominance, which does not predict the combination from the single effects, was not classified. For three or more stressors, the same rules were applied to the net deviation and the single effects of all the stressors of the set; pure interactions were not classified. Each class was reported with the magnitude of the net deviation, relative to the response of the reference combination, (observed - expected) / reference, and its 95% interval. No equivalence margin was set: the relevance of the deviations was not assessed, and interactions without a detected deviation were deemed inconclusive rather than additive (Burgess et al. 2022).</span></span></code></pre></div>
 <p>The table of decisions gives, for every argument, the value used, its
 default and its source: the default, set by the user, chosen by must
 (the distribution selected, a seed drawn at random), estimated (criteria
@@ -519,7 +558,7 @@ of the guidelines evaluated from the effects), taken from
 <code><a href="../reference/suggest_null_models.html">suggest_null_models()</a></code> or recorded (versions). The decisions
 that differ from the defaults are those a reviewer will look for
 first:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">changed</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="va">report</span><span class="op">$</span><span class="va">decisions</span><span class="op">$</span><span class="va">source</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"default"</span>, <span class="st">"recorded"</span><span class="op">)</span></span>
 <span><span class="va">report</span><span class="op">$</span><span class="va">decisions</span><span class="op">[</span><span class="va">changed</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"decision"</span>, <span class="st">"value"</span>, <span class="st">"source"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                                                                  decision</span></span>
@@ -606,7 +645,7 @@ the mean (the square root for counts, for example), so it does not
 depend on <code>inference</code>.</p>
 <p>In ten tanks per combination where copepods follow the multiplicative
 model exactly:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tanks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>salinity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ambient"</span>, <span class="st">"high"</span><span class="op">)</span>, warming <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"yes"</span><span class="op">)</span>,</span>
 <span>                     replicate <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">tanks</span><span class="op">$</span><span class="va">tank</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">tanks</span><span class="op">)</span><span class="op">)</span></span>
@@ -621,16 +660,16 @@ model exactly:</p>
 <span><span class="va">eq</span><span class="op">$</span><span class="va">estimates</span><span class="op">[</span><span class="va">eq</span><span class="op">$</span><span class="va">estimates</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span>,</span>
 <span>             <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"null_model"</span>, <span class="st">"relative"</span>, <span class="st">"relative_lower"</span>, <span class="st">"relative_upper"</span>, <span class="st">"p_adjusted"</span>,</span>
 <span>               <span class="st">"p_equivalence_adjusted"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   null_model     relative relative_lower relative_upper p_adjusted</span></span>
-<span><span class="co">#&gt; 4         AD 0.0609390609    -0.05411084     0.16638163      0.276</span></span>
-<span><span class="co">#&gt; 8         MU 0.0007594803    -0.08749538     0.07863754      0.986</span></span>
-<span><span class="co">#&gt;   p_equivalence_adjusted</span></span>
-<span><span class="co">#&gt; 4              0.2351589</span></span>
-<span><span class="co">#&gt; 8              0.0144178</span></span>
-<span><span class="fu"><a href="../reference/classify_interactions.html">classify_interactions</a></span><span class="op">(</span><span class="va">eq</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"null_model"</span>, <span class="st">"class"</span>, <span class="st">"verdict"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   null_model class      verdict</span></span>
-<span><span class="co">#&gt; 1         AD    AD inconclusive</span></span>
-<span><span class="co">#&gt; 2         MU    AD   equivalent</span></span></code></pre></div>
+<span><span class="co">#&gt;    null_model     relative relative_lower relative_upper p_adjusted</span></span>
+<span><span class="co">#&gt; 5          AD 0.0609394905    -0.04950192     0.16357433     0.2690</span></span>
+<span><span class="co">#&gt; 10         MU 0.0007600062    -0.08431417     0.07754135     0.9855</span></span>
+<span><span class="co">#&gt;    p_equivalence_adjusted</span></span>
+<span><span class="co">#&gt; 5              0.23280075</span></span>
+<span><span class="co">#&gt; 10             0.01139509</span></span>
+<span><span class="fu"><a href="../reference/classify_interactions.html">classify_interactions</a></span><span class="op">(</span><span class="va">eq</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"null_model"</span>, <span class="st">"class"</span>, <span class="st">"verdict"</span>, <span class="st">"conclusion"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   null_model class      verdict   conclusion</span></span>
+<span><span class="co">#&gt; 1         AD    AD inconclusive inconclusive</span></span>
+<span><span class="co">#&gt; 2         MU    AD   equivalent   equivalent</span></span></code></pre></div>
 <p>Both null models give the class AD, but only the multiplicative one
 is equivalent within ±10% of the control. Under simple addition no
 deviation is detected, but it could be larger than the margin: the
@@ -639,7 +678,7 @@ would be <code>"negligible"</code>. With three mesocosms per
 combination, no interaction of the zooplankton experiment is equivalent
 even within ±25% of the control: they are inconclusive, not
 additive.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eq_zoo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimate_interactions.html">estimate_interactions</a></span><span class="op">(</span><span class="va">fits</span>, null_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AD"</span>, <span class="st">"MU"</span><span class="op">)</span>, n_sim <span class="op">=</span> <span class="fl">4000</span>, seed <span class="op">=</span> <span class="fl">2021</span>,</span>
 <span>                                margin <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="../reference/classify_interactions.html">classify_interactions</a></span><span class="op">(</span><span class="va">eq_zoo</span><span class="op">)</span><span class="op">$</span><span class="va">verdict</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
@@ -648,17 +687,27 @@ additive.</p>
 <span><span class="co">#&gt;           86           34</span></span></code></pre></div>
 <p>The margin has no default: which deviation is negligible depends on
 the response and on the question, and has to be fixed before the results
-are seen. Equivalence also needs replication: in simulated 2 x 2
-experiments with four units per combination, a margin of ±10% was never
-reached. The test kept its nominal error for Gaussian responses,
-survival and overdispersed counts analysed with a quasi-Poisson
-<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or with the negative binomial of
-<code><a href="../reference/fit_responses.html">fit_responses()</a></code>. It declared false equivalences too often
-when a Poisson model, which ignores the overdispersion, was fitted to
-the same counts (21% of the experiments, instead of 5%; that is why
-<code><a href="../reference/fit_responses.html">fit_responses()</a></code> uses the Poisson only when the negative
-binomial does not converge), and with <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code> (10%;
-see “Equivalence” in <code><a href="../reference/estimate_interactions.html">?estimate_interactions</a></code>).</p>
+are seen, as the smallest interaction of interest of Burgess et
+al. (2022), who show that experiments with fewer than six replicates per
+combination detect only large deviations. Without a margin,
+<code>conclusion</code> in <code><a href="../reference/classify_interactions.html">classify_interactions()</a></code> calls an
+interaction without a detected deviation <code>"inconclusive"</code> and
+a detected one <code>"deviation (relevance not assessed)"</code>.
+Equivalence also needs replication: in simulated 2 x 2 experiments with
+four units per combination, a margin of ±10% was never reached. The test
+kept its nominal error for Gaussian responses, survival and
+overdispersed counts analysed with a quasi-Poisson <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or
+with the negative binomial of <code><a href="../reference/fit_responses.html">fit_responses()</a></code>. It declared
+false equivalences too often when a Poisson model, which ignores the
+overdispersion, was fitted to the same counts (21% of the experiments,
+instead of 5%; that is why <code><a href="../reference/fit_responses.html">fit_responses()</a></code> uses the Poisson
+only when the negative binomial does not converge), and with
+<code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code> (10%; see “Equivalence” in
+<code><a href="../reference/estimate_interactions.html">?estimate_interactions</a></code>). For the same reason
+<code><a href="../reference/fit_responses.html">fit_responses()</a></code> uses the binomial only when the
+beta-binomial does not converge: with overdispersed survival, choosing
+between them by AIC gave false equivalences or deviations in up to 10%
+of the experiments.</p>
 </div>
 <div class="section level2">
 <h2 id="few-replicates-the-small-sample-correction">Few replicates: the small-sample correction<a class="anchor" aria-label="anchor" href="#few-replicates-the-small-sample-correction"></a>
@@ -678,7 +727,7 @@ follow the experimental units (column <code>df</code>). For a Gaussian
 model without random effects the AD intervals of the delta method are
 then exactly those of <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, and the simulation approximates
 them:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  salinity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ambient"</span>, <span class="st">"high"</span>, <span class="st">"ambient"</span>, <span class="st">"high"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
 <span>  warming <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"no"</span>, <span class="st">"yes"</span>, <span class="st">"yes"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
@@ -718,6 +767,206 @@ applied to whole groups of units, those of the groups. Poisson and
 binomial models without random effects have no variance to estimate and
 keep the normal distribution. <code>correction = "none"</code> gives the
 asymptotic procedure, for comparison with published analyses.</p>
+<p>The correction is exact only for Gaussian responses without random
+effects; for the other families it is an approximation, and every
+interval is conditional on the distribution that
+<code><a href="../reference/fit_responses.html">fit_responses()</a></code> selected, with the dispersion and the
+variances of the random effects fixed at their estimates.
+<code>workflow_calibration.R</code>, installed with the package, checks
+the whole procedure: it simulates 2 x 2 factorials with three or six
+units per combination, for counts, sparse counts, Gamma responses and
+survival, and analyses each experiment as above, from the choice of the
+distribution to the tests. Under the null model that generated the data,
+the tests rejected it in 0.6–10% of the experiments at the 5% level, and
+the intervals covered the true interaction in 90–99% of them: at most 6%
+for DO, SAM and survival, but more for AD with the continuous responses
+(9–10%) and, with six units, for AD, MU and BL with counts (6.5–8.5%).
+With three samplings of the same units the tests rejected in 0–6%. Treat
+p-values near 0.05 accordingly, and rerun the script with the design,
+family and replication of a planned experiment. The rates of every
+scenario are installed with it; averaged over the numbers of units and
+the sizes of the effects:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">calibration</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"simulations"</span>, <span class="st">"workflow_calibration.csv"</span>,</span>
+<span>                                    package <span class="op">=</span> <span class="st">"must"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">own</span> <span class="op">&lt;-</span> <span class="va">calibration</span><span class="op">[</span><span class="va">calibration</span><span class="op">$</span><span class="va">block</span> <span class="op">==</span> <span class="st">"single sampling"</span> <span class="op">&amp;</span> <span class="va">calibration</span><span class="op">$</span><span class="va">deviation</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;</span></span>
+<span>                     <span class="va">calibration</span><span class="op">$</span><span class="va">null_model</span> <span class="op">==</span> <span class="va">calibration</span><span class="op">$</span><span class="va">truth</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">detected</span>, <span class="va">coverage</span><span class="op">)</span> <span class="op">~</span> <span class="va">null_model</span> <span class="op">+</span> <span class="va">response</span>, data <span class="op">=</span> <span class="va">own</span>, FUN <span class="op">=</span> <span class="va">mean</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    null_model      response   detected  coverage</span></span>
+<span><span class="co">#&gt; 1          AD    continuous 0.09500000 0.9050000</span></span>
+<span><span class="co">#&gt; 2          DO    continuous 0.04000000 0.9600000</span></span>
+<span><span class="co">#&gt; 3          MU    continuous 0.05750000 0.9425000</span></span>
+<span><span class="co">#&gt; 4         SAM    continuous 0.05187395 0.9481260</span></span>
+<span><span class="co">#&gt; 5          AD        counts 0.05250000 0.9475000</span></span>
+<span><span class="co">#&gt; 6          DO        counts 0.02750000 0.9725000</span></span>
+<span><span class="co">#&gt; 7          MU        counts 0.06500000 0.9350000</span></span>
+<span><span class="co">#&gt; 8         SAM        counts 0.01306376 0.9868080</span></span>
+<span><span class="co">#&gt; 9          AD sparse_counts 0.05015306 0.9495213</span></span>
+<span><span class="co">#&gt; 10         DO sparse_counts 0.03750000 0.9598469</span></span>
+<span><span class="co">#&gt; 11         MU sparse_counts 0.05500000 0.9447964</span></span>
+<span><span class="co">#&gt; 12        SAM sparse_counts 0.04117735 0.9555359</span></span>
+<span><span class="co">#&gt; 13         AD      survival 0.03000000 0.9675000</span></span>
+<span><span class="co">#&gt; 14         DO      survival 0.04250000 0.9575000</span></span>
+<span><span class="co">#&gt; 15         MU      survival 0.03000000 0.9650000</span></span>
+<span><span class="co">#&gt; 16        SAM      survival 0.04288504 0.9491644</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="planning-an-experiment-power-and-type-i-error">Planning an experiment: power and type I error<a class="anchor" aria-label="anchor" href="#planning-an-experiment-power-and-type-i-error"></a>
+</h2>
+<p>How many replicates does a design need, and which combinations should
+it include? <code><a href="../reference/simulate_design.html">simulate_design()</a></code> answers before the
+experiment. It simulates experiments with the treatment combinations and
+replication of a planned design, from effects of the stressors alone
+that you set, and analyses each one with <code><a href="../reference/fit_responses.html">fit_responses()</a></code>
+and <code><a href="../reference/estimate_interactions.html">estimate_interactions()</a></code>, as the real data would be. The
+effects are relative to the control mean (0.6 is 40% less);
+<code>truth</code> is the null model by which they combine in the
+simulated data, and each value of <code>deviation</code> is a scenario
+in which every combination deviates from it by that share of the control
+mean, on the scale of the relative deviation and of <code>margin</code>.
+Here, four jars per combination of a biomass with a coefficient of
+variation of 20%, under the multiplicative null model:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>salinity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ambient"</span>, <span class="st">"high"</span><span class="op">)</span>, warming <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"yes"</span><span class="op">)</span>,</span>
+<span>                    replicate <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">plan</span><span class="op">$</span><span class="va">jar</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">plan</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">plan_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">plan</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"salinity"</span>, <span class="st">"warming"</span><span class="op">)</span>,</span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>salinity <span class="op">=</span> <span class="st">"ambient"</span>, warming <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span>, unit <span class="op">=</span> <span class="st">"jar"</span><span class="op">)</span></span>
+<span><span class="va">rates</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_design.html">simulate_design</a></span><span class="op">(</span><span class="va">plan</span>, <span class="va">plan_design</span>, control_mean <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  effects <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>salinity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>high <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>, warming <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>yes <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  family <span class="op">=</span> <span class="st">"gamma"</span>, parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cv <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span>, deviation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">0.2</span><span class="op">)</span>,</span>
+<span>  null_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MU"</span>, <span class="st">"AD"</span><span class="op">)</span>, families <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>gamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">Gamma</a></span><span class="op">(</span><span class="st">"log"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  n_experiments <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">rates</span></span>
+<span><span class="co">#&gt; &lt;must_simulation&gt; 20 experiments per scenario (seed 1)</span></span>
+<span><span class="co">#&gt; Design: 4 treatment combinations, 16 units</span></span>
+<span><span class="co">#&gt; Simulated: gamma (cv = 0.2), control mean 10; stressors alone combine as MU</span></span>
+<span><span class="co">#&gt; Deviation of the combinations (share of the control mean): 0, -0.2</span></span>
+<span><span class="co">#&gt; Analysis: Gamma; null models MU, AD; detected when the adjusted p &lt; 0.05</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  deviation null_model set  true         rate detected mc_se  n</span></span>
+<span><span class="co">#&gt;          0         MU S01     0 type I error    0.000 0.000 20</span></span>
+<span><span class="co">#&gt;          0         AD S01  0.08        power    0.000 0.000 20</span></span>
+<span><span class="co">#&gt;       -0.2         MU S01  -0.2        power    0.800 0.089 20</span></span>
+<span><span class="co">#&gt;       -0.2         AD S01 -0.12        power    0.050 0.049 20</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Sets: S01 = salinity=high + warming=yes</span></span>
+<span><span class="co">#&gt; true: the relative deviation that the true means give under each null model.</span></span></code></pre></div>
+<p>Each row is the share of the experiments in which the interaction was
+detected (adjusted p-value below <code>alpha</code>), with its Monte
+Carlo standard error. Whether that share is a type I error or a power
+depends on the true interaction under the null model analysed, which
+<code>true</code> gives from the true means: data that follow the
+multiplicative model have no MU interaction (type I error) but do have
+an AD one, because the multiplicative expectation is not the additive
+one. Twenty experiments per scenario only show the output; use 200 or
+more (the default) for rates to compare. To compare designs, simulate
+each one with the same effects, for example in a loop over the number of
+replicates:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">by_replicates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">8</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>salinity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ambient"</span>, <span class="st">"high"</span><span class="op">)</span>, warming <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"yes"</span><span class="op">)</span>,</span>
+<span>                      replicate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="va">plan</span><span class="op">$</span><span class="va">jar</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">plan</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">plan_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">plan</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"salinity"</span>, <span class="st">"warming"</span><span class="op">)</span>,</span>
+<span>    control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>salinity <span class="op">=</span> <span class="st">"ambient"</span>, warming <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span>, unit <span class="op">=</span> <span class="st">"jar"</span><span class="op">)</span></span>
+<span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_design.html">simulate_design</a></span><span class="op">(</span><span class="va">plan</span>, <span class="va">plan_design</span>, control_mean <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>    effects <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>salinity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>high <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>, warming <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>yes <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    family <span class="op">=</span> <span class="st">"gamma"</span>, parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cv <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span>, deviation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">0.2</span><span class="op">)</span>,</span>
+<span>    null_models <span class="op">=</span> <span class="st">"MU"</span>, families <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>gamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">Gamma</a></span><span class="op">(</span><span class="st">"log"</span><span class="op">)</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>replicates <span class="op">=</span> <span class="va">n</span>, <span class="va">sim</span><span class="op">$</span><span class="va">results</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"deviation"</span>, <span class="st">"quantity"</span>, <span class="st">"detected"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">by_replicates</span><span class="op">)</span></span></code></pre></div>
+<p>Interactions need far more replication than effects of single
+stressors. In 2 x 2 experiments with Gaussian responses whose standard
+deviation was 10% of the control mean, analysed under AD (300 simulated
+experiments per design), a combination 25% of the control away from the
+additive expectation was detected in 66% of the experiments with four
+replicates, 84% with six and 94% with eight, as the exact t test
+predicts (63%, 83% and 93%); one 15% away, in 30%, 42% and 55%.</p>
+<p>With a <code>margin</code>, the shares of the four verdicts tell how
+often an experiment would show equivalence; <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws
+the share of detections against the deviation, a power curve for each
+null model. Effects given as functions of the dose
+(<code>function(x) 1 / (1 + (x / 10)^2)</code>) give the effect at any
+dose, which concentration addition needs as <code>truth</code> and ray
+designs need for the mixtures whose doses were not tested alone.</p>
+<p>Designs with sampling times are simulated as well, and each time
+after the baseline gets its rates, as does the average over times
+(<code>"overall"</code>). The control mean and the effects may change
+with the sampling time or the <code>by</code> group: give a data frame
+with the time or group column, such as
+<code>data.frame(day = c(7, 21), control_mean = c(10, 14))</code> or,
+for one stressor,
+<code>data.frame(level = "high", day = c(7, 21), effect = c(0.8, 0.5))</code>,
+or a function of the dose with an argument named after that column.
+Before its baseline times a stressor has no effect. With repeated
+samplings of the same units, <code>random_sd</code> gives how much the
+units differ and <code>time_correlation</code> how much those
+differences persist from one time to the next. By default every
+combination of two or more stressors deviates by the same share of the
+control mean; <code>deviation_weights</code> says which combinations,
+times or groups deviate and by how much, for instance
+<code>data.frame(salinity = "high", warming = "yes", nutrients = "added", weight = 1)</code>
+for a deviation of the three-stressor combination alone, which is then
+the pure interaction. For a response whose increase means sensitivity,
+such as dead individuals, <code>sensitivity = TRUE</code> simulates it
+from the null models of its complement (survival), so
+<code>control_mean</code>, <code>effects</code> and
+<code>deviation</code> describe survival, and analyses it with
+<code>sensitivity</code> in <code><a href="../reference/estimate_interactions.html">estimate_interactions()</a></code>. Each
+experiment is a model fit and its estimates, a fraction of a second for
+a 2 x 2 design; <code>cores</code> analyses batches of experiments in
+parallel R processes, with the same results.</p>
+</div>
+<div class="section level2">
+<h2 id="testing-by-resampling-the-units">Testing by resampling the units<a class="anchor" aria-label="anchor" href="#testing-by-resampling-the-units"></a>
+</h2>
+<p>For AD and MU there is a second way of testing the net interaction,
+which does not rely on the distribution of the estimates. With
+<code>inference = "resampling"</code> a generalised linear model of the
+distribution that <code><a href="../reference/fit_responses.html">fit_responses()</a></code> selected is fitted twice
+to the samples of the reference, of each stressor alone and of the
+combination: with one mean per combination, and under the null model,
+the effects of the stressors adding up on the response scale (AD, an
+identity link, with means that cannot be negative) or on the log scale
+(MU, a log link). The drop in deviance is compared with its distribution
+in resamples of whole experimental units generated under the null model,
+the PIT-trap of Warton et al. (2017). The estimates and intervals stay
+those of the post-estimation inference:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">net_tests</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">e</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">$</span><span class="va">estimates</span></span>
+<span>  <span class="va">e</span><span class="op">[</span><span class="va">e</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"null_model"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"p_value"</span>, <span class="st">"inference"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  <span class="fu">net_tests</span><span class="op">(</span><span class="fu"><a href="../reference/estimate_interactions.html">estimate_interactions</a></span><span class="op">(</span><span class="va">small_fit</span>, null_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AD"</span>, <span class="st">"MU"</span><span class="op">)</span>, n_sim <span class="op">=</span> <span class="fl">20000</span>,</span>
+<span>                                  seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu">net_tests</span><span class="op">(</span><span class="fu"><a href="../reference/estimate_interactions.html">estimate_interactions</a></span><span class="op">(</span><span class="va">small_fit</span>, null_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AD"</span>, <span class="st">"MU"</span><span class="op">)</span>,</span>
+<span>                                  inference <span class="op">=</span> <span class="st">"resampling"</span>, n_sim <span class="op">=</span> <span class="fl">20000</span>, n_boot <span class="op">=</span> <span class="fl">1999</span>,</span>
+<span>                                  seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;     null_model   estimate      lower       upper p_value  inference</span></span>
+<span><span class="co">#&gt; 5           AD -1.1000000 -3.2364039  1.01369345  0.2674 simulation</span></span>
+<span><span class="co">#&gt; 10          MU -0.3613761 -0.7413924 -0.02157145  0.0397 simulation</span></span>
+<span><span class="co">#&gt; 51          AD -1.1000000 -3.2364039  1.01369345  0.2585 resampling</span></span>
+<span><span class="co">#&gt; 101         MU -0.3613761 -0.7413924 -0.02157145  0.0405 resampling</span></span></code></pre></div>
+<p>Madge Pimentel et al. (2025) advise against fitting identity and log
+links to distributions bounded at zero, because the fits fail and their
+intervals are biased; here the means are fitted within their bounds and
+no interval comes from these models. In simulated 2 x 2 experiments with
+four units per combination (negative binomial counts, Tweedie densities,
+gamma and Gaussian responses), the resampling tests rejected a true null
+model in 3–6% of the experiments and the post-estimation tests in 3–7%,
+and both detected the other null model about as often. A combination
+without any individual is tested like any other (the post-estimation
+inference needs a test of its own, <code>status = "boundary"</code>),
+and when AD expects a negative mean for the combination the null model
+is fitted at zero, so that its absence is a deviation. DO, BL, SAM and
+CA have no link function and are not tested this way; proportions, and
+sets with a stressor applied to whole groups of units, keep the
+post-estimation test (note <code>"resampling_not_available"</code>).</p>
 </div>
 <div class="section level2">
 <h2 id="interactions-in-the-presence-of-other-stressors">Interactions in the presence of other stressors<a class="anchor" aria-label="anchor" href="#interactions-in-the-presence-of-other-stressors"></a>
@@ -727,7 +976,7 @@ the set at control: the insecticide × herbicide interaction compares
 mesocosms without added nutrients. With <code>background = "all"</code>
 the design also gives the same interaction in the presence of each level
 of the other stressors, with that background as the reference:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">design_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">zoo</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"insecticide"</span>, <span class="st">"herbicide"</span>, <span class="st">"nutrients"</span><span class="op">)</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>insecticide <span class="op">=</span> <span class="st">"absent"</span>, herbicide <span class="op">=</span> <span class="st">"absent"</span>, nutrients <span class="op">=</span> <span class="st">"ambient"</span><span class="op">)</span>,</span>
 <span>  unit <span class="op">=</span> <span class="st">"mesocosm"</span>, time <span class="op">=</span> <span class="st">"day"</span>, background <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span>
@@ -744,7 +993,8 @@ of the other stressors, with that background as the reference:</p>
 <div class="section level2">
 <h2 id="when-an-increase-means-sensitivity">When an increase means sensitivity<a class="anchor" aria-label="anchor" href="#when-an-increase-means-sensitivity"></a>
 </h2>
-<p>MU and DO describe mechanisms (independent action, dominance of the
+<p>MU and DO describe mechanisms (effects that multiply, as the
+probabilities of surviving each stressor do, and the dominance of the
 strongest stressor) only when an increase in the response means
 tolerance: survival rather than mortality, abundance rather than damage.
 For responses measured the other way, give their names in
@@ -752,7 +1002,7 @@ For responses measured the other way, give their names in
 <code>trials</code>, see <code><a href="../reference/fit_responses.html">fit_responses()</a></code>) are then analysed
 as their complement, and for other responses MU and DO are reported as
 <code>not_applicable</code>.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">jars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  copper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"yes"</span>, <span class="st">"no"</span>, <span class="st">"yes"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span>
 <span>  heat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"no"</span>, <span class="st">"yes"</span>, <span class="st">"yes"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span>
@@ -768,10 +1018,10 @@ as their complement, and for other responses MU and DO are reported as
 <span>                                   seed <span class="op">=</span> <span class="fl">1</span>, sensitivity <span class="op">=</span> <span class="st">"dead"</span><span class="op">)</span></span>
 <span><span class="va">mortality</span><span class="op">$</span><span class="va">estimates</span><span class="op">[</span><span class="va">mortality</span><span class="op">$</span><span class="va">estimates</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span>,</span>
 <span>                    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"null_model"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"p_value"</span>, <span class="st">"note"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   null_model  estimate      lower      upper p_value       note</span></span>
-<span><span class="co">#&gt; 4         AD -0.500000 -0.6910995 -0.2712554 0.00025 complement</span></span>
-<span><span class="co">#&gt; 8         MU -1.828127 -2.7197856 -1.0132270 0.00025 complement</span></span>
-<span><span class="co">#&gt; 9         DO -0.600000 -0.7131528 -0.4260601 0.00025 complement</span></span></code></pre></div>
+<span><span class="co">#&gt;    null_model  estimate      lower      upper p_value       note</span></span>
+<span><span class="co">#&gt; 5          AD -0.500000 -0.6910995 -0.2712554 0.00025 complement</span></span>
+<span><span class="co">#&gt; 10         MU -1.828127 -2.7197856 -1.0132270 0.00025 complement</span></span>
+<span><span class="co">#&gt; 11         DO -0.600000 -0.7131528 -0.4260601 0.00025 complement</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="what-a-design-can-and-cannot-identify">What a design can and cannot identify<a class="anchor" aria-label="anchor" href="#what-a-design-can-and-cannot-identify"></a>
@@ -780,7 +1030,7 @@ as their complement, and for other responses MU and DO are reported as
 each stressor alone and their combination. Many experiments are not full
 factorials. In a ray design, for example, two compounds are tested alone
 at three doses and the mixture only at matching doses:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ray</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  fungicide <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">20</span>, <span class="fl">200</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">20</span>, <span class="fl">200</span><span class="op">)</span>,</span>
 <span>  insecticide <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">20</span>, <span class="fl">200</span>, <span class="fl">2</span>, <span class="fl">20</span>, <span class="fl">200</span><span class="op">)</span></span>
@@ -798,14 +1048,16 @@ at three doses and the mixture only at matching doses:</p>
 <span><span class="co">#&gt; Stressors (control): fungicide (0), insecticide (0)</span></span>
 <span><span class="co">#&gt; Unit: mesocosm | Time: none | By: none | Groups: none</span></span>
 <span><span class="co">#&gt; Contrast sets: 3 candidate(s), 3 identifiable</span></span>
+<span><span class="co">#&gt; Rays: 1 fixed-ratio mixture(s) of fungicide:insecticide (50:50)</span></span>
 <span><span class="co">#&gt; Checks:</span></span>
 <span><span class="co">#&gt;   info     Experimental unit: 'mesocosm' (30 units, each in a single</span></span>
 <span><span class="co">#&gt;            treatment combination).</span></span>
 <span><span class="co">#&gt;   info     Units per treatment combination: 3.</span></span>
-<span><span class="co">#&gt;   info     6 of the 16 combinations of the observed levels are absent</span></span>
-<span><span class="co">#&gt;            ('fungicide=2 + insecticide=20', 'fungicide=2 +</span></span>
-<span><span class="co">#&gt;            insecticide=200', 'fungicide=20 + insecticide=2' and 3 more).</span></span>
-<span><span class="co">#&gt;            Interactions that need them are not identifiable (see `sets`).</span></span>
+<span><span class="co">#&gt;   info     The mixtures form 1 fixed-ratio ray of fungicide:insecticide</span></span>
+<span><span class="co">#&gt;            (50:50), each at 3 doses: a ray design, in which most</span></span>
+<span><span class="co">#&gt;            combinations of the levels are not part of the design (6 of the</span></span>
+<span><span class="co">#&gt;            16 combinations are absent). Every mixture has each stressor</span></span>
+<span><span class="co">#&gt;            tested alone at its dose: all null models apply.</span></span>
 <span><span class="co">#&gt;   info     Identifiable contrast sets (net deviation): 3 with 2 stressors.</span></span>
 <span><span class="co">#&gt;   info     3 identifiable set(s) share cells (one cell is used by up to 3</span></span>
 <span><span class="co">#&gt;            sets, typically the control): their estimates are correlated,</span></span>
@@ -829,7 +1081,7 @@ upstream and downstream ponds. Copying the control into each group would
 count its units twice. <code>shared</code> marks the rows that belong to
 every group of a <code>by</code> column; here the control tanks
 (<code>regime = "both"</code>) complete the sets of both regimes:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">regimes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  regime <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"both"</span>, <span class="st">"pulse"</span>, <span class="st">"pulse"</span>, <span class="st">"pulse"</span>, <span class="st">"press"</span>, <span class="st">"press"</span>, <span class="st">"press"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
 <span>  heat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"yes"</span>, <span class="st">"no"</span>, <span class="st">"yes"</span>, <span class="st">"yes"</span>, <span class="st">"no"</span>, <span class="st">"yes"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
@@ -866,7 +1118,7 @@ the replication of that stressor is the number of groups, not of jars or
 mesocosms. <code>groups</code> tells <code><a href="../reference/describe_design.html">describe_design()</a></code>
 which columns group the units. Here temperature is applied to whole
 rooms and nutrients vary within them:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rooms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>temperature <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"15"</span>, <span class="st">"20"</span><span class="op">)</span>, room_rep <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>,</span>
 <span>                     nutrients <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"yes"</span><span class="op">)</span>, jar <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">rooms</span><span class="op">$</span><span class="va">room</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="va">rooms</span><span class="op">$</span><span class="va">temperature</span>, <span class="st">"-"</span>, <span class="va">rooms</span><span class="op">$</span><span class="va">room_rep</span><span class="op">)</span></span>
@@ -892,7 +1144,7 @@ variance is not identifiable), so none is added. With two rooms per
 temperature the rooms are whole plots: temperature effects are
 replicated by rooms, and <code><a href="../reference/fit_responses.html">fit_responses()</a></code> adds a random
 intercept for them by default.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">two_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span></span>
 <span>  <span class="va">rooms</span>,</span>
 <span>  stressors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"temperature"</span>, <span class="st">"nutrients"</span><span class="op">)</span>,</span>
@@ -918,7 +1170,7 @@ third-order interaction is what remains once those are removed, and it
 needs all eight combinations. In this simulated 2 x 2 x 2 experiment the
 pure interaction is negative, but part of the net deviation comes from
 the pairwise terms:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>nitrate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ambient"</span>, <span class="st">"high"</span><span class="op">)</span>, sediment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"yes"</span><span class="op">)</span>,</span>
 <span>                    flow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"normal"</span>, <span class="st">"low"</span><span class="op">)</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="va">grid</span><span class="op">$</span><span class="va">nitrate</span> <span class="op">==</span> <span class="st">"high"</span></span>
@@ -942,11 +1194,11 @@ the pairwise terms:</p>
 <span><span class="va">int</span> <span class="op">&lt;-</span> <span class="va">stream_est</span><span class="op">$</span><span class="va">estimates</span><span class="op">[</span><span class="va">stream_est</span><span class="op">$</span><span class="va">estimates</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span>, <span class="op">]</span></span>
 <span><span class="va">int</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stressors"</span>, <span class="st">"estimand"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                    stressors estimand estimate       lower      upper</span></span>
-<span><span class="co">#&gt; 4            sediment x flow      net      0.5 -0.92614184  1.9261418</span></span>
-<span><span class="co">#&gt; 8             nitrate x flow      net     -1.0 -2.42614184  0.4261418</span></span>
-<span><span class="co">#&gt; 12        nitrate x sediment      net      1.5  0.07385816  2.9261418</span></span>
-<span><span class="co">#&gt; 17 nitrate x sediment x flow      net     -1.5 -3.51686913  0.5168691</span></span>
-<span><span class="co">#&gt; 18 nitrate x sediment x flow     pure     -2.5 -4.51686913 -0.4831309</span></span></code></pre></div>
+<span><span class="co">#&gt; 5            sediment x flow      net      0.5 -0.92614184  1.9261418</span></span>
+<span><span class="co">#&gt; 10            nitrate x flow      net     -1.0 -2.42614184  0.4261418</span></span>
+<span><span class="co">#&gt; 15        nitrate x sediment      net      1.5  0.07385816  2.9261418</span></span>
+<span><span class="co">#&gt; 21 nitrate x sediment x flow      net     -1.5 -3.51686913  0.5168691</span></span>
+<span><span class="co">#&gt; 22 nitrate x sediment x flow     pure     -2.5 -4.51686913 -0.4831309</span></span></code></pre></div>
 <p>The net deviation of the triple equals its pure interaction plus the
 three pairwise interactions. If the design lacked the pairwise
 combinations, the pure interaction would be reported as
@@ -963,7 +1215,7 @@ net interaction is wABC - wA wB wC, and the emergent interaction of
 Beppler et al. (2016, eq. 2.4), wABC - wA wBC - wB wAC - wC wAB + 2 wA
 wB wC, is the part of the three-way deviation that the pairwise
 interactions do not explain. For the stream channels:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bliss</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimate_interactions.html">estimate_interactions</a></span><span class="op">(</span><span class="va">stream_fit</span>, null_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MU"</span>, <span class="st">"BL"</span><span class="op">)</span>, n_sim <span class="op">=</span> <span class="fl">4000</span>,</span>
 <span>                               seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="va">bliss</span><span class="op">$</span><span class="va">estimates</span></span>
@@ -971,15 +1223,15 @@ interactions do not explain. For the stream channels:</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"null_model"</span>, <span class="st">"estimand"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"p_value"</span>, <span class="st">"rescaled"</span>,</span>
 <span>    <span class="st">"rescaled_class"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    null_model estimand   estimate      lower       upper p_value   rescaled</span></span>
-<span><span class="co">#&gt; 29         MU      net -0.2534175 -0.3868353 -0.12238921  0.0005         NA</span></span>
-<span><span class="co">#&gt; 30         MU     pure -0.2356213 -0.3735154 -0.09740633  0.0015         NA</span></span>
-<span><span class="co">#&gt; 35         BL      net -0.1370000 -0.2199437 -0.06367197  0.0005 -0.2238562</span></span>
-<span><span class="co">#&gt; 36         BL     pure -0.1297500 -0.2064398 -0.04819120  0.0035 -0.2145515</span></span>
+<span><span class="co">#&gt; 36         MU      net -0.2534175 -0.3868353 -0.12238921  0.0005         NA</span></span>
+<span><span class="co">#&gt; 37         MU     pure -0.2356213 -0.3735154 -0.09740633  0.0015         NA</span></span>
+<span><span class="co">#&gt; 43         BL      net -0.1370000 -0.2199437 -0.06367197  0.0005 -0.2238562</span></span>
+<span><span class="co">#&gt; 44         BL     pure -0.1297500 -0.2064398 -0.04819120  0.0035 -0.2145515</span></span>
 <span><span class="co">#&gt;    rescaled_class</span></span>
-<span><span class="co">#&gt; 29           &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 30           &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 35       additive</span></span>
-<span><span class="co">#&gt; 36       additive</span></span></code></pre></div>
+<span><span class="co">#&gt; 36           &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 37           &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 43       additive</span></span>
+<span><span class="co">#&gt; 44       additive</span></span></code></pre></div>
 <p>The net BL interaction tests the same hypothesis as the net MU
 interaction on another scale: both have the same sign in every
 simulation draw, so their simulated p-values coincide. The emergent
@@ -1013,13 +1265,14 @@ divided by the dose of that stressor alone with the same effect, add up
 to one (Loewe 1953; Tang et al. 2015). CA needs the dose-response curve
 of each stressor, so it needs at least two doses of each stressor tested
 alone, with numeric levels; in two-level factorials it is
-<code>not_defined</code>. must fits a two-parameter log-logistic curve
-to the responses at those doses, relative to the control, and refits it
-in each simulation draw.</p>
+<code>not_defined</code>. must fits a dose-response curve to the
+responses at those doses, relative to the control (by default a
+two-parameter log-logistic; see <code>curve</code>), and refits it in
+each simulation draw.</p>
 <p>In this ray design, survivors out of 20 animals per jar were
 generated so that the two pesticides follow concentration addition
 exactly:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">doses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>fungicide <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">20</span>, <span class="fl">80</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">20</span>, <span class="fl">80</span><span class="op">)</span>,</span>
 <span>                    insecticide <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">16</span>, <span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">mixtures</span> <span class="op">&lt;-</span> <span class="va">doses</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">doses</span><span class="op">)</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, <span class="op">]</span></span>
@@ -1043,25 +1296,25 @@ exactly:</p>
 <span><span class="va">m</span><span class="op">[</span><span class="va">m</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"levels"</span>, <span class="st">"null_model"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"p_adjusted"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                           levels null_model      estimate       lower</span></span>
-<span><span class="co">#&gt; 4    fungicide=5 | insecticide=1         BL -0.0664813021 -0.22958397</span></span>
-<span><span class="co">#&gt; 8    fungicide=5 | insecticide=1        SAM  0.0591415038 -0.16612942</span></span>
-<span><span class="co">#&gt; 12   fungicide=5 | insecticide=1         CA -0.0010319240 -0.11463724</span></span>
-<span><span class="co">#&gt; 16  fungicide=20 | insecticide=4         BL -0.0680426934 -0.23211822</span></span>
-<span><span class="co">#&gt; 20  fungicide=20 | insecticide=4        SAM  0.3426774217  0.20093009</span></span>
-<span><span class="co">#&gt; 24  fungicide=20 | insecticide=4         CA  0.0004280039 -0.12958529</span></span>
-<span><span class="co">#&gt; 28 fungicide=80 | insecticide=16         BL  0.0283938386 -0.01355510</span></span>
-<span><span class="co">#&gt; 32 fungicide=80 | insecticide=16        SAM  0.0526320269  0.01948737</span></span>
-<span><span class="co">#&gt; 36 fungicide=80 | insecticide=16         CA  0.0015965112 -0.05030239</span></span>
+<span><span class="co">#&gt; 5    fungicide=5 | insecticide=1         BL -0.0664813021 -0.22958397</span></span>
+<span><span class="co">#&gt; 10   fungicide=5 | insecticide=1        SAM  0.0591415038 -0.16612942</span></span>
+<span><span class="co">#&gt; 15   fungicide=5 | insecticide=1         CA -0.0010319240 -0.11463724</span></span>
+<span><span class="co">#&gt; 20  fungicide=20 | insecticide=4         BL -0.0680426934 -0.23211822</span></span>
+<span><span class="co">#&gt; 25  fungicide=20 | insecticide=4        SAM  0.3426774217  0.20093009</span></span>
+<span><span class="co">#&gt; 30  fungicide=20 | insecticide=4         CA  0.0004280039 -0.12958529</span></span>
+<span><span class="co">#&gt; 35 fungicide=80 | insecticide=16         BL  0.0283938386 -0.01355510</span></span>
+<span><span class="co">#&gt; 40 fungicide=80 | insecticide=16        SAM  0.0526320269  0.01948737</span></span>
+<span><span class="co">#&gt; 45 fungicide=80 | insecticide=16         CA  0.0015965112 -0.05030239</span></span>
 <span><span class="co">#&gt;         upper p_adjusted</span></span>
-<span><span class="co">#&gt; 4  0.07088187    0.37850</span></span>
-<span><span class="co">#&gt; 8  0.35553938    0.84150</span></span>
-<span><span class="co">#&gt; 12 0.10348662    0.98500</span></span>
-<span><span class="co">#&gt; 16 0.08589054    0.37850</span></span>
-<span><span class="co">#&gt; 20 0.46049045    0.00150</span></span>
-<span><span class="co">#&gt; 24 0.13306726    0.98500</span></span>
-<span><span class="co">#&gt; 28 0.10618724    0.37850</span></span>
-<span><span class="co">#&gt; 32 0.13336801    0.00075</span></span>
-<span><span class="co">#&gt; 36 0.08461208    0.98500</span></span></code></pre></div>
+<span><span class="co">#&gt; 5  0.07088187    0.37850</span></span>
+<span><span class="co">#&gt; 10 0.35553938    0.84150</span></span>
+<span><span class="co">#&gt; 15 0.10348662    0.98500</span></span>
+<span><span class="co">#&gt; 20 0.08589054    0.37850</span></span>
+<span><span class="co">#&gt; 25 0.46049045    0.00150</span></span>
+<span><span class="co">#&gt; 30 0.13306726    0.98500</span></span>
+<span><span class="co">#&gt; 35 0.10618724    0.37850</span></span>
+<span><span class="co">#&gt; 40 0.13336801    0.00075</span></span>
+<span><span class="co">#&gt; 45 0.08461208    0.98500</span></span></code></pre></div>
 <p>The same mixtures are additive under CA, show no clear deviation from
 Bliss independence, and are antagonistic under SAM, which predicts much
 larger combined effects than the other two. Which null model fits a pair
@@ -1070,7 +1323,7 @@ of stressors is a mechanistic question that the data alone cannot settle
 claim of synergy or antagonism.</p>
 <p><code><a href="../reference/compare_null_models.html">compare_null_models()</a></code> sets the null models side by
 side:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/compare_null_models.html">compare_null_models</a></span><span class="op">(</span><span class="va">mix</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"levels"</span>, <span class="st">"BL"</span>, <span class="st">"SAM"</span>, <span class="st">"CA"</span>, <span class="st">"agreement"</span>, <span class="st">"direction"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                          levels BL SAM CA       agreement direction</span></span>
 <span><span class="co">#&gt; 1   fungicide=5 | insecticide=1  0   0  0            none      &lt;NA&gt;</span></span>
@@ -1081,8 +1334,314 @@ flags them. An interaction that every plausible null model flags with
 the same sign (<code>"robust"</code>) does not depend on that choice;
 one that only some of them flag, or that they flag in opposite
 directions (<code>"conflicting"</code>), needs the mechanistic
-hypothesis to be interpreted. With two or more null models,
-<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> also counts these cases.</p>
+hypothesis to be interpreted. With a <code>margin</code> in
+<code><a href="../reference/estimate_interactions.html">estimate_interactions()</a></code>, <code><a href="../reference/compare_null_models.html">compare_null_models()</a></code>
+also says whether each interaction is within the margin under every null
+model compared (<code>equivalence = "robust"</code>): the conclusion of
+additivity, or of a negligible interaction, does not depend on the null
+model either. With two or more null models, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> also
+counts these cases.</p>
+<div class="section level3">
+<h3 id="mixtures-at-fixed-ratios-ray-designs">Mixtures at fixed ratios: ray designs<a class="anchor" aria-label="anchor" href="#mixtures-at-fixed-ratios-ray-designs"></a>
+</h3>
+<p>In a ray design, mixtures are tested at fixed proportions of their
+total dose (rays), each at several total doses, and each stressor alone
+at its own series of doses. The doses of a mixture rarely match those
+tested alone, so AD, MU, DO and SAM, which compare the mixture with each
+stressor alone at its dose, cannot analyse most mixtures. CA and BL can:
+with numeric doses and at least two doses of each stressor alone, must
+takes their expectations from the dose-response curves of the stressors
+alone. In these simulated pots, the growth of a plant follows
+concentration addition of two herbicides and levels off at a tenth of
+the control at high doses:</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lower</span> <span class="op">&lt;-</span> <span class="fl">0.1</span></span>
+<span><span class="va">growth</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">dose_a</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="fl">10</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">lower</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">w</span> <span class="op">-</span> <span class="va">lower</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="va">dose_b</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="fl">40</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">lower</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">w</span> <span class="op">-</span> <span class="va">lower</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fl">1.5</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">a</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;&amp;</span> <span class="va">b</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="va">eq</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="va">a</span> <span class="op">/</span> <span class="fu">dose_a</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">+</span> <span class="va">b</span> <span class="op">/</span> <span class="fu">dose_b</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="va">eq</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">lower</span> <span class="op">+</span> <span class="fl">1e-9</span>, <span class="fl">1</span> <span class="op">-</span> <span class="fl">1e-9</span><span class="op">)</span>, tol <span class="op">=</span> <span class="fl">1e-12</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">pots</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>herbicide_a <span class="op">=</span> <span class="fl">0</span>, herbicide_b <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>herbicide_a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">40</span>, <span class="fl">80</span><span class="op">)</span>, herbicide_b <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>herbicide_a <span class="op">=</span> <span class="fl">0</span>, herbicide_b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">40</span>, <span class="fl">80</span>, <span class="fl">160</span>, <span class="fl">320</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>herbicide_a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">30</span>, <span class="fl">75</span>, <span class="fl">190</span><span class="op">)</span>,</span>
+<span>             herbicide_b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.75</span>, <span class="fl">0.5</span>, <span class="fl">0.25</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">30</span>, <span class="fl">75</span>, <span class="fl">190</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">pots</span><span class="op">$</span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">growth</span>, <span class="va">pots</span><span class="op">$</span><span class="va">herbicide_a</span>, <span class="va">pots</span><span class="op">$</span><span class="va">herbicide_b</span><span class="op">)</span></span>
+<span><span class="va">pots</span> <span class="op">&lt;-</span> <span class="va">pots</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">pots</span><span class="op">)</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">pots</span><span class="op">$</span><span class="va">growth</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">pots</span><span class="op">$</span><span class="va">w</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.95</span>, <span class="fl">0.98</span>, <span class="fl">1.02</span>, <span class="fl">1.05</span><span class="op">)</span></span>
+<span><span class="va">pots</span><span class="op">$</span><span class="va">pot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">pots</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pot_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">pots</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"herbicide_a"</span>, <span class="st">"herbicide_b"</span><span class="op">)</span>,</span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>herbicide_a <span class="op">=</span> <span class="st">"0"</span>, herbicide_b <span class="op">=</span> <span class="st">"0"</span><span class="op">)</span>, unit <span class="op">=</span> <span class="st">"pot"</span><span class="op">)</span></span>
+<span><span class="va">pot_design</span><span class="op">$</span><span class="va">rays</span></span>
+<span><span class="co">#&gt;   ray context                 stressors proportions n_doses  doses n_from_cells</span></span>
+<span><span class="co">#&gt; 1  R1         herbicide_a x herbicide_b       25:75       4 12-190            0</span></span>
+<span><span class="co">#&gt; 2  R2         herbicide_a x herbicide_b       50:50       4 12-190            0</span></span>
+<span><span class="co">#&gt; 3  R3         herbicide_a x herbicide_b       75:25       4 12-190            0</span></span>
+<span><span class="co">#&gt;   n_from_curves</span></span>
+<span><span class="co">#&gt; 1             4</span></span>
+<span><span class="co">#&gt; 2             4</span></span>
+<span><span class="co">#&gt; 3             4</span></span></code></pre></div>
+<p>None of the twelve mixtures has each herbicide alone at its dose, so
+they can be estimated only under CA and BL. The growth levels off above
+zero, so the curves need a lower limit
+(<code>curve = "log-logistic-lower"</code>; the Weibull curves are the
+alternatives):</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pot_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_responses.html">fit_responses</a></span><span class="op">(</span><span class="va">pots</span>, <span class="st">"growth"</span>, <span class="va">pot_design</span>, residual_checks <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                         quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">by_ray</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimate_interactions.html">estimate_interactions</a></span><span class="op">(</span><span class="va">pot_fit</span>, null_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CA"</span>, <span class="st">"BL"</span><span class="op">)</span>, n_sim <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                                curve <span class="op">=</span> <span class="st">"log-logistic-lower"</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="va">by_ray</span><span class="op">$</span><span class="va">estimates</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="va">r</span><span class="op">[</span><span class="va">r</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span>, <span class="op">]</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">ray</span> <span class="op">&lt;-</span> <span class="va">pot_design</span><span class="op">$</span><span class="va">sets</span><span class="op">$</span><span class="va">ray</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">set_id</span>, <span class="va">pot_design</span><span class="op">$</span><span class="va">sets</span><span class="op">$</span><span class="va">set_id</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">estimate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">estimate</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">p_adjusted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">p_adjusted</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ray"</span>, <span class="st">"levels"</span>, <span class="st">"null_model"</span>, <span class="st">"expected_from"</span>, <span class="st">"estimate"</span>, <span class="st">"p_adjusted"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     ray                                levels null_model expected_from estimate</span></span>
+<span><span class="co">#&gt; 5    R1         herbicide_a=3 | herbicide_b=9         BL        curves   -0.067</span></span>
+<span><span class="co">#&gt; 10   R1         herbicide_a=3 | herbicide_b=9         CA        curves    0.000</span></span>
+<span><span class="co">#&gt; 15   R2         herbicide_a=6 | herbicide_b=6         BL        curves   -0.056</span></span>
+<span><span class="co">#&gt; 20   R2         herbicide_a=6 | herbicide_b=6         CA        curves    0.000</span></span>
+<span><span class="co">#&gt; 25   R1    herbicide_a=7.5 | herbicide_b=22.5         BL        curves   -0.051</span></span>
+<span><span class="co">#&gt; 30   R1    herbicide_a=7.5 | herbicide_b=22.5         CA        curves    0.000</span></span>
+<span><span class="co">#&gt; 35   R3         herbicide_a=9 | herbicide_b=3         BL        curves   -0.025</span></span>
+<span><span class="co">#&gt; 40   R3         herbicide_a=9 | herbicide_b=3         CA        curves    0.000</span></span>
+<span><span class="co">#&gt; 45   R2       herbicide_a=15 | herbicide_b=15         BL        curves   -0.003</span></span>
+<span><span class="co">#&gt; 50   R2       herbicide_a=15 | herbicide_b=15         CA        curves    0.000</span></span>
+<span><span class="co">#&gt; 55   R1 herbicide_a=18.75 | herbicide_b=56.25         BL        curves    0.067</span></span>
+<span><span class="co">#&gt; 60   R1 herbicide_a=18.75 | herbicide_b=56.25         CA        curves    0.000</span></span>
+<span><span class="co">#&gt; 65   R3    herbicide_a=22.5 | herbicide_b=7.5         BL        curves    0.002</span></span>
+<span><span class="co">#&gt; 70   R3    herbicide_a=22.5 | herbicide_b=7.5         CA        curves    0.000</span></span>
+<span><span class="co">#&gt; 75   R2   herbicide_a=37.5 | herbicide_b=37.5         BL        curves    0.054</span></span>
+<span><span class="co">#&gt; 80   R2   herbicide_a=37.5 | herbicide_b=37.5         CA        curves    0.000</span></span>
+<span><span class="co">#&gt; 85   R1  herbicide_a=47.5 | herbicide_b=142.5         BL        curves    0.090</span></span>
+<span><span class="co">#&gt; 90   R1  herbicide_a=47.5 | herbicide_b=142.5         CA        curves    0.000</span></span>
+<span><span class="co">#&gt; 95   R3 herbicide_a=56.25 | herbicide_b=18.75         BL        curves    0.026</span></span>
+<span><span class="co">#&gt; 100  R3 herbicide_a=56.25 | herbicide_b=18.75         CA        curves    0.000</span></span>
+<span><span class="co">#&gt; 105  R2       herbicide_a=95 | herbicide_b=95         BL        curves    0.076</span></span>
+<span><span class="co">#&gt; 110  R2       herbicide_a=95 | herbicide_b=95         CA        curves    0.000</span></span>
+<span><span class="co">#&gt; 115  R3  herbicide_a=142.5 | herbicide_b=47.5         BL        curves    0.053</span></span>
+<span><span class="co">#&gt; 120  R3  herbicide_a=142.5 | herbicide_b=47.5         CA        curves    0.000</span></span>
+<span><span class="co">#&gt;     p_adjusted</span></span>
+<span><span class="co">#&gt; 5        0.014</span></span>
+<span><span class="co">#&gt; 10       1.000</span></span>
+<span><span class="co">#&gt; 15       0.032</span></span>
+<span><span class="co">#&gt; 20       1.000</span></span>
+<span><span class="co">#&gt; 25       0.030</span></span>
+<span><span class="co">#&gt; 30       1.000</span></span>
+<span><span class="co">#&gt; 35       0.180</span></span>
+<span><span class="co">#&gt; 40       1.000</span></span>
+<span><span class="co">#&gt; 45       0.820</span></span>
+<span><span class="co">#&gt; 50       1.000</span></span>
+<span><span class="co">#&gt; 55       0.001</span></span>
+<span><span class="co">#&gt; 60       1.000</span></span>
+<span><span class="co">#&gt; 65       0.820</span></span>
+<span><span class="co">#&gt; 70       1.000</span></span>
+<span><span class="co">#&gt; 75       0.001</span></span>
+<span><span class="co">#&gt; 80       1.000</span></span>
+<span><span class="co">#&gt; 85       0.001</span></span>
+<span><span class="co">#&gt; 90       1.000</span></span>
+<span><span class="co">#&gt; 95       0.001</span></span>
+<span><span class="co">#&gt; 100      1.000</span></span>
+<span><span class="co">#&gt; 105      0.001</span></span>
+<span><span class="co">#&gt; 110      1.000</span></span>
+<span><span class="co">#&gt; 115      0.001</span></span>
+<span><span class="co">#&gt; 120      1.000</span></span></code></pre></div>
+<p>Every expectation comes from the curves
+(<code>expected_from = "curves"</code>). CA finds no deviation, as
+simulated, while BL departs from these data, with less growth than it
+expects at low doses and more at high doses. With the default
+two-parameter curve, which falls to zero, CA would expect too little
+growth at the highest doses and report antagonism that is an artefact of
+the curve. A curve-based expectation is only as good as the fit of the
+curves, and rows that evaluate a curve beyond the doses tested alone
+carry the note <code>"curve_extrapolated"</code>. AD and MU are not
+taken from curves: they compare observed cells, so in a ray design they
+analyse only the mixtures whose doses were also tested alone.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="gradients-interaction-surfaces">Gradients: interaction surfaces<a class="anchor" aria-label="anchor" href="#gradients-interaction-surfaces"></a>
+</h2>
+<p>When two stressors are applied along gradients, with many levels and
+few replicates (or none) per combination, the question is no longer
+whether a handful of combinations deviate, but where on the two
+gradients they do. <code><a href="../reference/fit_surfaces.html">fit_surfaces()</a></code> fits to each response a
+generalised additive model with a smooth of each stressor and a smooth
+of their interaction, <code>s(x1) + s(x2) + ti(x1, x2)</code> (Wood
+2017), and <code><a href="../reference/estimate_surfaces.html">estimate_surfaces()</a></code> evaluates the interaction
+under each null model at every point of a grid, from the fitted means of
+the control, of each stressor alone along its gradient and of their
+combination, with the same formulas as
+<code><a href="../reference/estimate_interactions.html">estimate_interactions()</a></code>. The distribution of each response
+is chosen as in <code><a href="../reference/fit_responses.html">fit_responses()</a></code>, among candidates that suit
+its values, by convergence, the DHARMa residual checks and AIC, and a
+smooth whose basis proves too small is given a larger one (see
+<code><a href="../reference/fit_surfaces.html">?fit_surfaces</a></code>). Here, biomass in jars at five temperatures
+and five copper concentrations, two jars per combination, with a
+combined effect below the multiplicative expectation that grows with
+both stressors (the residual checks are switched off only because the
+vignette must build without DHARMa):</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">jars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>temperature <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">8</span><span class="op">)</span>,</span>
+<span>                    copper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">40</span><span class="op">)</span>, jar <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">jars</span><span class="op">$</span><span class="va">biomass</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">rgamma</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">jars</span><span class="op">)</span>, shape <span class="op">=</span> <span class="fl">25</span>,</span>
+<span>  scale <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.06</span> <span class="op">*</span> <span class="va">jars</span><span class="op">$</span><span class="va">temperature</span> <span class="op">-</span> <span class="fl">0.02</span> <span class="op">*</span> <span class="va">jars</span><span class="op">$</span><span class="va">copper</span> <span class="op">-</span></span>
+<span>                      <span class="fl">0.003</span> <span class="op">*</span> <span class="va">jars</span><span class="op">$</span><span class="va">temperature</span> <span class="op">*</span> <span class="va">jars</span><span class="op">$</span><span class="va">copper</span><span class="op">)</span> <span class="op">/</span> <span class="fl">25</span><span class="op">)</span></span>
+<span><span class="va">gradient</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">jars</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"temperature"</span>, <span class="st">"copper"</span><span class="op">)</span>,</span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>temperature <span class="op">=</span> <span class="st">"0"</span>, copper <span class="op">=</span> <span class="st">"0"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">surface_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_surfaces.html">fit_surfaces</a></span><span class="op">(</span><span class="va">jars</span>, <span class="st">"biomass"</span>, <span class="va">gradient</span>, residual_checks <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                            seed <span class="op">=</span> <span class="fl">1</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">surfaces</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimate_surfaces.html">estimate_surfaces</a></span><span class="op">(</span><span class="va">surface_fit</span>, null_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MU"</span>, <span class="st">"AD"</span><span class="op">)</span>,</span>
+<span>                              n_grid <span class="op">=</span> <span class="fl">30</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">surfaces</span></span>
+<span><span class="co">#&gt; &lt;must_surfaces&gt; interactions over temperature x copper; 30 x 30 grid; simultaneous 95% bands from 2000 draws (seed 1)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  response null_model p_global detected +S  -S +A -A   AD</span></span>
+<span><span class="co">#&gt;   biomass         MU   0.0005      41% 0% 41% 0% 0%  59%</span></span>
+<span><span class="co">#&gt;   biomass         AD   0.5167       0% 0%  0% 0% 0% 100%</span></span>
+<span><span class="co">#&gt; detected: share of the surface where the simultaneous band excludes zero; +S to AD: shares in each class of classify_interactions().</span></span></code></pre></div>
+<p>With more levels, fewer replicates or a space-filling design (a Latin
+hypercube with control units and each stressor alone),
+<code><a href="../reference/describe_design.html">describe_design()</a></code> reports the two stressors as gradients
+for <code><a href="../reference/fit_surfaces.html">fit_surfaces()</a></code> and leaves out the checks of a factorial
+analysis that do not apply; a stressor never observed alone is a
+warning, because <code><a href="../reference/estimate_surfaces.html">estimate_surfaces()</a></code> computes the net
+deviation under every null model from its effect alone. Designs without
+them can still be analysed through their local interactions (below).</p>
+<p>The interactions are tested simultaneously over the whole surface:
+the coefficients are drawn from their approximate posterior, with the
+covariance corrected for the uncertainty of the smoothing parameters
+(Wood et al. 2016), and the band around the estimate uses the largest
+standardized deviation over all the points (Ruppert et al. 2003; Simpson
+2018). <code>p_global</code> tests that there is no interaction
+anywhere; <code>detected</code> is the share of the surface where the
+band excludes zero, and the classes of Piggott et al. (2015) are given
+point by point. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the interaction as a heat map
+with isolines, outlining the region where it was detected, or the map of
+classes:</p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">surfaces</span>, null_model <span class="op">=</span> <span class="st">"MU"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="must_files/figure-html/surface-plot-1.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">surfaces</span>, null_model <span class="op">=</span> <span class="st">"MU"</span>, type <span class="op">=</span> <span class="st">"class"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="must_files/figure-html/surface-plot-2.png" class="r-plt" alt="" width="672"></p>
+<p><code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws the maps of several null models, groups
+or times side by side (the interactions themselves only one at a time,
+since each null model has its own scale):</p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">surfaces</span>, type <span class="op">=</span> <span class="st">"class"</span>, null_model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AD"</span>, <span class="st">"MU"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="must_files/figure-html/surface-autoplot-1.png" class="r-plt" alt="" width="672"></p>
+<p>Each sampling time after the baseline gets its own surface (with
+random intercepts linking the samplings of each unit), and so does each
+<code>by</code> group; <code>overall</code> averages the surfaces over
+times, and <code>sensitivity</code> analyses mortality through survival,
+as in <code><a href="../reference/estimate_interactions.html">estimate_interactions()</a></code>. Points beyond the region
+that the design covers are left out, so the corner of a design that was
+never tested is not extrapolated, and the interaction is zero by
+definition on the lines where one stressor is at its control.</p>
+<p>These net deviations compare each combination with the control and
+with each stressor alone at its level. Madge Pimentel et al. (2025)
+propose, for two gradients, a local interaction instead: at each point,
+the observed levels play the control and a small increase of each
+stressor the stress, and the interaction of those four means, per unit
+of each stressor, is the rate at which the slope of one stressor changes
+with the level of the other (the cross derivative of the surface, on the
+response scale under AD and on the log scale under MU). It is zero
+everywhere when the null model holds, and it needs neither the control
+nor each stressor alone, so a Latin hypercube without control units can
+be analysed; its average over the observations summarises the whole
+design. Here, 60 jars spread over the two gradients, none at the
+control, from the same kind of surface as above:</p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">spread</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>temperature <span class="op">=</span> <span class="fl">0.5</span> <span class="op">+</span> <span class="fl">7.5</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">60</span>,</span>
+<span>                     copper <span class="op">=</span> <span class="fl">2</span> <span class="op">+</span> <span class="fl">38</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">60</span><span class="op">)</span></span>
+<span><span class="va">spread</span><span class="op">$</span><span class="va">biomass</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">rgamma</a></span><span class="op">(</span><span class="fl">60</span>, shape <span class="op">=</span> <span class="fl">25</span>,</span>
+<span>  scale <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.06</span> <span class="op">*</span> <span class="va">spread</span><span class="op">$</span><span class="va">temperature</span> <span class="op">-</span> <span class="fl">0.02</span> <span class="op">*</span> <span class="va">spread</span><span class="op">$</span><span class="va">copper</span> <span class="op">-</span></span>
+<span>                      <span class="fl">0.003</span> <span class="op">*</span> <span class="va">spread</span><span class="op">$</span><span class="va">temperature</span> <span class="op">*</span> <span class="va">spread</span><span class="op">$</span><span class="va">copper</span><span class="op">)</span> <span class="op">/</span> <span class="fl">25</span><span class="op">)</span></span>
+<span><span class="va">spread</span><span class="op">$</span><span class="va">jar</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span></span>
+<span><span class="va">hypercube</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">spread</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"temperature"</span>, <span class="st">"copper"</span><span class="op">)</span>,</span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>temperature <span class="op">=</span> <span class="st">"0"</span>, copper <span class="op">=</span> <span class="st">"0"</span><span class="op">)</span>, unit <span class="op">=</span> <span class="st">"jar"</span><span class="op">)</span></span>
+<span><span class="va">hypercube_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_surfaces.html">fit_surfaces</a></span><span class="op">(</span><span class="va">spread</span>, <span class="st">"biomass"</span>, <span class="va">hypercube</span>, residual_checks <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                              seed <span class="op">=</span> <span class="fl">1</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">local</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimate_surfaces.html">estimate_surfaces</a></span><span class="op">(</span><span class="va">hypercube_fit</span>, null_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MU"</span>, <span class="st">"AD"</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"local"</span>,</span>
+<span>                           n_grid <span class="op">=</span> <span class="fl">30</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">local</span></span>
+<span><span class="co">#&gt; &lt;must_surfaces&gt; local interactions over temperature x copper; 30 x 30 grid; simultaneous 95% bands from 2000 draws (seed 1)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  response null_model p_global detected +S -S +A -A   AD</span></span>
+<span><span class="co">#&gt;   biomass         MU     0.10       0% 0% 0% 0% 0% 100%</span></span>
+<span><span class="co">#&gt;   biomass         AD     0.16       0% 0% 0% 0% 0% 100%</span></span>
+<span><span class="co">#&gt;                         average</span></span>
+<span><span class="co">#&gt;  -0.00282 [-0.00512, -0.000493]</span></span>
+<span><span class="co">#&gt;          0.0104 [-0.0997, 0.13]</span></span>
+<span><span class="co">#&gt; detected: share of the surface where the simultaneous band excludes zero; +S to AD: shares in each class of classify_interactions() from the local slopes; average: mean local interaction over the observations (per unit of each stressor), with its 95% interval.</span></span></code></pre></div>
+<p><code><a href="../reference/describe_design.html">describe_design()</a></code> warns that without the controls only
+local interactions can be estimated, and
+<code><a href="../reference/estimate_surfaces.html">estimate_surfaces()</a></code> refuses the net deviations. The data
+were simulated with a local interaction of -0.003 on the log scale at
+every point (the coefficient of the product of temperature and copper):
+the <code>average</code> under MU estimates it, and its interval, from
+the same draws, excludes zero, while the simultaneous band, which must
+hold at every point of the surface at once, excludes it nowhere
+(<code>detected</code> is 0%): the average pools the whole design. Where
+a band does exclude zero, the classes come from the local slopes of each
+stressor: a negative local interaction where both stressors reduce
+biomass steepens their decline (<code>-S</code>). Under AD the local
+interaction of the same surface is of either sign: the null model
+decides what counts as an interaction, for local interactions as for net
+deviations. <code><a href="../reference/simulate_surfaces.html">simulate_surfaces()</a></code> estimates the power of a
+design for them with
+<code>estimate_args = list(type = "local")</code>.</p>
+<p>How the interaction smooth is penalized is a scientific choice, set
+with <code>interaction</code> in <code><a href="../reference/fit_surfaces.html">fit_surfaces()</a></code>. By default
+(<code>"smooth"</code>) it is pulled towards a product of linear trends
+of the two stressors, which the penalty keeps free: interactions are
+found more often, but when the fit settles on that simple shape the
+bands are too narrow, as Marra and Wood (2012) found for smooths close
+to a plane, and a detected region can extend towards the controls, where
+the true interaction is small or zero. The default prefers marking a
+region where an interaction may not exist to missing one that does, so
+the edges of a detected region are uncertain. <code>"shrink"</code>
+pulls the interaction towards none instead, which in simulations kept
+the detected regions within the true ones at the cost of power (see
+<code><a href="../reference/fit_surfaces.html">?fit_surfaces</a></code>). <code><a href="../reference/simulate_surfaces.html">simulate_surfaces()</a></code> tells
+which a planned design can afford. It simulates gradient experiments
+from effects of the stressors alone given as functions of the dose and
+analyses each one in the same way; by default the deviation grows with
+the product of the single effects and equals <code>deviation</code>, as
+a share of the control mean, where both act most strongly:</p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>temperature <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">8</span><span class="op">)</span>,</span>
+<span>                    copper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">40</span><span class="op">)</span>, jar <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">plan_gradient</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_design.html">describe_design</a></span><span class="op">(</span><span class="va">plan</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"temperature"</span>, <span class="st">"copper"</span><span class="op">)</span>,</span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>temperature <span class="op">=</span> <span class="st">"0"</span>, copper <span class="op">=</span> <span class="st">"0"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">power</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_surfaces.html">simulate_surfaces</a></span><span class="op">(</span><span class="va">plan</span>, <span class="va">plan_gradient</span>, control_mean <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>  effects <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>temperature <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.06</span> <span class="op">*</span> <span class="va">x</span><span class="op">)</span>,</span>
+<span>                 copper <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.02</span> <span class="op">*</span> <span class="va">x</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  family <span class="op">=</span> <span class="st">"gamma"</span>, parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cv <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span>, deviation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">0.15</span><span class="op">)</span>,</span>
+<span>  null_models <span class="op">=</span> <span class="st">"MU"</span>, families <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>gamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">Gamma</a></span><span class="op">(</span><span class="st">"log"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  n_experiments <span class="op">=</span> <span class="fl">10</span>, estimate_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_grid <span class="op">=</span> <span class="fl">10</span>, n_sim <span class="op">=</span> <span class="fl">500</span><span class="op">)</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fl">1</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">power</span><span class="op">$</span><span class="va">results</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"deviation"</span>, <span class="st">"quantity"</span>, <span class="st">"detected"</span>, <span class="st">"share_detected"</span>,</span>
+<span>                  <span class="st">"false_detected"</span>, <span class="st">"coverage"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   deviation     quantity detected share_detected false_detected coverage</span></span>
+<span><span class="co">#&gt; 1      0.00 type I error      0.0       0.000000              0      1.0</span></span>
+<span><span class="co">#&gt; 2     -0.15        power      0.9       0.482716              0      0.8</span></span></code></pre></div>
+<p><code>detected</code> is the share of experiments that found an
+interaction somewhere on the surface, <code>false_detected</code> the
+share that marked a point where the true interaction is zero or of the
+other sign, and <code>coverage</code> the share whose simultaneous band
+contained the whole true surface. <code>plot(power)</code> maps the
+share of detections at every point, which shows where on the gradients
+an interaction of that size would be found. Ten experiments only show
+the output; use 200 or more.</p>
 </div>
 <div class="section level2">
 <h2 id="the-default-null-model">The default null model<a class="anchor" aria-label="anchor" href="#the-default-null-model"></a>
@@ -1091,21 +1650,37 @@ hypothesis to be interpreted. With two or more null models,
 model that represents it should be named in <code>null_models</code>
 (Madge Pimentel et al. 2025), and <code><a href="../reference/suggest_null_models.html">suggest_null_models()</a></code>
 derives the null models that the guidelines of Schäfer &amp; Piggott
-(2018) give for what is known. Without either, must uses simple
-addition. That default was chosen by simulation, with a rule fixed
-before the results were seen: among the null models defined in two-level
-factorials and with at least 80% of the highest average power against
-interactions that no mechanism explains, the one with the fewest false
-interactions on average over five mechanisms of no interaction, each
-with the same weight. The simulated experiments were 2 x 2 factorials
-and 3 x 3 dose factorials with four units per combination, with survival
-out of 20 animals or overdispersed counts as the response, and moderate
-or weak single effects. The data of each experiment followed one of the
-five mechanisms without interaction, or a synergy (half the response
-that the most harmful mechanism predicts) or an antagonism (halfway
-between the most affected single stressor and the control) that none of
-them explains. Each experiment was analysed with a cell-means
-<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> and
+(2018) give for what is known: the mechanisms, the sensitivities and the
+relationships between the intensity of each stressor and its effect.
+Without either, must uses simple addition as a reference: it asks
+whether the absolute effects of the stressors add up. That is a
+convention, not evidence that the stressors act independently, and
+interpreting a deviation from it as a mechanism needs the same argument
+as for any other null model.</p>
+<p>Two properties of a null model must be kept apart. The first is its
+calibration: when the data follow it exactly, it should flag
+interactions at the nominal rate. The second is its mismatch with other
+mechanisms: when the data follow another mechanism without interaction,
+it detects a deviation that is real, but is not an interaction in the
+sense of that mechanism. With a reference of 100, 80 with each stressor
+alone and 64 with both, the multiplicative model predicts 64 exactly and
+simple addition 60: the deviation of +4 from AD exists, although the
+process is purely multiplicative. A deviation is always a deviation from
+a named null model.</p>
+<p>The default was chosen in a simulation of must 0.1.0.9000 that
+measured both, with a rule fixed before the results were seen: among the
+null models defined in two-level factorials and with at least 80% of the
+highest average power against interactions that no mechanism explains,
+the one with the fewest deviations from data generated by five
+mechanisms without interaction, each with the same weight. The simulated
+experiments were 2 x 2 factorials and 3 x 3 dose factorials with four
+units per combination, with survival out of 20 animals or overdispersed
+counts as the response, and moderate or weak single effects. The data of
+each experiment followed one of the five mechanisms without interaction,
+or a synergy (half the response that the most harmful mechanism
+predicts) or an antagonism (halfway between the most affected single
+stressor and the control) that none of them explains. Each experiment
+was analysed with a cell-means <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> and
 <code>estimate_interactions(model, design)</code>, and an interaction
 was flagged when p &lt; 0.05 (100 experiments per scenario).</p>
 <p>Percentage of experiments with an interaction flagged, averaged over
@@ -1204,37 +1779,52 @@ only; for two stressors MU and BL give the same test):</p>
 </tbody>
 </table>
 <p>Each null model flags interactions at about the nominal rate when the
-data follow its own mechanism (the diagonal); elsewhere in the first
-five rows the tests are not wrong: the definitions of “no interaction”
-disagree. No null model was robust to every mechanism: data generated by
-stress addition looked synergistic to all the others, and data generated
-by the others looked antagonistic to stress addition. AD had the fewest
-false interactions among the null models that two-level factorials can
-test. CA had fewer in the dose design (16%, against 23% for AD there),
-with less power (51% against 63%), and needs at least two doses of each
-stressor tested alone. AD was also chosen within each design, each size
-of the single effects and with survival as the response. Without the
-stress addition mechanism, MU and BL came within one percentage point of
-AD and, being more powerful, would have been chosen; with counts only,
-the power of AD fell below 80% of theirs, and they would have been
-chosen too. Requiring every null model to agree
+data follow its own mechanism (the diagonal): they are calibrated.
+Elsewhere in the first five rows the tests are not wrong: the
+definitions of “no interaction” disagree, and those rates measure
+mismatch, not type I error. No null model was robust to every mechanism:
+data generated by stress addition deviated synergistically from all the
+others, and data generated by the others antagonistically from stress
+addition. AD had the fewest deviations on average among the null models
+that two-level factorials can test. CA had fewer in the dose design
+(16%, against 23% for AD there), with less power (51% against 63%), and
+needs at least two doses of each stressor tested alone. AD was also
+chosen within each design, each size of the single effects and with
+survival as the response. The equal weights of the five mechanisms are
+an assumption, not a fact about experiments: without the stress addition
+mechanism, MU and BL came within one percentage point of AD and, being
+more powerful, would have been chosen, and with counts only the power of
+AD fell below 80% of theirs, and they would have been chosen too. The
+default is therefore a pragmatic reference for analyses without a
+hypothesis, not a demonstration that simple addition suits a given
+experiment. Requiring every null model to agree
 (<code>agreement = "robust"</code> in
-<code><a href="../reference/compare_null_models.html">compare_null_models()</a></code>) flagged under 3% false interactions,
-but detected only 15% of the interactions that no mechanism explains:
-too strict to detect interactions, but a label for those that do not
-depend on the null model.</p>
+<code><a href="../reference/compare_null_models.html">compare_null_models()</a></code>) flagged deviations in under 3% of
+the experiments without interaction, but detected only 15% of the
+interactions that no mechanism explains: too strict to detect
+interactions, but a label for those that do not depend on the null
+model.</p>
 <p>The script, the rates of every scenario and the report of the
 simulation are installed with the package, so that the table can be
 checked and the simulation rerun or extended to other designs, effect
 sizes or numbers of units:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"simulations"</span>, package <span class="op">=</span> <span class="st">"must"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "null_model_robustness.csv" "null_model_robustness.md" </span></span>
-<span><span class="co">#&gt; [3] "null_model_robustness.R"</span></span></code></pre></div>
+<span><span class="co">#&gt; [3] "null_model_robustness.R"   "workflow_calibration.csv" </span></span>
+<span><span class="co">#&gt; [5] "workflow_calibration.md"   "workflow_calibration.R"</span></span></code></pre></div>
 <p><code>source(system.file("simulations", "null_model_robustness.R", package = "must"))</code>
 repeats it with 100 experiments per scenario in about 45 minutes on two
 cores (<code>CORES &lt;- 2</code> before sourcing it; parallel runs need
 a Unix-alike) and about 1.5 hours on one.</p>
+<p>The simulation of the whole workflow of the current version
+(<code>workflow_calibration.R</code>, see “Few replicates: the
+small-sample correction”) measured the same mismatch with the defaults
+of must: off their own mechanism, AD flagged deviations in 21% of the
+experiments on average, MU and BL in 33%, SAM in 39% and DO in 43%.
+Stress addition could not be tested in 18–40% of the experiments with
+counts or continuous responses, where a weak stressor alone was often
+estimated to raise the response, which the model excludes.</p>
 </div>
 <div class="section level2">
 <h2 id="models-fitted-outside-must">Models fitted outside must<a class="anchor" aria-label="anchor" href="#models-fitted-outside-must"></a>
@@ -1250,15 +1840,15 @@ other predictors averaged over), so the stressor, time and
 <code>by</code> columns of the design must be predictors of the model.
 For the small experiment above, the AD interaction of <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>
 is its interaction coefficient, with the same t interval:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lm_est</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimate_interactions.html">estimate_interactions</a></span><span class="op">(</span><span class="va">reference</span>, <span class="va">small_design</span>, null_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AD"</span>, <span class="st">"MU"</span>, <span class="st">"BL"</span><span class="op">)</span>,</span>
 <span>                                inference <span class="op">=</span> <span class="st">"delta"</span><span class="op">)</span></span>
 <span><span class="va">lm_est</span><span class="op">$</span><span class="va">estimates</span><span class="op">[</span><span class="va">lm_est</span><span class="op">$</span><span class="va">estimates</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span>,</span>
 <span>                 <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"null_model"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"df"</span>, <span class="st">"p_value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    null_model   estimate      lower        upper df    p_value</span></span>
-<span><span class="co">#&gt; 4          AD -1.1000000 -3.1994631  0.999463075  8 0.26146419</span></span>
-<span><span class="co">#&gt; 8          MU -0.3613761 -0.7120743 -0.010677804  8 0.04480957</span></span>
-<span><span class="co">#&gt; 12         BL -0.1686439 -0.3384971  0.001209248  8 0.05129793</span></span></code></pre></div>
+<span><span class="co">#&gt; 5          AD -1.1000000 -3.1994631  0.999463075  8 0.26146419</span></span>
+<span><span class="co">#&gt; 10         MU -0.3613761 -0.7120743 -0.010677804  8 0.04480957</span></span>
+<span><span class="co">#&gt; 15         BL -0.1686439 -0.3384971  0.001209248  8 0.05129793</span></span></code></pre></div>
 <p>Three things are left to the model and to the user. The model is used
 as fitted, without the selection of <code><a href="../reference/fit_responses.html">fit_responses()</a></code> or its
 REML refit; a combination with only zeros has no usable standard error
@@ -1267,7 +1857,7 @@ degrees of freedom are those that emmeans gives, which are infinite for
 most generalized and mixed models. With few experimental units, give
 them in <code>df</code>: here 24 mesocosms in 8 treatment combinations
 leave 16.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">zoo_model</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span>
 <span>  <span class="va">total_density</span> <span class="op">~</span> <span class="va">insecticide</span> <span class="op">*</span> <span class="va">herbicide</span> <span class="op">*</span> <span class="va">nutrients</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">day</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">mesocosm</span><span class="op">)</span>,</span>
 <span>  family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">Gamma</a></span><span class="op">(</span>link <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">zoo</span></span>
@@ -1278,8 +1868,8 @@ leave 16.</p>
 <span><span class="va">z</span><span class="op">[</span><span class="va">z</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="st">"7"</span> <span class="op">&amp;</span> <span class="va">z</span><span class="op">$</span><span class="va">order</span> <span class="op">==</span> <span class="fl">3L</span> <span class="op">&amp;</span> <span class="va">z</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"estimand"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"df"</span>, <span class="st">"p_adjusted"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    estimand  estimate     lower     upper df p_adjusted</span></span>
-<span><span class="co">#&gt; 65      net -2.998546 -5.100800 -1.009241 16      0.048</span></span>
-<span><span class="co">#&gt; 66     pure  1.254430 -0.735697  3.199227 16      0.774</span></span></code></pre></div>
+<span><span class="co">#&gt; 81      net -2.998546 -5.100800 -1.009241 16      0.048</span></span>
+<span><span class="co">#&gt; 82     pure  1.254430 -0.735697  3.199227 16      0.774</span></span></code></pre></div>
 <p>The estimates are close to those of the model selected by
 <code><a href="../reference/fit_responses.html">fit_responses()</a></code> for this response (a Gamma model with a log
 link; <code>triple</code> above), and the intervals narrower, because
@@ -1425,50 +2015,100 @@ removed if its variance is estimated at zero</td>
 <td>3.2 (Liess et al. 2016)</td>
 </tr>
 <tr class="even">
-<td>Uncertainty</td>
-<td>
-<code>inference</code>, <code>n_sim</code>
-</td>
-<td>Krinsky–Robb simulation, 10000 draws</td>
+<td>Dose-response curves (CA; BL without each stressor alone)</td>
+<td><code>curve</code></td>
+<td>two-parameter log-logistic</td>
 </tr>
 <tr class="odd">
+<td>Uncertainty</td>
+<td>
+<code>inference</code>, <code>n_sim</code>, <code>n_boot</code>
+</td>
+<td>Krinsky–Robb simulation, 10000 draws (with
+<code>"resampling"</code>, AD and MU tested with 999 resamples of the
+units)</td>
+</tr>
+<tr class="even">
 <td>Small-sample correction</td>
 <td><code>correction</code></td>
 <td>REML and t distribution</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Degrees of freedom of a model fitted outside must</td>
 <td><code>df</code></td>
 <td>those of emmeans</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Responses where more means worse</td>
 <td><code>sensitivity</code></td>
 <td>none</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Averages over times</td>
 <td><code>overall</code></td>
 <td><code>TRUE</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Multiple testing</td>
 <td><code>p_adjust</code></td>
 <td>Benjamini–Hochberg</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Random numbers</td>
 <td><code>seed</code></td>
 <td>drawn and stored in <code>settings$seed</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Why these null models</td>
 <td>
 <code>justification</code> in
 <code><a href="../reference/report_interactions.html">report_interactions()</a></code>
 </td>
 <td>the criteria of <code><a href="../reference/suggest_null_models.html">suggest_null_models()</a></code>, or none</td>
+</tr>
+<tr class="odd">
+<td>Effects, distribution and deviations to simulate</td>
+<td>
+<code>control_mean</code>, <code>effects</code>,
+<code>family</code>, <code>parameters</code>, <code>deviation</code> in
+<code><a href="../reference/simulate_design.html">simulate_design()</a></code>
+</td>
+<td>none (required)</td>
+</tr>
+<tr class="even">
+<td>How the simulated stressors combine</td>
+<td><code>truth</code></td>
+<td>the first of <code>null_models</code>
+</td>
+</tr>
+<tr class="odd">
+<td>Which simulated combinations deviate, and how much</td>
+<td><code>deviation_weights</code></td>
+<td>all, by the whole deviation</td>
+</tr>
+<tr class="even">
+<td>Whether an increase in the simulated response means sensitivity
+(mortality)</td>
+<td>
+<code>sensitivity</code> in <code><a href="../reference/simulate_design.html">simulate_design()</a></code>
+</td>
+<td><code>FALSE</code></td>
+</tr>
+<tr class="odd">
+<td>Persistence over time of the differences among simulated units</td>
+<td><code>time_correlation</code></td>
+<td>none (the same random intercept at every time)</td>
+</tr>
+<tr class="even">
+<td>Simulated experiments per scenario</td>
+<td><code>n_experiments</code></td>
+<td>200</td>
+</tr>
+<tr class="odd">
+<td>R processes that analyse the simulated experiments</td>
+<td><code>cores</code></td>
+<td>1</td>
 </tr>
 </tbody>
 </table>
@@ -1477,16 +2117,25 @@ removed if its variance is estimated at zero</td>
 <h2 id="what-a-class-means">What a class means<a class="anchor" aria-label="anchor" href="#what-a-class-means"></a>
 </h2>
 <p><code><a href="../reference/classify_interactions.html">classify_interactions()</a></code> follows Table 1 of Piggott et
-al. (2015) under AD, MU, BL, SAM and CA. For three or more stressors the
-same rules are applied to the net deviation and its k single effects, a
-generalization made by this package. “AD” means that no deviation was
-detected, not that additivity was shown; under the other null models,
-synergism and antagonism are relative to their own expectation.
-<code>borderline = TRUE</code> marks classes whose adjusted p-values are
-so close to <code>alpha</code> that another seed could change them. MU
-and DO only represent their mechanistic assumptions when an increase in
-the response means tolerance (survival, abundance), and AD can predict
-impossible negative values (flagged as
+al. (2015), which was defined for two stressors under AD. Its use under
+MU, BL, SAM and CA, where synergism and antagonism are relative to the
+expectation of each null model, and for three or more stressors, with
+the same rules applied to the net deviation and its k single effects,
+are adaptations made by this package: report them as such (“more
+negative than the multiplicative expectation”). “AD” means that no
+deviation was detected, not that additivity was shown. The class rests
+on point estimates: the sign of each significant effect and, for the
+strong cases, the comparison of the combined effect with the single
+effects. <code>class_support</code> is the share of the simulation draws
+that give the same class when every effect keeps its significance but
+takes the sign of its draw, and <code>borderline = TRUE</code> marks
+classes whose adjusted p-values are so close to <code>alpha</code> that
+another seed could change them. Each class is reported with the
+magnitude of the deviation and its interval (<code>relative</code>), and
+<code>conclusion</code> adds what the equivalence margin, or its
+absence, allows to conclude. MU and DO only represent their mechanistic
+assumptions when an increase in the response means tolerance (survival,
+abundance), and AD can predict impossible negative values (flagged as
 <code>expected_below_zero</code>), in which case a deviation from it
 says little about the mechanism (Madge Pimentel et al. 2025).</p>
 </div>
@@ -1499,6 +2148,10 @@ emergent interactions in three-way combinations of stressors.
 <em>Journal of the Royal Society Interface</em>, 13, 20160800. <a href="https://doi.org/10.1098/rsif.2016.0800" class="external-link uri">https://doi.org/10.1098/rsif.2016.0800</a></p>
 <p>Bliss, C. I. (1939). The toxicity of poisons applied jointly.
 <em>Annals of Applied Biology</em>, 26(3), 585–615. <a href="https://doi.org/10.1111/j.1744-7348.1939.tb06990.x" class="external-link uri">https://doi.org/10.1111/j.1744-7348.1939.tb06990.x</a></p>
+<p>Burgess, B. J., Jackson, M. C., &amp; Murrell, D. J. (2022). Are
+experiment sample sizes adequate to detect biologically important
+interactions between multiple stressors? <em>Ecology and Evolution</em>,
+12(9), e9289. <a href="https://doi.org/10.1002/ece3.9289" class="external-link uri">https://doi.org/10.1002/ece3.9289</a></p>
 <p>Krinsky, I., &amp; Robb, A. L. (1986). On approximating the
 statistical properties of elasticities. <em>The Review of Economics and
 Statistics</em>, 68(4), 715–719. <a href="https://doi.org/10.2307/1924536" class="external-link uri">https://doi.org/10.2307/1924536</a></p>
@@ -1515,12 +2168,17 @@ S. J., Matthaei, C. D., Orr, J. A., Piggott, J. J., &amp; Schäfer, R. B.
 (2025). Hypothesis-driven research on multiple stressors: An analytical
 framework for stressor interactions. <em>Ecology and Evolution</em>, 15,
 e71959. <a href="https://doi.org/10.1002/ece3.71959" class="external-link uri">https://doi.org/10.1002/ece3.71959</a></p>
+<p>Marra, G., &amp; Wood, S. N. (2012). Coverage properties of
+confidence intervals for generalized additive model components.
+<em>Scandinavian Journal of Statistics</em>, 39(1), 53–74. <a href="https://doi.org/10.1111/j.1467-9469.2011.00760.x" class="external-link uri">https://doi.org/10.1111/j.1467-9469.2011.00760.x</a></p>
 <p>Piggott, J. J., Townsend, C. R., &amp; Matthaei, C. D. (2015).
 Reconceptualizing synergism and antagonism among multiple stressors.
 <em>Ecology and Evolution</em>, 5(7), 1538–1547. <a href="https://doi.org/10.1002/ece3.1465" class="external-link uri">https://doi.org/10.1002/ece3.1465</a></p>
 <p>Polazzo, F., &amp; Rico, A. (2021). Effects of multiple stressors on
 the dimensionality of ecological stability. <em>Ecology Letters</em>,
 24(8), 1594–1606. <a href="https://doi.org/10.1111/ele.13770" class="external-link uri">https://doi.org/10.1111/ele.13770</a>. Data: <a href="https://doi.org/10.5061/dryad.qfttdz0gt" class="external-link uri">https://doi.org/10.5061/dryad.qfttdz0gt</a> (CC0 1.0).</p>
+<p>Ruppert, D., Wand, M. P., &amp; Carroll, R. J. (2003).
+<em>Semiparametric Regression</em>. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511755453" class="external-link uri">https://doi.org/10.1017/CBO9780511755453</a></p>
 <p>Schäfer, R. B., &amp; Piggott, J. J. (2018). Advancing understanding
 and prediction in multiple stressor research through a mechanistic basis
 for null models. <em>Global Change Biology</em>, 24(5), 1817–1826. <a href="https://doi.org/10.1111/gcb.14073" class="external-link uri">https://doi.org/10.1111/gcb.14073</a></p>
@@ -1531,12 +2189,24 @@ Biopharmaceutics</em>, 15(6), 657–680. <a href="https://doi.org/10.1007/BF0106
 <p>Segrè, D., DeLuna, A., Church, G. M., &amp; Kishony, R. (2005).
 Modular epistasis in yeast metabolism. <em>Nature Genetics</em>, 37,
 77–83. <a href="https://doi.org/10.1038/ng1489" class="external-link uri">https://doi.org/10.1038/ng1489</a></p>
+<p>Simpson, G. L. (2018). Modelling palaeoecological time series using
+generalised additive models. <em>Frontiers in Ecology and
+Evolution</em>, 6, 149. <a href="https://doi.org/10.3389/fevo.2018.00149" class="external-link uri">https://doi.org/10.3389/fevo.2018.00149</a></p>
 <p>Tang, J., Wennerberg, K., &amp; Aittokallio, T. (2015). What is
 synergy? The Saariselkä agreement revisited. <em>Frontiers in
 Pharmacology</em>, 6, 181. <a href="https://doi.org/10.3389/fphar.2015.00181" class="external-link uri">https://doi.org/10.3389/fphar.2015.00181</a></p>
 <p>Thompson, P. L., MacLennan, M. M., &amp; Vinebrooke, R. D. (2018). An
 improved null model for assessing the net effects of multiple stressors
 on communities. <em>Global Change Biology</em>, 24(1), 517–525. <a href="https://doi.org/10.1111/gcb.13852" class="external-link uri">https://doi.org/10.1111/gcb.13852</a></p>
+<p>Warton, D. I., Thibaut, L., &amp; Wang, Y. A. (2017). The PIT-trap—A
+“model-free” bootstrap procedure for inference about regression models
+with discrete, multivariate responses. <em>PLoS ONE</em>, 12(7),
+e0181790. <a href="https://doi.org/10.1371/journal.pone.0181790" class="external-link uri">https://doi.org/10.1371/journal.pone.0181790</a></p>
+<p>Wood, S. N. (2017). <em>Generalized Additive Models: An Introduction
+with R</em> (2nd ed.). Chapman and Hall/CRC. <a href="https://doi.org/10.1201/9781315370279" class="external-link uri">https://doi.org/10.1201/9781315370279</a></p>
+<p>Wood, S. N., Pya, N., &amp; Säfken, B. (2016). Smoothing parameter
+and model selection for general smooth models. <em>Journal of the
+American Statistical Association</em>, 111(516), 1548–1563. <a href="https://doi.org/10.1080/01621459.2016.1180986" class="external-link uri">https://doi.org/10.1080/01621459.2016.1180986</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

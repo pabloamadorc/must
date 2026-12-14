@@ -153,18 +153,18 @@ single[c("estimate", "lower", "upper")] <- round(exp(single[c("estimate", "lower
 single$p_adjusted <- signif(single$p_adjusted, 2)
 single
 #>        time    stressor estimate lower upper p_adjusted
-#> 115       7 insecticide      7.0   1.1  48.7     0.0620
-#> 116       7   herbicide      3.0   0.4  19.8     0.2400
-#> 117       7   nutrients      7.0   0.9  50.4     0.1800
-#> 128      15 insecticide      8.0   1.2  56.3     0.0620
-#> 129      15   herbicide      3.0   0.5  21.0     0.2400
-#> 130      15   nutrients      3.8   0.5  25.5     0.2400
-#> 141      50 insecticide      3.8   0.5  27.7     0.1700
-#> 142      50   herbicide      4.7   0.6  32.6     0.2400
-#> 143      50   nutrients      0.8   0.1   5.3     0.7800
-#> 154 overall insecticide      6.0   2.0  18.2     0.0025
-#> 155 overall   herbicide      3.5   1.1  10.7     0.0280
-#> 156 overall   nutrients      2.8   0.9   8.3     0.0800
+#> 140       7 insecticide      7.0   1.1  48.7     0.0620
+#> 141       7   herbicide      3.0   0.4  19.8     0.2400
+#> 142       7   nutrients      7.0   0.9  50.4     0.1800
+#> 155      15 insecticide      8.0   1.2  56.3     0.0620
+#> 156      15   herbicide      3.0   0.5  21.0     0.2400
+#> 157      15   nutrients      3.8   0.5  25.5     0.2400
+#> 170      50 insecticide      3.8   0.5  27.7     0.1700
+#> 171      50   herbicide      4.7   0.6  32.6     0.2400
+#> 172      50   nutrients      0.8   0.1   5.3     0.7800
+#> 185 overall insecticide      6.0   2.0  18.2     0.0025
+#> 186 overall   herbicide      3.5   1.1  10.7     0.0280
+#> 187 overall   nutrients      2.8   0.9   8.3     0.0800
 summary(phyto_est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
 #> Deviating / tested interactions by sampling time:
@@ -179,6 +179,24 @@ summary(phyto_est)
 #>       response model    7   15   50    overall
 #>  total_density    AD 4 AD 4 AD 4 AD 3 AD, 1 -S
 #>  total_density    MU 4 AD 4 AD 4 AD 3 AD, 1 -S
+#> 
+#> Net deviations detected, largest first (4): class, share of the draws with
+#> that class (support), (observed - expected) / reference [95% interval] and
+#> conclusion:
+#>       response    time                                 combination model class
+#>  total_density overall          herbicide=diuron + nutrients=added    MU    -S
+#>  total_density overall          herbicide=diuron + nutrients=added    AD    -S
+#>  total_density overall insecticide=chlorpyrifos + herbicide=diuron    DO      
+#>  total_density overall          herbicide=diuron + nutrients=added    DO      
+#>  support           relative                         conclusion
+#>     1.00   -11 [-300, -2.1] deviation (relevance not assessed)
+#>     0.99     -5.9 [-34, -2] deviation (relevance not assessed)
+#>           -2.5 [-10, -0.44] deviation (relevance not assessed)
+#>          -1.7 [-7.4, -0.37] deviation (relevance not assessed)
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 40 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>       response estimand       7      15      50 overall
@@ -338,6 +356,10 @@ summary(macro_est)
 #>           cloeon    AD 1 AD 4 AD 4 AD    1 AD
 #>           cloeon    MU 1 AD 4 AD 4 AD    1 AD
 #> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 72 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()).
+#> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>         response estimand      15      30      50 overall
 #>  total_abundance      net 0/0/0/4 0/0/0/4 0/0/0/4 0/0/0/4
@@ -363,18 +385,18 @@ e <- macro_est$estimates
 e[e$response == "cloeon" & e$order == 3L & e$component == "single" & e$null_model == "AD",
   c("time", "stressor", "estimate", "p_adjusted", "status")]
 #>        time    stressor   estimate   p_adjusted        status
-#> 269      15 insecticide -35.666667 6.416802e-05      boundary
-#> 270      15   herbicide  -6.333333 7.710000e-01            ok
-#> 271      15   nutrients  31.333333 4.995000e-01            ok
-#> 282      30 insecticide -51.666667 2.317500e-01            ok
-#> 283      30   herbicide -47.000000 6.255000e-01            ok
-#> 284      30   nutrients -54.000000 3.075000e-01            ok
-#> 295      50 insecticide  -2.000000 8.875000e-01            ok
-#> 296      50   herbicide  -7.000000 7.710000e-01            ok
-#> 297      50   nutrients  12.000000 4.995000e-01            ok
-#> 308 overall insecticide         NA           NA not_estimable
-#> 309 overall   herbicide -20.111111 2.080000e-01            ok
-#> 310 overall   nutrients  -3.555556 8.435000e-01            ok
+#> 325      15 insecticide -35.666667 6.416802e-05      boundary
+#> 326      15   herbicide  -6.333333 7.710000e-01            ok
+#> 327      15   nutrients  31.333333 4.995000e-01            ok
+#> 340      30 insecticide -51.666667 2.317500e-01            ok
+#> 341      30   herbicide -47.000000 6.255000e-01            ok
+#> 342      30   nutrients -54.000000 3.075000e-01            ok
+#> 355      50 insecticide  -2.000000 8.875000e-01            ok
+#> 356      50   herbicide  -7.000000 7.710000e-01            ok
+#> 357      50   nutrients  12.000000 4.995000e-01            ok
+#> 370 overall insecticide         NA           NA not_estimable
+#> 371 overall   herbicide -20.111111 2.080000e-01            ok
+#> 372 overall   nutrients  -3.555556 8.435000e-01            ok
 with(e[e$response == "cloeon" & e$component == "interaction", ], table(status, time))
 #>                time
 #> status          15 30 50 overall
@@ -393,6 +415,369 @@ alone has eliminated the response, nothing is left on which the other
 stressors could add or multiply. From day 30 the effect of the
 insecticide is no longer detected, and no interaction is detected
 either. A community total can hide the loss of its most sensitive taxa.
+
+### Zooplankton community
+
+The analyses above take one response at a time.
+[`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)
+asks whether the stressors interact on the community as a whole, through
+two of its properties: the total density of its taxa and their richness,
+the expected number of taxa found in a sample. It needs a model for each
+taxon. Here they are the taxa of `polazzo_zooplankton` found in at least
+a quarter of the samples after the application, all fitted with a
+Tweedie distribution: their densities have many zeros, and the richness
+is computed from the probability of a zero that each model gives.
+
+``` r
+
+zoo_taxa <- names(attr(polazzo_zooplankton, "taxa"))
+after <- polazzo_zooplankton$day > 0
+present <- vapply(zoo_taxa, function(taxon) mean(polazzo_zooplankton[[taxon]][after] > 0),
+                  numeric(1))
+common <- zoo_taxa[present >= 0.25]
+pz_design <- describe_design(polazzo_zooplankton, stressors, control, unit = "mesocosm",
+                             time = "day", baseline = list(insecticide = -5, herbicide = -5))
+pz_fit <- fit_responses(polazzo_zooplankton, common, pz_design,
+                        families = list(tweedie = glmmTMB::tweedie()),
+                        residual_checks = FALSE, seed = 1, quiet = TRUE)
+fitted <- common[vapply(pz_fit$fits, function(f) f$status == "ok", logical(1))]
+setdiff(common, fitted)
+#> [1] "ostracoda"
+```
+
+The ostracods, absent from the controls at most samplings, could not be
+fitted.
+[`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)
+does not leave a taxon out by itself, so the community analysed is that
+of the other 11 taxa, given in `taxa`:
+
+``` r
+
+community <- estimate_community(pz_fit, taxa = fitted, n_sim = 4000, seed = 2021)
+e <- community$estimates
+deviating <- e[e$component == "interaction" & e$status == "ok" & e$p_adjusted < 0.05, ]
+deviating[, c("response", "time", "stressors", "null_model", "observed", "expected",
+              "estimate", "p_adjusted")]
+#>      response time                           stressors null_model   observed
+#> 115  richness    7               herbicide x nutrients         AD   6.058928
+#> 120  richness    7               herbicide x nutrients         MU   6.058928
+#> 205 abundance    7             insecticide x nutrients    AD_taxa 185.190893
+#> 330  richness   14             insecticide x nutrients    MU_taxa   5.942307
+#> 606 abundance    7 insecticide x herbicide x nutrients    AD_taxa 215.889084
+#>        expected   estimate p_adjusted
+#> 115    9.357235 -0.4926559      0.008
+#> 120    9.621178 -0.5320800      0.008
+#> 205 1560.278074 -4.1589188      0.048
+#> 330    4.142854  0.2163915      0.036
+#> 606 1635.043510 -4.2921992      0.048
+```
+
+Effects and interactions are relative changes of each property from the
+control (`scale = "response / control"`), and `observed` and `expected`
+give the property itself in the combination. Under the compositional
+null model of Thompson et al. (2018), `AD_taxa`, the stressors add their
+effects on each taxon, and the community they predict is compared with
+the one observed. On day 7, the insecticide and the nutrients together
+left a total density of 185 (in the unit of the source) where the
+compositional model expects 1560 (adjusted p = 0.048), a deviation that
+the additive model of the total does not detect (adjusted p = 0.12). The
+models of each taxon show where the density went (`observed` is the mean
+density with both stressors and `expected` the one that adding their
+effects predicts):
+
+``` r
+
+taxa_est <- estimate_interactions(pz_fit, null_models = "AD", inference = "delta")
+t7 <- taxa_est$estimates
+t7 <- t7[t7$time == "7" & t7$stressors == "insecticide x nutrients" &
+           t7$component == "interaction", c("response", "observed", "expected")]
+t7[order(-t7$expected), ]
+#>          response  observed   expected
+#> 1020   polyarthra 12.461725 942.010906
+#> 690       nauplii 63.052324 491.238900
+#> 800     lecanidae 55.778274  42.840267
+#> 250    cyclopoida 24.192517  19.383688
+#> 580   ceriodafnia  3.570569  10.350574
+#> 140  simocephalus  0.800000   6.733333
+#> 30        daphnia        NA         NA
+#> 360      alonella        NA         NA
+#> 470         alona        NA         NA
+#> 910     lepadella        NA         NA
+#> 1130 testudinella        NA         NA
+```
+
+The rotifer *Polyarthra*, which the insecticide alone multiplied while
+the cladocerans disappeared, and the copepod nauplii, which the
+nutrients alone multiplied, were far scarcer with both stressors than
+with either alone.
+
+The richness shows the other side of the argument of Thompson et al.
+(2018). On day 7, the herbicide and the nutrients each raised the
+richness alone, but together they left 6.1 taxa per sample, fewer than
+the 9.4 and 9.6 that the additive and multiplicative models of the
+richness expect (adjusted p = 0.008 for both). In how many of the three
+mesocosms of each combination was each taxon found?
+
+``` r
+
+day7 <- polazzo_zooplankton[polazzo_zooplankton$day == 7 &
+                              polazzo_zooplankton$insecticide == "absent", ]
+cell <- paste(day7$herbicide, day7$nutrients, sep = " / ")
+found <- sapply(day7[fitted], function(x) tapply(x > 0, cell, sum))
+found
+#>                  daphnia simocephalus cyclopoida alonella alona ceriodafnia
+#> absent / added         3            3          3        2     2           3
+#> absent / ambient       1            3          3        3     2           3
+#> diuron / added         3            3          3        3     2           3
+#> diuron / ambient       2            3          3        2     2           3
+#>                  nauplii lecanidae lepadella polyarthra testudinella
+#> absent / added         3         2         2          3            0
+#> absent / ambient       3         3         0          3            1
+#> diuron / added         3         0         0          0            0
+#> diuron / ambient       3         3         2          3            3
+lost <- colnames(found)[found["diuron / added", ] == 0 &
+                          pmax(found["diuron / ambient", ], found["absent / added", ]) > 0]
+```
+
+4 taxa found with one of the stressors alone (Lecanidae, Lepadella,
+Polyarthra, Testudinella) were absent from every mesocosm with both. The
+null models of the richness add or multiply the changes in the number of
+taxa, whichever the taxa: a taxon gained with each stressor alone counts
+twice, and a taxon that each stressor reduces without eliminating it is
+never expected to be lost. Whether the loss exceeds what the effects on
+each taxon imply is what the compositional models would tell, but here
+they cannot:
+
+``` r
+
+richness7 <- e[e$response == "richness" & e$time == "7" &
+                 e$stressors == "herbicide x nutrients" & e$component == "interaction" &
+                 e$null_model %in% c("AD_taxa", "MU_taxa"), ]
+for (i in seq_len(nrow(richness7))) {
+  writeLines(strwrap(paste0(richness7$null_model[[i]], " (", richness7$status[[i]], "): ",
+                            richness7$reason[[i]]), width = 80))
+}
+#> AD_taxa (not_estimable): Whether 'polyarthra' would persist under the additive
+#> compositional model is too uncertain (the sum of the effects of the stressors
+#> on it is below zero in 20% to 80% of the draws): the expected richness is then
+#> biased and its test unreliable. The total abundance is not affected.
+#> MU_taxa (not_defined): The multiplicative compositional model is not defined:
+#> 'lepadella' had only zeros in the reference cell but not with some stressor
+#> alone.
+```
+
+Under the additive compositional model, a taxon whose expected density
+with both stressors is close to zero, compared with its uncertainty, is
+expected to persist in some simulation draws and to be lost in others;
+the expected richness is then biased, and its tests reject true null
+models too often, so
+[`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)
+leaves it unestimated. With three mesocosms per combination that
+happened in 20 of the 20 sets and times. The multiplicative
+compositional model is not defined when a taxon absent from the controls
+appears with a stressor alone. The compositional model also has a blind
+spot of its own: a stressor that favours a taxon combined with one that
+eliminates it alone, whose expected effect cannot exceed the density of
+the taxon (Thompson et al. 2018); the means of each taxon, as above,
+show whether a deviation comes from such taxa.
+
+### The community as a whole
+
+[`test_community()`](https://pabloamadorc.github.io/must/reference/test_community.md)
+tests a null model on all the taxa at once, as the multivariate
+generalised linear models that Szöcs et al. (2015) proposed for mesocosm
+experiments. Under the multiplicative null model, the default, each
+taxon gets a model with a log link, with and without the interaction of
+the stressors (without it, the effects of the stressors multiply on each
+taxon, as MU expects); the sum of the statistics of the taxa is the test
+of the community, with p-values from resampling whole mesocosms under
+the null model. Counts are modelled with the negative binomial models of
+the package mvabund, which suits the macroinvertebrates: here the taxa
+found in at least half of the samples after the application (and without
+missing counts).
+
+``` r
+
+macro_taxa <- names(attr(polazzo_macroinvertebrates, "taxa"))
+after <- polazzo_macroinvertebrates$day > 0
+frequent <- vapply(macro_taxa, function(taxon) {
+  mean(polazzo_macroinvertebrates[[taxon]][after] > 0)
+}, numeric(1))
+complete <- vapply(macro_taxa, function(taxon) !anyNA(polazzo_macroinvertebrates[[taxon]]),
+                   logical(1))
+macro_common <- macro_taxa[frequent >= 0.5 & complete]
+community_test <- test_community(polazzo_macroinvertebrates, macro_common, macro_design,
+                                 n_boot = 499, seed = 2021, quiet = TRUE)
+community_test
+#> <must_community_test> 11 taxa; null model tested on every taxon: multiplicative (MU)
+#> Models: negative.binomial GLM for each taxon (log link for MU); pit.trap resampling of whole units (499); p-values adjusted with BH; seed 2021
+#> Statistic: MU, sum of likelihood-ratio statistics
+#> Tests of the community (16 rows, first 12 shown):
+#>     time                                 combination n_taxa statistic df p_adj
+#>       15          herbicide=diuron + nutrients=added     11      17.8  1  0.47
+#>       30          herbicide=diuron + nutrients=added     11      11.3  1  0.50
+#>       50          herbicide=diuron + nutrients=added     11      20.4  1  0.47
+#>  overall          herbicide=diuron + nutrients=added     11      50.1  3  0.36
+#>       15  insecticide=chlorpyrifos + nutrients=added     11      19.9  1  0.47
+#>       30  insecticide=chlorpyrifos + nutrients=added     11      23.1  1  0.47
+#>       50  insecticide=chlorpyrifos + nutrients=added     11      19.2  1  0.47
+#>  overall  insecticide=chlorpyrifos + nutrients=added     11      71.6  3  0.36
+#>       15 insecticide=chlorpyrifos + herbicide=diuron     11      30.1  1  0.43
+#>       30 insecticide=chlorpyrifos + herbicide=diuron     11      12.7  1  0.53
+#>       50 insecticide=chlorpyrifos + herbicide=diuron     11      32.0  1  0.43
+#>  overall insecticide=chlorpyrifos + herbicide=diuron     11      67.1  3  0.36
+#>  taxa_deviating status
+#>               0     ok
+#>               0     ok
+#>               0     ok
+#>               0     ok
+#>               0     ok
+#>               0     ok
+#>               0     ok
+#>               0     ok
+#>               1     ok
+#>               0     ok
+#>               0     ok
+#>               0     ok
+#> taxa_deviating: taxa whose adjusted p-value (within the test) is below 0.05; see `$taxa`.
+```
+
+Each row is a test of the community: whether any of its taxa deviates
+from MU, with one degree of freedom per sampling time. `$taxa` says
+which taxa deviate, with their net interaction under MU on the log scale
+(positive when the combination has more individuals than MU expects) and
+a p-value adjusted across the taxa of the test:
+
+``` r
+
+taxa_test <- community_test$taxa
+taxa_test[taxa_test$p_adjusted < 0.05, ]
+#>    set_id time        taxon null_model         scale estimate statistic
+#> 96    S03   15 notonectidae         MU log(response) -2.80336  13.45961
+#>    p_adjusted
+#> 96      0.038
+```
+
+Of the 16 tests of the community, none detected a deviation from MU once
+the p-values were adjusted across sets and times (smallest adjusted p =
+0.36).
+
+The zooplankton of `polazzo_zooplankton` are densities, and the source
+does not give the volumes that would turn them back into counts.
+Densities that come with their counts are tested from the counts, with
+the volume of each sample as `effort` (an offset in the models of the
+counts); without them, `family = "tweedie"` models the densities
+themselves with a Tweedie distribution, whose power is estimated for
+each taxon, and resamples the mesocosms with the PIT-trap (Warton et
+al. 2017). Here, the taxa analysed above:
+
+``` r
+
+zoo_test <- test_community(polazzo_zooplankton, fitted, pz_design, family = "tweedie",
+                           n_boot = 199, seed = 2021, quiet = TRUE)
+print(zoo_test, n = 20)
+#> <must_community_test> 11 taxa; null model tested on every taxon: multiplicative (MU)
+#> Models: tweedie GLM for each taxon (log link for MU); pit.trap resampling of whole units (199); p-values adjusted with BH; seed 2021
+#> Statistic: MU, sum of drops in deviance scaled by the deviance of the null model
+#> Tests of the community (20 rows):
+#>     time                                                   combination n_taxa
+#>        7                            herbicide=diuron + nutrients=added     11
+#>       14                            herbicide=diuron + nutrients=added     11
+#>       30                            herbicide=diuron + nutrients=added     11
+#>       50                            herbicide=diuron + nutrients=added     11
+#>  overall                            herbicide=diuron + nutrients=added     11
+#>        7                    insecticide=chlorpyrifos + nutrients=added     11
+#>       14                    insecticide=chlorpyrifos + nutrients=added     11
+#>       30                    insecticide=chlorpyrifos + nutrients=added     11
+#>       50                    insecticide=chlorpyrifos + nutrients=added     11
+#>  overall                    insecticide=chlorpyrifos + nutrients=added     11
+#>        7                   insecticide=chlorpyrifos + herbicide=diuron     11
+#>       14                   insecticide=chlorpyrifos + herbicide=diuron     11
+#>       30                   insecticide=chlorpyrifos + herbicide=diuron     11
+#>       50                   insecticide=chlorpyrifos + herbicide=diuron     11
+#>  overall                   insecticide=chlorpyrifos + herbicide=diuron     11
+#>        7 insecticide=chlorpyrifos + herbicide=diuron + nutrients=added     11
+#>       14 insecticide=chlorpyrifos + herbicide=diuron + nutrients=added     11
+#>       30 insecticide=chlorpyrifos + herbicide=diuron + nutrients=added      0
+#>       50 insecticide=chlorpyrifos + herbicide=diuron + nutrients=added     11
+#>  overall insecticide=chlorpyrifos + herbicide=diuron + nutrients=added     11
+#>  statistic df p_adj taxa_deviating        status
+#>      20.00  1  0.31              0            ok
+#>       9.51  1  0.58              0            ok
+#>      11.40  1  0.58              0            ok
+#>      20.70  1  0.31              0            ok
+#>      65.30  4  0.43              0            ok
+#>      17.10  1  0.36              0            ok
+#>      13.80  1  0.36              0            ok
+#>       2.90  1  0.88              0            ok
+#>       9.12  1  0.61              0            ok
+#>      42.50  4  0.51              0            ok
+#>      21.70  1  0.31              0            ok
+#>      25.20  1  0.31              0            ok
+#>      16.80  1  0.31              0            ok
+#>      15.90  1  0.31              0            ok
+#>      75.00  4  0.38              0            ok
+#>      10.20  1  0.43              0            ok
+#>      10.40  1  0.43              0            ok
+#>         NA NA    NA              0 not_estimable
+#>      12.30  1  0.40              0            ok
+#>      43.50  4  0.43              0            ok
+#> taxa_deviating: taxa whose adjusted p-value (within the test) is below 0.05; see `$taxa`.
+```
+
+The powers of the taxa ranged from 1.22 to 1.7 (`$diagnostics$power`).
+None of the 20 tests of the zooplankton community detected a deviation
+from MU once the p-values were adjusted (smallest adjusted p = 0.31).
+
+The additive null model can be tested on every taxon too:
+`null_models = "AD_taxa"` adds the effects of the stressors on each
+taxon (a model with an identity link and means that cannot be negative)
+and expects a taxon that the sum of the effects eliminates to be absent,
+the compositional null model of Thompson et al. (2018) that
+[`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)
+applies to the properties. On day 7, when the insecticide and the
+nutrients together left a total density far below what that model
+expects:
+
+``` r
+
+zoo7 <- polazzo_zooplankton[polazzo_zooplankton$day == 7, ]
+zoo7_design <- describe_design(zoo7, stressors, control, unit = "mesocosm")
+zoo7_test <- test_community(zoo7, fitted, zoo7_design, family = "tweedie",
+                            null_models = "AD_taxa", n_boot = 199, seed = 2021, quiet = TRUE)
+zoo7_test
+#> <must_community_test> 11 taxa; null model tested on every taxon: additive truncated at zero (AD_taxa)
+#> Models: tweedie GLM for each taxon (identity link for AD_taxa); pit.trap resampling of whole units (199); p-values adjusted with BH; seed 2021
+#> Statistic: AD_taxa, sum of drops in deviance scaled by the deviance of the null model
+#> Tests of the community (4 rows):
+#>                                                    combination n_taxa statistic
+#>                             herbicide=diuron + nutrients=added     11      19.6
+#>                     insecticide=chlorpyrifos + nutrients=added     11      18.9
+#>                    insecticide=chlorpyrifos + herbicide=diuron     11      20.8
+#>  insecticide=chlorpyrifos + herbicide=diuron + nutrients=added     11      22.7
+#>  df p_adj taxa_deviating status
+#>   1  0.10              0     ok
+#>   1  0.11              0     ok
+#>   1  0.11              0     ok
+#>   1  0.10              0     ok
+#> taxa_deviating: taxa whose adjusted p-value (within the test) is below 0.05; see `$taxa`.
+```
+
+For that pair the test of the community gave an adjusted p of 0.11.
+*Polyarthra* and the nauplii, whose losses made the deviation of the
+total density, ranked first and fourth of the 11 taxa by their
+statistics (adjusted p within the test 0.18 and 0.72): the statistic
+gives every taxon the same weight, whatever its density, so the losses
+of two abundant taxa count no more than small deviations of rare ones.
+The test of the community and the total density do not test the same
+thing.
+
+The test of the community answers a different question from
+[`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md):
+whether the community deviates, through any of its taxa, not how its
+total or its richness change. Its models give every taxon the same
+distribution and no random effects, unlike those of
+[`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md).
 
 ## Insecticide and heat
 
@@ -474,18 +859,18 @@ warming[c("estimate", "lower", "upper")] <- round(exp(warming[c("estimate", "low
 warming$p_adjusted <- signif(warming$p_adjusted, 2)
 warming
 #>     time    levels estimate lower upper p_adjusted
-#> 6     10  elevated     0.32  0.13  0.78      0.058
-#> 15    24  elevated     0.40  0.17  0.98      0.110
-#> 24    38  elevated     0.91  0.38  2.19      1.000
-#> 33    52  elevated     1.78  0.70  4.33      0.340
-#> 42    66  elevated     0.98  0.41  2.39      1.000
-#> 51    80  elevated     0.89  0.38  2.15      1.000
-#> 69    10 heatwaves     0.30  0.12  0.74      0.058
-#> 78    24 heatwaves     0.30  0.12  0.75      0.058
-#> 87    38 heatwaves     0.35  0.14  0.86      0.064
-#> 96    52 heatwaves     1.02  0.42  2.56      1.000
-#> 105   66 heatwaves     0.99  0.41  2.36      1.000
-#> 114   80 heatwaves     1.80  0.75  4.62      0.340
+#> 7     10  elevated     0.32  0.13  0.78      0.058
+#> 18    24  elevated     0.40  0.17  0.98      0.110
+#> 29    38  elevated     0.91  0.38  2.19      1.000
+#> 40    52  elevated     1.78  0.70  4.33      0.340
+#> 51    66  elevated     0.98  0.41  2.39      1.000
+#> 62    80  elevated     0.89  0.38  2.15      1.000
+#> 84    10 heatwaves     0.30  0.12  0.74      0.058
+#> 95    24 heatwaves     0.30  0.12  0.75      0.058
+#> 106   38 heatwaves     0.35  0.14  0.86      0.064
+#> 117   52 heatwaves     1.02  0.42  2.56      1.000
+#> 128   66 heatwaves     0.99  0.41  2.36      1.000
+#> 139   80 heatwaves     1.80  0.75  4.62      0.340
 ```
 
 The heatwaves reduced the zooplankton to about a third of its density at
@@ -524,6 +909,10 @@ summary(zoo_est)
 #>       response estimand      10      24      38      52      66      80 overall
 #>  total_density      net 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2
 #> 
+#> Within the equivalence margin under every null model:
+#>       response estimand 10 24 38 52 66 80 overall
+#>  total_density      net  0  0  0  0  0  0       0
+#> 
 #> Counts of boundary tests and of rows not estimated: `$interactions`; classes: `$classes`.
 rel <- e[e$component == "interaction" & e$null_model == "MU" & e$time != "overall",
          c("time", "levels", "relative", "relative_lower", "relative_upper")]
@@ -531,18 +920,18 @@ rel$levels <- sub(".*temperature=", "", rel$levels)
 rel[3:5] <- lapply(rel[3:5], round, 2)
 rel
 #>     time    levels relative relative_lower relative_upper
-#> 8     10  elevated     0.27          -0.16           0.77
-#> 17    24  elevated     0.15          -0.61           0.55
-#> 26    38  elevated     0.39          -1.06           1.26
-#> 35    52  elevated     0.25          -3.96           1.97
-#> 44    66  elevated     0.03          -3.04           1.10
-#> 53    80  elevated     0.29          -1.69           1.18
-#> 71    10 heatwaves     0.81           0.26           2.04
-#> 80    24 heatwaves     0.42          -0.10           1.07
-#> 89    38 heatwaves     0.20          -0.35           0.60
-#> 98    52 heatwaves     0.34          -2.17           1.49
-#> 107   66 heatwaves    -0.20          -3.53           0.80
-#> 116   80 heatwaves    -0.64          -5.22           0.37
+#> 10    10  elevated     0.27          -0.16           0.77
+#> 21    24  elevated     0.15          -0.61           0.55
+#> 32    38  elevated     0.39          -1.06           1.26
+#> 43    52  elevated     0.25          -3.96           1.97
+#> 54    66  elevated     0.03          -3.04           1.10
+#> 65    80  elevated     0.29          -1.69           1.18
+#> 87    10 heatwaves     0.81           0.26           2.04
+#> 98    24 heatwaves     0.42          -0.10           1.07
+#> 109   38 heatwaves     0.20          -0.35           0.60
+#> 120   52 heatwaves     0.34          -2.17           1.49
+#> 131   66 heatwaves    -0.20          -3.53           0.80
+#> 142   80 heatwaves    -0.64          -5.22           0.37
 ```
 
 No interaction deviates from any null model after the adjustment, and
@@ -598,6 +987,10 @@ summary(chiro_est)
 #>      response model    7   21   35   49   63   77 overall
 #>  chironomidae    AD 2 AD 2 AD 2 AD 2 AD 2 AD 2 AD    2 AD
 #>  chironomidae    MU 2 AD 2 AD 2 AD 2 AD 2 AD 2 AD    2 AD
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 42 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>      response estimand       7      21      35      49      63      77 overall
@@ -671,6 +1064,10 @@ summary(litter_est)
 #>           response model   11   25   39   53   81 overall
 #>  mass_loss_percent    AD 2 AD 2 AD 2 AD 2 AD 2 AD    2 AD
 #> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 24 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()).
+#> 
 #> Agreement between null models (AD, DO), robust/model-dependent/conflicting/none:
 #>           response estimand      11      25      39      53      81 overall
 #>  mass_loss_percent      net 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2 0/0/0/2
@@ -687,15 +1084,15 @@ warming$p_adjusted <- signif(warming$p_adjusted, 2)
 warming
 #>    time    levels estimate lower upper p_adjusted
 #> 2    11  elevated     -0.1  -6.1   5.9     0.9700
-#> 7    25  elevated      4.5  -0.9  11.2     0.1800
-#> 12   39  elevated      7.9   0.6  15.6     0.0990
-#> 17   53  elevated     -1.1  -9.4   7.7     0.9700
-#> 22   81  elevated      0.7  -6.8   8.4     0.9700
-#> 32   11 heatwaves      5.0  -1.3  11.9     0.1800
-#> 37   25 heatwaves     18.5  12.1  25.3     0.0025
-#> 42   39 heatwaves     14.4   6.4  22.4     0.0050
-#> 47   53 heatwaves     -0.5  -8.8   7.8     0.9700
-#> 52   81 heatwaves     11.8   3.3  20.6     0.0220
+#> 8    25  elevated      4.5  -0.9  11.2     0.1800
+#> 14   39  elevated      7.9   0.6  15.6     0.0990
+#> 20   53  elevated     -1.1  -9.4   7.7     0.9700
+#> 26   81  elevated      0.7  -6.8   8.4     0.9700
+#> 38   11 heatwaves      5.0  -1.3  11.9     0.1800
+#> 44   25 heatwaves     18.5  12.1  25.3     0.0025
+#> 50   39 heatwaves     14.4   6.4  22.4     0.0050
+#> 56   53 heatwaves     -0.5  -8.8   7.8     0.9700
+#> 62   81 heatwaves     11.8   3.3  20.6     0.0220
 ```
 
 The heatwaves increased the loss of mass by 12 to 18 percentage points
@@ -716,13 +1113,13 @@ zoo_report <- report_interactions(zoo_est, classes = classify_interactions(zoo_e
 cat(zoo_report$methods, sep = "\n\n")
 #> The experiment combined 2 stressors, imidacloprid (absent and applied, with absent as control) and temperature (ambient, elevated and heatwaves, with ambient as control), in a full factorial design (6 treatment combinations), with 4 experimental units (mesocosm) per combination, sampled at 7 times (day -1, 10, 24, 38, 52, 66 and 80). The sampling before the stressors were applied (day -1) was not tested. The design identified 2 contrast sets: 2 pairwise interactions.
 #> 
-#> The analysis was run with the R package must 0.3.0 (Amador Crespo & Rico 2026) in R 4.6.2 (R Core Team 2026). The response (total_density) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of the response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link)): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The model selected was Gamma (log link). For the inference, the selected model was refitted by restricted maximum likelihood (REML).
+#> The analysis was run with the R package must 0.4.0.9000 (Amador Crespo & Rico 2026) in R 4.6.2 (R Core Team 2026). The response (total_density) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of the response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link)): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The model selected was Gamma (log link). For the inference, the selected model was refitted by restricted maximum likelihood (REML).
 #> 
 #> Each interaction was tested against simple addition (AD), the multiplicative model (MU) and dominance (DO). The null models were chosen with the guidelines of Schäfer & Piggott (2018), in which must adds two conditions: concentration addition requires that the stressors alone act in the same direction, and stress addition that none of them increases the response. The authors stated that the stressors do not act similarly, one of them acts specifically on physiology, the effect is not mortality and the stressor-effect relationships are not known. They did not state whether the distribution of sensitivities is known or how the sensitivities are correlated. The criteria that depend on the effects of the stressors alone (whether one effect reaches 90% of the effect limit, whether their sum exceeds the limit, whether a stressor alone increases the response and whether two act in opposite directions) were evaluated from the effects estimated by the models in each contrast set and sampling time, with 95% intervals; a criterion was not known when the interval spanned its threshold. Each criterion that was not known (or that differed among contrast sets) took each of its values, and every null model reached was kept.
 #> 
 #> Following Madge Pimentel et al. (2025), each interaction was computed from the means predicted by the model with the random effects at zero (post-estimation inference), as the deviation of the combination of stressors from the expectation of the null model, as a difference on the scale of the response (AD and DO) and as a difference on the log scale (MU). Uncertainty was obtained from 4,000 draws of the fixed effects from their estimated distribution (Krinsky & Robb 1986), which gave percentile intervals and two-sided p-values. To correct for small samples, the covariance came from the REML refit and the distributions were t, with the degrees of freedom given by the replication of the experimental units (18). Intervals were computed at the 95% level, and p-values were adjusted for the false discovery rate (Benjamini & Hochberg 1995) within each response, null model and estimate, across contrast sets and sampling times; effects averaged over the sampling times were tested and adjusted separately. Each interaction was also tested for equivalence with two one-sided tests (Schuirmann 1987) of whether its deviation relative to the response of the reference combination, (observed - expected) / reference, lay between -0.5 and 0.5; each test measured the signed distance of the means from the closest means at the bound, on a scale that stabilizes their variance (Anscombe 1948). Random numbers were generated with seed 2024.
 #> 
-#> Interactions were classified with the directional scheme of Piggott et al. (2015): each single, combined and interaction effect was coded as positive, negative or not significant from its adjusted p-value (alpha = 0.05), and each net interaction was classed as additive (no deviation detected), as a positive or negative synergism or as a positive or negative antagonism (their Table 1). Dominance, which does not predict the combination from the single effects, was not classified. With the equivalence margin, each net interaction was also a deviation, a negligible deviation (detected but within the margin), equivalent (no deviation detected and within the margin) or inconclusive. Across the null models compared (AD, MU and DO), an interaction was robust when every null model tested flagged a deviation with the same sign (adjusted p < 0.05), dependent on the null model when only some did, and conflicting when they flagged deviations of opposite sign.
+#> Interactions were classified with the directional scheme of Piggott et al. (2015): each single, combined and interaction effect was coded as positive, negative or not significant from its adjusted p-value (alpha = 0.05), and each net interaction was classed as additive (no deviation detected), as a positive or negative synergism or as a positive or negative antagonism (their Table 1). Under MU, the classes compare the combination with the expectation of that null model rather than with the sum of the single effects, an adaptation of the scheme, which was defined for simple addition. Dominance, which does not predict the combination from the single effects, was not classified. Each class was reported with the magnitude of the net deviation, relative to the response of the reference combination, (observed - expected) / reference, and its 95% interval. With the equivalence margin, each net interaction was also a deviation, a negligible deviation (detected but within the margin), equivalent (no deviation detected and within the margin) or inconclusive. Across the null models compared (AD, MU and DO), an interaction was robust when every null model tested flagged a deviation with the same sign (adjusted p < 0.05), dependent on the null model when only some did, and conflicting when they flagged deviations of opposite sign. An interaction was robustly within the equivalence margin when it was within it (equivalent or negligible) under every null model tested.
 zoo_report$decisions[!zoo_report$decisions$source %in% c("default", "recorded"),
                      c("decision", "value", "source")]
 #>                                                                  decision
@@ -805,6 +1202,12 @@ zoo_report$decisions[!zoo_report$decisions$source %in% c("default", "recorded"),
 - **Totals can hide sensitive taxa.** The total of the
   macroinvertebrates did not change while chlorpyrifos eliminated the
   mayfly *Cloeon*, whose interactions could not be measured on that day.
+- **Communities need their own null model.** On the zooplankton of
+  Polazzo & Rico (2021), the compositional model flagged a loss of
+  density that the model of the total did not detect. The null models of
+  the richness itself flagged a loss of taxa, but with three mesocosms
+  per combination the compositional model could not say whether it
+  exceeds what the effects on each taxon imply.
 
 ## References
 
@@ -836,3 +1239,20 @@ Schäfer, R. B., & Piggott, J. J. (2018). Advancing understanding and
 prediction in multiple stressor research through a mechanistic basis for
 null models. *Global Change Biology*, 24(5), 1817–1826.
 <https://doi.org/10.1111/gcb.14073>
+
+Szöcs, E., Van den Brink, P. J., Lagadic, L., Caquet, T., Roucaute, M.,
+Auber, A., Bayona, Y., Liess, M., Ebke, P., Ippolito, A., ter Braak, C.
+J. F., Brock, T. C. M., & Schäfer, R. B. (2015). Analysing
+chemical-induced changes in macroinvertebrate communities in aquatic
+mesocosm experiments: a comparison of methods. *Ecotoxicology*, 24,
+760–769. <https://doi.org/10.1007/s10646-015-1421-0>
+
+Thompson, P. L., MacLennan, M. M., & Vinebrooke, R. D. (2018). An
+improved null model for assessing the net effects of multiple stressors
+on communities. *Global Change Biology*, 24(1), 517–525.
+<https://doi.org/10.1111/gcb.13852>
+
+Warton, D. I., Thibaut, L., & Wang, Y. A. (2017). The PIT-trap—A
+“model-free” bootstrap procedure for inference about regression models
+with discrete, multivariate responses. *PLoS ONE*, 12(7), e0181790.
+<https://doi.org/10.1371/journal.pone.0181790>

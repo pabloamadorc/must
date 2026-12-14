@@ -4,7 +4,8 @@
 
 The steps of an analysis, in order: describe the design, fit the
 responses, choose the null models, estimate and classify the
-interactions, compare the null models and report the methods.
+interactions (of each response, or on the properties of a community),
+compare the null models and report the methods.
 
 - [`describe_design()`](https://pabloamadorc.github.io/must/reference/describe_design.md)
   : Describe what a multiple-stressor design can identify
@@ -14,16 +15,65 @@ interactions, compare the null models and report the methods.
   : Suggest null models from what is known about the stressors
 - [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
   : Estimate single, combined and interaction effects under null models
+- [`estimate_community()`](https://pabloamadorc.github.io/must/reference/estimate_community.md)
+  : Estimate non-additive effects on community properties
+- [`test_community()`](https://pabloamadorc.github.io/must/reference/test_community.md)
+  : Test the interactions of a community with multivariate GLMs
 - [`summary(`*`<must_interactions>`*`)`](https://pabloamadorc.github.io/must/reference/must_interactions-methods.md)
   : Summarise estimated interactions
 - [`plot(`*`<must_interactions>`*`)`](https://pabloamadorc.github.io/must/reference/plot.must_interactions.md)
   : Plot estimated interactions
+- [`autoplot(`*`<must_interactions>`*`)`](https://pabloamadorc.github.io/must/reference/autoplot.must_interactions.md)
+  : Plot estimated interactions with ggplot2
 - [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md)
   : Classify interactions (Piggott et al. 2015)
 - [`compare_null_models()`](https://pabloamadorc.github.io/must/reference/compare_null_models.md)
   : Agreement between null models on each interaction
 - [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
   : Report the methods and the decisions of an analysis
+
+## Gradients and response surfaces
+
+Two stressors at many levels: smooth response surfaces (generalised
+additive models) and the interaction under each null model at every
+point, with simultaneous bands and classes.
+
+- [`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md)
+  : Fit response surfaces over two stressor gradients
+- [`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)
+  : Estimate interactions over response surfaces
+- [`plot(`*`<must_surfaces>`*`)`](https://pabloamadorc.github.io/must/reference/plot.must_surfaces.md)
+  : Draw an interaction surface
+- [`autoplot(`*`<must_surfaces>`*`)`](https://pabloamadorc.github.io/must/reference/autoplot.must_surfaces.md)
+  : Draw interaction surfaces with ggplot2
+
+## Planning an experiment
+
+Power and type I error of a planned design, from simulated experiments
+analysed with the same workflow, for factorial and for gradient designs.
+
+- [`simulate_design()`](https://pabloamadorc.github.io/must/reference/simulate_design.md)
+  : Simulate experiments to estimate power and type I error
+- [`plot(`*`<must_simulation>`*`)`](https://pabloamadorc.github.io/must/reference/plot.must_simulation.md)
+  : Plot the rates of a simulated design
+- [`simulate_surfaces()`](https://pabloamadorc.github.io/must/reference/simulate_surfaces.md)
+  : Simulate gradient experiments to estimate the power of response
+  surfaces
+- [`plot(`*`<must_surface_simulation>`*`)`](https://pabloamadorc.github.io/must/reference/plot.must_surface_simulation.md)
+  : Draw the power of a simulated gradient design over its surface
+- [`autoplot(`*`<must_simulation>`*`)`](https://pabloamadorc.github.io/must/reference/autoplot.must_simulation.md)
+  [`autoplot(`*`<must_surface_simulation>`*`)`](https://pabloamadorc.github.io/must/reference/autoplot.must_simulation.md)
+  : Plot simulated power with ggplot2
+
+## Colours and themes
+
+The palette of the plots, for other figures, and the theme of their
+ggplot2 versions.
+
+- [`must_palette()`](https://pabloamadorc.github.io/must/reference/must_palette.md)
+  : Colours of the plots of must
+- [`theme_must()`](https://pabloamadorc.github.io/must/reference/theme_must.md)
+  : A ggplot2 theme for the plots of must
 
 ## Data: Polazzo & Rico (2021)
 

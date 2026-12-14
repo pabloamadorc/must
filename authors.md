@@ -23,15 +23,14 @@
 Source:
 [`inst/CITATION`](https://github.com/pabloamadorc/must/blob/main/inst/CITATION)
 
-Amador Crespo, P., & Rico, A. (2026). must: Multiple-Stressor
-Interactions Under Alternative Null Models. R package version 0.3.0.
-https://github.com/pabloamadorc/must
+Amador Crespo, P., & Rico, A. (2026). must: Multiple Stressor Testing in
+R. R package version 0.4.0.9000. https://github.com/pabloamadorc/must
 
     @Manual{,
-      title = {must: Multiple-Stressor Interactions Under Alternative Null Models},
+      title = {must: Multiple Stressor Testing in R},
       author = {Pablo {Amador Crespo} and Andreu Rico},
       year = {2026},
-      note = {R package version 0.3.0},
+      note = {R package version 0.4.0.9000},
       url = {https://github.com/pabloamadorc/must},
     }
 

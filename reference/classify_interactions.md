@@ -34,14 +34,21 @@ null model: `response`, `context` and the `by` columns, `time`,
 single effect, `"salinity +; warming 0"`), `code_combined`,
 `code_interaction` (`"+"`, `"-"`, `"0"`, or `"++"` / `"--"` for the
 strong cases defined by Piggott et al.), `pattern`, `class` (`"AD"`,
-`"+S"`, `"-S"`, `"+A"`, `"-A"`), `meaning`, `verdict` (with an
-equivalence `margin` in
+`"+S"`, `"-S"`, `"+A"`, `"-A"`), `class_support` (the share of the
+simulation draws that give the same class, see Details; `NA` for class
+AD, for rows not classified, with `inference = "delta"` and for objects
+made by earlier versions of must), `meaning`, `relative`,
+`relative_lower` and `relative_upper` (the magnitude of the net
+deviation, (observed - expected) / reference, and its interval, from
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)),
+`verdict` (with an equivalence `margin` in
 [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md):
 `"deviation"`, `"negligible"`, `"equivalent"` or `"inconclusive"`; `NA`
-otherwise), `borderline` (some adjusted p-value used is within two Monte
-Carlo standard errors of `alpha`, so that another seed could change the
-class), `shared` (the set shares cells with other sets), `confounded`
-(the set is confounded with differences among groups of units, see
+otherwise), `conclusion` (see Details), `borderline` (some adjusted
+p-value used is within two Monte Carlo standard errors of `alpha`, so
+that another seed could change the class), `shared` (the set shares
+cells with other sets), `confounded` (the set is confounded with
+differences among groups of units, see
 [`describe_design()`](https://pabloamadorc.github.io/must/reference/describe_design.md)),
 `min_units`, `status` (`"ok"`, `"not_applicable"` or `"not_estimable"`)
 and `reason`. The attribute `alpha` keeps the significance level, for
@@ -68,13 +75,42 @@ scale of the null model. Table 1 then reduces to:
 | `-`         | none positive         | -S    |
 | `-`         | at least one positive | +A    |
 
-Under MU, BL, SAM and CA, +S and -S mean "more positive" or "more
-negative" than the expectation of that null model, not than the sum of
-the single effects. The BL, SAM and CA classes are computed from the
+Piggott et al. (2015) defined these classes for two stressors under the
+additive null model. They considered the approach adaptable to the
+multiplicative model, but advised against calling those deviations
+synergisms or antagonisms. Their use with the other null models is
+therefore an adaptation of this package, in line with Madge Pimentel et
+al. (2025), who define synergism and antagonism relative to the
+prediction of the null model tested: under MU, BL, SAM and CA, +S and -S
+mean "more positive" or "more negative" than the expectation of that
+null model, not than the sum of the single effects. Report them as such
+("more negative than multiplicative"), not as synergism or antagonism in
+the additive sense. The BL, SAM and CA classes are computed from the
 relative effects (`w - 1`) and the interaction of each model; the
 descriptive `rescaled_class` of
 [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
 is not used.
+
+**Stability of the class.** The class rests on point estimates: the sign
+of each significant effect and, for the strong cases, the comparison of
+the combined effect with the single effects. `class_support` is the
+share of the simulation draws of
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+in which the class is the same when, in each draw, every effect keeps
+its significance at `alpha` but takes the sign of its draw, and the
+strong cases compare the drawn values (averaged over times for the
+overall rows). A support near 1 means that the class does not hinge on
+these comparisons; a support near 0.5 means that a neighbouring class
+(+S or -A, -S or +A) fits the data about as well. It is not the
+probability that the class is true, and it leaves out the uncertainty of
+the significance codes, which `borderline` flags. Report the class with
+the magnitude of the deviation and its interval (`relative`,
+`relative_lower`, `relative_upper` in
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)),
+which [`print()`](https://rdrr.io/r/base/print.html) and
+[`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
+show next to it: two interactions of the same class can differ by an
+order of magnitude.
 
 **Three or more stressors.** The net deviation of a set of k stressors
 is the combined effect minus the sum of the k single effects (AD, or the
@@ -94,6 +130,20 @@ supports additivity (see "Equivalence" in
 Combinations with only zeros have no test of equivalence, so their
 verdict is `"deviation"` or `"inconclusive"`. DO interactions get a
 verdict too, although they have no class.
+
+**Conclusion.** `conclusion` states what each tested net interaction
+supports, next to its class and magnitude. With a `margin`, it is the
+verdict (`"deviation"`, `"negligible deviation"`, `"equivalent"` or
+`"inconclusive"`). Without one, a detected deviation is
+`"deviation (relevance not assessed)"`, because nothing says whether its
+size matters, and an interaction without a detected deviation is
+`"inconclusive"`: with the few replicates of most experiments only large
+deviations are detected (Burgess et al. 2022), so the absence of a
+detected deviation does not show that the stressors combine as the null
+model predicts. Declare the smallest deviation that matters as `margin`
+in
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+to tell these cases apart.
 
 **Combinations with only zeros** (`status = "boundary"` in
 [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md))
@@ -117,6 +167,17 @@ under MU) and their p-value.
   [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)).
 
 ## References
+
+Burgess, B. J., Jackson, M. C., & Murrell, D. J. (2022). Are experiment
+sample sizes adequate to detect biologically important interactions
+between multiple stressors? *Ecology and Evolution*, 12(9), e9289.
+[doi:10.1002/ece3.9289](https://doi.org/10.1002/ece3.9289)
+
+Madge Pimentel, I., Albini, D., Beermann, A. J., Leese, F., Macaulay, S.
+J., Matthaei, C. D., Orr, J. A., Piggott, J. J., & Schäfer, R. B.
+(2025). Hypothesis-driven research on multiple stressors: An analytical
+framework for stressor interactions. *Ecology and Evolution*, 15,
+e71959. [doi:10.1002/ece3.71959](https://doi.org/10.1002/ece3.71959)
 
 Piggott, J. J., Townsend, C. R., & Matthaei, C. D. (2015).
 Reconceptualizing synergism and antagonism among multiple stressors.
@@ -148,10 +209,12 @@ classify_interactions(est)
 #> 1 salinity=high | warming=yes                    AD response      net
 #>   stressor_a code_a stressor_b code_b          single_codes code_combined
 #> 1   salinity      -    warming      - salinity -; warming -             -
-#>   code_interaction         pattern class
-#> 1                + a - | b - | i +    -A
-#>                                                            meaning verdict
-#> 1 Combined effect less negative than the sum of the single effects    <NA>
+#>   code_interaction         pattern class class_support
+#> 1                + a - | b - | i +    -A         0.992
+#>                                                            meaning  relative
+#> 1 Combined effect less negative than the sum of the single effects 0.2462311
+#>   relative_lower relative_upper verdict                         conclusion
+#> 1      0.0403576      0.4220527    <NA> deviation (relevance not assessed)
 #>   borderline shared confounded min_units status reason
 #> 1      FALSE  FALSE      FALSE         5     ok       
 ```

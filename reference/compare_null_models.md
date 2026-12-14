@@ -58,6 +58,16 @@ contrast set and estimand, and columns:
 - `direction`: `"positive"` or `"negative"` for robust and
   model-dependent deviations; `NA` otherwise.
 
+- With an equivalence `margin` in
+  [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md),
+  `n_equivalent` (null models under which the interaction is within the
+  margin: equivalent or negligible, as in
+  [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md))
+  and `equivalence`: `"robust"` (within the margin under every null
+  model tested), `"model_dependent"` (under some but not all), `"none"`
+  or `NA` (fewer than two null models tested). Without a margin both are
+  `NA`.
+
 The attributes `alpha` and `null_models` keep the significance level and
 the null models compared, for
 [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md).
@@ -72,10 +82,16 @@ p-value of each null model (adjusted within the null model, see
 compared with `alpha`. With an equivalence `margin`, `"0"` covers both
 equivalent and inconclusive interactions; the `verdict` column of
 [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md)
-tells them apart. The sign is that of the estimate on the scale of each
-null model, negative when the combination falls below what the null
-model predicts; whether that is a synergism or an antagonism depends on
-the direction of the single effects (see
+tells them apart, and `equivalence` says whether the interaction is
+within the margin under all the null models compared. The margin is
+relative to the response of the reference cell, the same for every null
+model, so a robust equivalence means that the combined effect is close
+to what all of them predict: the conclusion of additivity, or of a
+negligible interaction, does not depend on the null model. Combinations
+with only zeros have no test of equivalence. The sign is that of the
+estimate on the scale of each null model, negative when the combination
+falls below what the null model predicts; whether that is a synergism or
+an antagonism depends on the direction of the single effects (see
 [`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md)).
 Net deviations and pure interactions are compared separately; null
 models that do not define an estimand (the pure interaction under DO,
@@ -132,6 +148,6 @@ compare_null_models(est)
 #> 1    algae         <NA>    S01     2 salinity x warming
 #>                        levels background estimand AD MU DO n_tested n_deviating
 #> 1 salinity=high | warming=yes                 net  +  0  -        3           2
-#>     agreement direction
-#> 1 conflicting      <NA>
+#>     agreement direction n_equivalent equivalence
+#> 1 conflicting      <NA>           NA        <NA>
 ```

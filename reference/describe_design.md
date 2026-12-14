@@ -48,7 +48,14 @@ describe_design(
   Named character vector (or list) with, for every stressor, the level
   that represents its absence (control or ambient), e.g.
   `c(temperature = "20", nitrate = "0")`. There is no default: which
-  level means "no stressor" is a scientific decision.
+  level means "no stressor" is a scientific decision. A number written
+  otherwise than in the data (`"0.0"` for 0) is that level. In a
+  response surface over two numeric gradients
+  ([`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md))
+  the control may be absent from the data, as in a Latin hypercube
+  without control units:
+  [`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)
+  can then only estimate local interactions.
 
 - unit:
 
@@ -135,7 +142,7 @@ describe_design(
 An object of class `must_design`, a list with:
 
 - `spec`: the arguments used, with the observed levels of each stressor
-  (control first).
+  (control first; a control absent from the data is not among them).
 
 - `cells`: data frame with one row per observed treatment combination
   within each `by` group: `context` (label of the `by` group, `""`
@@ -153,13 +160,27 @@ An object of class `must_design`, a list with:
   `set_id`, `context`, `order` (number of stressors), `stressors`,
   `levels` (label of the combined cell), `background` (levels of the
   stressors outside the set that are not at control, `""` if none),
-  `net_identifiable`, `pure_identifiable` (`NA` for two stressors, where
-  net and pure coincide), `missing_for_net`, `missing_for_pure`,
-  `min_units` (fewest units among the cells needed for the net
-  deviation), `shared` (`TRUE` if the set uses a cell that another
-  identifiable set also uses) and `confounded` (`TRUE` if the set
-  involves a stressor applied to whole groups of a `groups` column and
-  some of its combinations were given to a single group).
+  `net_identifiable` (each stressor alone at its level in the
+  combination is in the design), `curve_identifiable` (the set can be
+  estimated from dose-response curves under concentration addition and
+  Bliss independence; see "Ray designs and dose-response curves"),
+  `pure_identifiable` (`NA` for two stressors, where net and pure
+  coincide), `missing_for_net`, `missing_for_pure`, `min_units` (fewest
+  units among the cells needed for the net deviation), `shared` (`TRUE`
+  if the set uses a cell that another identifiable set also uses) and
+  `confounded` (`TRUE` if the set involves a stressor applied to whole
+  groups of a `groups` column and some of its combinations were given to
+  a single group) and `ray` (the fixed-ratio ray of its combination,
+  `NA` if none).
+
+- `rays`: in a ray design, one row per fixed-ratio mixture: `ray`,
+  `context` and the `by` columns, `stressors`, `proportions` (the
+  percentage of the total dose of each stressor, in the order of
+  `stressors`), `n_doses` (total doses tested), `doses` (their range),
+  `n_from_cells` (mixtures with each stressor alone at its dose, which
+  every null model can analyse) and `n_from_curves` (mixtures that only
+  concentration addition and Bliss independence can analyse, from the
+  dose-response curves). No rows in factorial designs.
 
 - `groups`: one row per `groups` column: `group`, `n_groups`, `between`
   (stressors applied to whole groups), `structure` (`"blocks"`,
@@ -201,6 +222,24 @@ cells cannot separate them.
 Cells shared by several sets (typically the control in designs with
 several doses, or the single-stressor cells of a factorial with several
 levels) make the estimates of those sets correlated.
+
+**Ray designs and dose-response curves.** In a ray design, mixtures are
+tested at fixed proportions of their total dose (a ray) at several total
+doses, and each stressor alone at its own series of doses: most
+combinations of the levels are absent by design, and the doses of a
+mixture rarely match those tested alone. Mixtures whose doses keep the
+same proportions (within 5%, relative) at two or more total doses form a
+ray; the rays are listed in `rays` for the `by` groups in which every
+mixture lies on one, and the check `"rays"` replaces the list of absent
+combinations. The net deviation of a mixture needs each stressor alone
+at its dose in the mixture, except under concentration addition and
+Bliss independence: when the levels are numeric doses, each stressor of
+the set is above its control in the combination and tested alone (the
+others at the reference) at two or more doses,
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+fits a dose-response curve to the doses of each stressor alone and takes
+the expectation from the curves (`curve_identifiable`). The other null
+models still need the cells.
 
 **Rows shared by several `by` groups.** When a control (or another cell)
 is common to several groups, copying it into each group would count its
@@ -255,7 +294,20 @@ factor). Each column gets one of four structures:
   supply that is not recorded in the data.
 
 - Levels are categories. A gradient with many levels and few replicates
-  is analysed level by level, not as a continuous predictor.
+  is analysed level by level, not as a continuous predictor. Two numeric
+  stressors spread over more than five levels, over fewer than half of
+  the combinations of their levels or with a single unit in most
+  combinations (a gradient grid, a Latin hypercube with control units
+  and each stressor alone, but not a ray design) are reported as
+  gradients for
+  [`fit_surfaces()`](https://pabloamadorc.github.io/must/reference/fit_surfaces.md):
+  the checks of a factorial analysis that do not apply to them are left
+  out, and the others say that they treat each level as a category. A
+  stressor never observed alone is a warning, because
+  [`estimate_surfaces()`](https://pabloamadorc.github.io/must/reference/estimate_surfaces.md)
+  computes the net deviation under every null model from its effect
+  alone, and so is a control absent from the data, which leaves only the
+  local interactions (Madge Pimentel et al. 2025).
 
 ## Missing values and zeros
 
@@ -301,10 +353,10 @@ design
 design$sets
 #>   set_id context order          stressors                      levels
 #> 1    S01             2 salinity x warming salinity=high | warming=yes
-#>   background net_identifiable pure_identifiable missing_for_net
-#> 1                        TRUE                NA                
-#>   missing_for_pure min_units shared confounded
-#> 1                          4  FALSE      FALSE
+#>   background net_identifiable curve_identifiable pure_identifiable
+#> 1                        TRUE              FALSE                NA
+#>   missing_for_net missing_for_pure min_units shared confounded  ray
+#> 1                                          4  FALSE      FALSE <NA>
 
 # A ray design: the mixture only at matching doses
 ray <- data.frame(
@@ -317,16 +369,36 @@ ray_design$sets
 #>   set_id context order stressors      levels background net_identifiable
 #> 1    S01             2     a x b   a=2 | b=2                        TRUE
 #> 2    S02             2     a x b a=20 | b=20                        TRUE
-#>   pure_identifiable missing_for_net missing_for_pure min_units shared
-#> 1                NA                                          3   TRUE
-#> 2                NA                                          3   TRUE
-#>   confounded
-#> 1      FALSE
-#> 2      FALSE
-ray_design$missing_cells
-#>   context  a  b       cell n_stressed
-#> 1          2 20 a=2 | b=20          2
-#> 2         20  2 a=20 | b=2          2
+#>   curve_identifiable pure_identifiable missing_for_net missing_for_pure
+#> 1               TRUE                NA                                 
+#> 2               TRUE                NA                                 
+#>   min_units shared confounded ray
+#> 1         3   TRUE      FALSE  R1
+#> 2         3   TRUE      FALSE  R1
+ray_design$rays
+#>   ray context stressors proportions n_doses doses n_from_cells n_from_curves
+#> 1  R1             a x b       50:50       2  4-40            2             0
+
+# Mixtures at fixed proportions whose doses were not tested alone: only
+# concentration addition and Bliss independence, from dose-response curves
+rays <- data.frame(
+  a = c(0, 1, 3, 10, 0, 0, 0, 1, 2.5, 6, 1.5, 3.75, 9),
+  b = c(0, 0, 0, 0, 4, 12, 40, 1, 2.5, 6, 0.5, 1.25, 3)
+)
+rays <- rays[rep(seq_len(nrow(rays)), each = 3), ]
+ray_mixtures <- describe_design(rays, c("a", "b"), control = c(a = "0", b = "0"))
+ray_mixtures$rays
+#>   ray context stressors proportions n_doses doses n_from_cells n_from_curves
+#> 1  R1             a x b       50:50       3  2-12            0             3
+#> 2  R2             a x b       75:25       3  2-12            0             3
+ray_mixtures$sets[, c("levels", "net_identifiable", "curve_identifiable", "ray")]
+#>            levels net_identifiable curve_identifiable ray
+#> 1       a=1 | b=1            FALSE               TRUE  R1
+#> 2   a=1.5 | b=0.5            FALSE               TRUE  R2
+#> 3   a=2.5 | b=2.5            FALSE               TRUE  R1
+#> 4 a=3.75 | b=1.25            FALSE               TRUE  R2
+#> 5       a=6 | b=6            FALSE               TRUE  R1
+#> 6       a=9 | b=3            FALSE               TRUE  R2
 
 # Temperature applied to whole rooms, one room per temperature: its
 # effects cannot be separated from differences between rooms
