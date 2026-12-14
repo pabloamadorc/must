@@ -91,8 +91,8 @@ summary(est)
 #> Net deviations detected, largest first (1): class, share of the draws with
 #> that class (support), (observed - expected) / reference [95% interval] and
 #> conclusion:
-#>  response                 combination model class support          relative
-#>     algae salinity=high + warming=yes    AD    -A    0.99 0.25 [0.04, 0.42]
+#>  response                 combination model class support           relative
+#>     algae salinity=high + warming=yes    AD    -A    0.98 0.25 [0.022, 0.44]
 #>                          conclusion
 #>  deviation (relevance not assessed)
 #> 

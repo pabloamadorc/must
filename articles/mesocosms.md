@@ -465,11 +465,11 @@ deviating[, c("response", "time", "stressors", "null_model", "observed", "expect
 #> 330  richness   14             insecticide x nutrients    MU_taxa   5.942307
 #> 606 abundance    7 insecticide x herbicide x nutrients    AD_taxa 215.889084
 #>        expected   estimate p_adjusted
-#> 115    9.357235 -0.4926559      0.008
+#> 115    9.357235 -0.4926558      0.008
 #> 120    9.621178 -0.5320800      0.008
-#> 205 1560.278074 -4.1589188      0.048
+#> 205 1560.278075 -4.1589188      0.048
 #> 330    4.142854  0.2163915      0.036
-#> 606 1635.043510 -4.2921992      0.048
+#> 606 1635.043509 -4.2921991      0.048
 ```
 
 Effects and interactions are relative changes of each property from the
