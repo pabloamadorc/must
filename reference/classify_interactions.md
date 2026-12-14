@@ -210,11 +210,11 @@ classify_interactions(est)
 #>   stressor_a code_a stressor_b code_b          single_codes code_combined
 #> 1   salinity      -    warming      - salinity -; warming -             -
 #>   code_interaction         pattern class class_support
-#> 1                + a - | b - | i +    -A        0.9815
+#> 1                + a - | b - | i +    -A         0.992
 #>                                                            meaning  relative
-#> 1 Combined effect less negative than the sum of the single effects 0.2462313
+#> 1 Combined effect less negative than the sum of the single effects 0.2462311
 #>   relative_lower relative_upper verdict                         conclusion
-#> 1      0.0223784      0.4369642    <NA> deviation (relevance not assessed)
+#> 1      0.0403576      0.4220527    <NA> deviation (relevance not assessed)
 #>   borderline shared confounded min_units status reason
 #> 1      FALSE  FALSE      FALSE         5     ok       
 ```
