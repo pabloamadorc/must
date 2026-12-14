@@ -151,10 +151,6 @@ it.
 ``` r
 fits <- fit_responses(zoo, c("total_density", "cyclopoida", "daphnia"), design,
                       residual_checks = FALSE, seed = 1, quiet = TRUE)
-#> Warning in check_dep_version(dep_pkg = "TMB"): package version mismatch: 
-#> glmmTMB was built with TMB package version 1.9.25
-#> Current TMB package version is 1.9.27
-#> Please re-install glmmTMB from source or restore original 'TMB' package (see '?reinstalling' for more information)
 fits
 #> <must_fit> 3 response(s); time structure: interaction; dispersion: common; random effects: (1 | .unit)
 #> Residual checks: not run; seed: 1
