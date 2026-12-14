@@ -76,11 +76,15 @@ format_range <- function(x) {
   if (min(x) == max(x)) as.character(min(x)) else paste0(min(x), "-", max(x))
 }
 
-# All subsets of the positions 1..m, ordered by size (empty set first).
-all_subsets <- function(m) {
-  out <- list(integer(0))
-  for (size in seq_len(m)) {
-    out <- c(out, utils::combn(m, size, simplify = FALSE))
+# All subsets of the positions 1..m, ordered by size (empty set first), or
+# only those of `min_size` to `max_size` positions: enumerating only the
+# sizes needed keeps the number of subsets polynomial in m.
+all_subsets <- function(m, min_size = 0L, max_size = m) {
+  out <- if (min_size <= 0L) list(integer(0)) else list()
+  for (size in seq_len(min(m, max_size))) {
+    if (size >= min_size) {
+      out <- c(out, utils::combn(m, size, simplify = FALSE))
+    }
   }
   out
 }

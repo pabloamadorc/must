@@ -205,6 +205,7 @@ fit_surfaces <- function(data, responses, design, families = NULL, trials = NULL
   surf_check_design(design)
   responses <- check_responses(data, responses, design)
   trials <- check_response_map(trials, responses, data, "trials")
+  check_not_internal(c(responses, unname(trials)), "responses and trials")
   families <- surf_check_families(families, responses)
   check_choice(interaction, c("shrink", "smooth"))
   k <- surf_check_k(k)
@@ -794,7 +795,8 @@ surf_check_null_models <- function(null_models, type = "net", call = sys.call(-1
 # Model frame of a surface design: the numeric stressors (.s1, .s2), the mean
 # of each group and time (.level), the surface each row belongs to (.surf, an
 # ordered factor whose first level, "(none)", holds the baseline rows, which
-# get no smooths), the units and the random groups.
+# get no smooths; surf_fit_one() makes it unordered when no rows are
+# baseline), the units and the random groups.
 surf_frame <- function(data, design) {
   spec <- design$spec
   frame <- design_model_frame(data, design)
@@ -829,7 +831,7 @@ surf_formula <- function(frame, design, response, trials_col, kk, interaction) {
   spec <- design$spec
   ks <- c(kk$s1, kk$s2)
   kt <- c(kk$t1, kk$t2)
-  single <- nlevels(frame$.surf) == 2L && !any(frame$.surf == "(none)")
+  single <- !any(frame$.surf == "(none)") && nlevels(droplevels(frame$.surf)) == 1L
   by <- if (single) "" else ", by = .surf"
   lhs <- if (is.null(trials_col)) {
     backtick(response)
@@ -895,9 +897,22 @@ surf_fit_one <- function(frame, response, design, families, trials_col, opts) {
     keep <- keep & is.finite(frame[[trials_col]])
   }
   d <- frame[keep, , drop = FALSE]
+  if (nrow(d) == 0L) {
+    return(list(response = response, status = "failed",
+                reason = "The response has no non-missing values.", model = NULL,
+                selection = NULL, checks_passed = NA, formula = NA_character_, n_obs = 0L,
+                trials = trials_col))
+  }
   attr(d, "surfaces") <- attr(frame, "surfaces")
   d$.level <- droplevels(d$.level)
   d$.unit <- droplevels(factor(d$.unit))
+  if (!any(d$.surf == "(none)")) {
+    # Without baseline rows, every surface gets its smooths: mgcv drops the
+    # unused level "(none)", and the first level of an ordered `by` factor
+    # would get none.
+    d$.surf <- droplevels(factor(as.character(d$.surf),
+                                 levels = setdiff(levels(d$.surf), "(none)")))
+  }
   caps <- surf_caps(d)
   kk <- list(s1 = min(opts$k$s, caps$s1), s2 = min(opts$k$s, caps$s2),
              t1 = min(opts$k$ti, caps$s1), t2 = min(opts$k$ti, caps$s2))
@@ -946,8 +961,22 @@ surf_fit_one <- function(frame, response, design, families, trials_col, opts) {
   } else {
     character()
   }
-  chosen <- select_candidate(selection, opts$residual_checks, has_boundary = FALSE,
-                             fallback = fallback)
+  quasi_alone <- length(candidates) == 1L && startsWith(candidates[[1L]]$family, "quasi")
+  chosen <- if (quasi_alone) {
+    # A quasi family given alone has no AIC to compare and cannot be simulated
+    # for the residual checks: it is used if it converges.
+    if (isTRUE(selection$converged[[1L]])) {
+      list(best = 1L, checks_passed = NA, notes = paste(
+        "Quasi-likelihood family given alone: selected without AIC, and without residual",
+        "checks, which need responses simulated from the model."
+      ))
+    } else {
+      list(best = NA_integer_, checks_passed = NA, notes = character())
+    }
+  } else {
+    select_candidate(selection, opts$residual_checks, has_boundary = FALSE,
+                     fallback = fallback)
+  }
   base <- list(response = response, status = "failed", reason = "", model = NULL,
                selection = selection, checks_passed = NA, formula = formula_text,
                n_obs = nrow(d), trials = trials_col)
@@ -1010,7 +1039,7 @@ surf_fit_one <- function(frame, response, design, families, trials_col, opts) {
     formula_text <- formula_of(kk)
   }
   final_checks <- NULL
-  if (opts$residual_checks && !identical(name, "quasibinomial")) {
+  if (opts$residual_checks && !startsWith(family$family, "quasi")) {
     if (nrow(adapted$raised) > 0L) {
       again <- surf_residual_tests(model, observed, trials, opts$n_sim)
       checks_passed <- again$ok
@@ -1378,7 +1407,7 @@ surf_newdata <- function(model, x1, x2, surface, level) {
     nd$.level <- factor(level, levels = levels(mf$.level))
   }
   if (".surf" %in% names(mf)) {
-    nd$.surf <- factor(surface, levels = levels(mf$.surf), ordered = TRUE)
+    nd$.surf <- factor(surface, levels = levels(mf$.surf), ordered = is.ordered(mf$.surf))
   }
   for (v in setdiff(names(mf), names(nd))) {
     if (is.factor(mf[[v]])) {
@@ -1625,9 +1654,13 @@ surf_context <- function(model, cf, grid, here_combos, ctx, opts, complement, ad
            surf_stats(q$relative$estimate, q$relative$draws, opts$alpha, intervals = FALSE)
          })
   }
+  # Points outside the domain of SAM at each time (and, for the average, at
+  # some time): a stressor alone raises the response there.
+  sam_off <- lapply(seq_len(n_labels), function(k) logical())
   for (chunk in chunks) {
     n_chunk <- length(chunk)
     sums <- list()
+    sam_any <- rep(FALSE, n_chunk)
     for (k in seq_len(K)) {
       l <- lines[[k]]
       ab <- surf_draws(model, cf, l$ab, complement, rows = chunk)
@@ -1643,6 +1676,15 @@ surf_context <- function(model, cf, grid, here_combos, ctx, opts, complement, ad
         e <- surf_quantities(nm, l$c$fitted, l$a$fitted[i1[chunk]], l$b$fitted[j2[chunk]],
                              ab$fitted, opts$sam_shape, stress$fitted)
         d <- surf_quantities(nm, y0, ya, yb, ab$draws, opts$sam_shape, stress$draws)
+        if (identical(nm, "SAM")) {
+          off <- l$a$fitted[i1[chunk]] > l$c$fitted | l$b$fitted[j2[chunk]] > l$c$fitted
+          for (key in names(e)) {
+            e[[key]][off] <- NaN
+            d[[key]][off, ] <- NaN
+          }
+          sam_off[[k]] <- c(sam_off[[k]], off)
+          sam_any <- sam_any | off
+        }
         q <- stats::setNames(lapply(names(e), function(key) {
           list(estimate = e[[key]], draws = d[[key]])
         }), names(e))
@@ -1657,6 +1699,7 @@ surf_context <- function(model, cf, grid, here_combos, ctx, opts, complement, ad
         stats[[nm]][[n_labels]] <- c(stats[[nm]][[n_labels]],
                                      list(keep(nm, surf_scale(sums[[nm]], 1 / K))))
       }
+      sam_off[[n_labels]] <- c(sam_off[[n_labels]], sam_any)
     }
   }
   grid_rows <- list()
@@ -1677,7 +1720,11 @@ surf_context <- function(model, cf, grid, here_combos, ctx, opts, complement, ad
                    })
       }
       out <- surf_assemble(st, if (nm %in% names(singles)) singles[[nm]][[k]] else NULL, nm,
-                           pts, est_rows, opts, applicable = nm %in% used)
+                           pts, est_rows, opts, applicable = nm %in% used,
+                           off_domain = if (identical(nm, "SAM") && nm %in% used &&
+                                              length(sam_off[[k]]) == length(est_rows)) {
+                             sam_off[[k]]
+                           })
       label <- labels[[k]]
       g <- cbind(data.frame(response = response, context = ctx, stringsAsFactors = FALSE),
                  surf_by_columns(design, ctx, nrow(out$grid)),
@@ -2031,7 +2078,8 @@ surf_by_columns <- function(design, ctx, n) {
 
 # Rows of the grid and the summary of one surface and null model: estimates,
 # simultaneous bands, codes, classes and verdicts.
-surf_assemble <- function(st, singles, nm, pts, est_rows, opts, applicable) {
+surf_assemble <- function(st, singles, nm, pts, est_rows, opts, applicable,
+                          off_domain = NULL) {
   n <- nrow(pts)
   g <- data.frame(.x1 = pts$x1, .x2 = pts$x2, null_model = nm,
                   scale = null_model_scale(nm), status = "outside", stringsAsFactors = FALSE)
@@ -2169,6 +2217,28 @@ surf_assemble <- function(st, singles, nm, pts, est_rows, opts, applicable) {
   } else {
     summary$status <- "not_estimable"
     summary$reason <- "The interaction could not be estimated at any point of the grid."
+  }
+  if (!is.null(off_domain) && any(off_domain)) {
+    # Points outside the domain of the null model (SAM: a stressor alone
+    # raises the response there), as relative_assumption() decides for
+    # factorial designs, from the point estimates.
+    out <- rows[off_domain]
+    g$status[out] <- "not_applicable"
+    g$estimate[out] <- NA_real_
+    g$relative[out] <- NA_real_
+    g$class[out] <- NA_character_
+    g$code_interaction[out] <- NA_character_
+    why <- paste("The stress addition model needs stressors that reduce the response",
+                 "(Liess et al. 2016)")
+    if (all(off_domain)) {
+      summary$status <- "not_applicable"
+      summary$reason <- paste0(why, ": a stressor alone raises it at every point of the grid.")
+    } else {
+      summary$reason <- trimws(paste(summary$reason, sprintf(
+        "%s: not applicable at %d of %d points, where a stressor alone raises it.", why,
+        sum(off_domain), length(off_domain)
+      )))
+    }
   }
   list(grid = g, summary = summary)
 }
@@ -2321,17 +2391,26 @@ print.must_surfaces <- function(x, n = 10L, ...) {
 #' @param points If `TRUE` (default), marks the observed combinations of
 #'   levels.
 #' @param main Title. Default: the response, null model and surface.
+#' @param palette Colours: `NULL` (default) for the option `must.palette`
+#'   (`"must"`, the palette of the package, unless set otherwise), the name
+#'   of a palette of [grDevices::hcl.colors()] such as `"viridis"`, a vector
+#'   of colours or a function of the number of colours (see
+#'   [must_palette()]).
 #' @param ... Not used.
 #'
 #' @return Invisibly, the rows of `x$grid` that were drawn.
 #'
-#' @details Negative interactions are red and positive ones blue, on a
-#'   scale symmetric about zero, and the thick line encloses the points with
-#'   a detected interaction (simultaneous band excluding zero). In the class
-#'   map, blue classes have a positive interaction and red ones a negative
-#'   interaction, dark for synergism and light for antagonism. Points
-#'   outside the observed region are left blank.
+#' @details With the palette of the package, negative interactions are
+#'   brick red and positive ones blue, on a scale symmetric about zero, and
+#'   the thick line encloses the points with a detected interaction
+#'   (simultaneous band excluding zero). In the class map, positive
+#'   interactions are blue (synergism) and teal (antagonism), negative ones
+#'   brick red (synergism) and orange (antagonism), and points without a
+#'   detected deviation white. Points outside the observed region are light
+#'   grey.
 #'
+#' @seealso [autoplot.must_surfaces()] for the same maps with ggplot2, in
+#'   panels.
 #' @examples
 #' jars <- expand.grid(temperature = c(0, 2, 4, 6, 8),
 #'                     copper = c(0, 5, 10, 20, 40), jar = 1:2)
@@ -2351,8 +2430,9 @@ print.must_surfaces <- function(x, n = 10L, ...) {
 #' @export
 plot.must_surfaces <- function(x, type = "interaction", response = NULL, null_model = NULL,
                                context = NULL, time = NULL, n_levels = 10L, points = TRUE,
-                               main = NULL, ...) {
+                               main = NULL, palette = NULL, ...) {
   check_choice(type, c("interaction", "relative", "class"))
+  palette <- resolve_palette(palette, call = sys.call())
   check_number(n_levels, lower = 2)
   check_flag(points)
   grid <- x$grid
@@ -2406,7 +2486,7 @@ plot.must_surfaces <- function(x, type = "interaction", response = NULL, null_mo
     z[at] <- v
     z
   }
-  pal <- plot_palette()
+  pal <- plot_palette(palette)
   if (is.null(main)) {
     main <- paste0(response, ": ", null_model_name(null_model),
                    if (local) ", local interaction" else "",
@@ -2425,12 +2505,22 @@ plot.must_surfaces <- function(x, type = "interaction", response = NULL, null_mo
   graphics::par(mar = c(4.2, 4.2, 3.6, 1), col.axis = pal$ink, col.lab = pal$ink,
                 col.main = pal$ink, fg = pal$soft)
   alpha <- x$settings$alpha
+  # Points outside the region that the design covers, in light grey.
+  shade_missing <- function(z) {
+    if (anyNA(z)) {
+      graphics::image(g1, g2, ifelse(is.na(z), 1, NA), col = pal$na, add = TRUE,
+                      useRaster = FALSE)
+    }
+  }
   if (identical(type, "class")) {
-    cols <- surf_class_colours()
+    cols <- pal$classes[surf_class_order]
     value <- match(grid$class, names(cols))
     value[!shown | grid$status == "control"] <- NA
-    graphics::image(g1, g2, as_matrix(value), col = cols, breaks = seq(0.5, 5.5, by = 1),
+    z <- as_matrix(value)
+    z[as_matrix(as.numeric(grid$status == "control")) %in% 1] <- 3
+    graphics::image(g1, g2, z, col = cols, breaks = seq(0.5, 5.5, by = 1),
                     xlab = s1, ylab = s2, main = main, useRaster = FALSE)
+    shade_missing(z)
     graphics::mtext(sprintf("Classes of Piggott et al. (2015)%s, simultaneous %s%% tests",
                             if (local) " from the local slopes" else "",
                             format(100 * (1 - alpha))),
@@ -2454,10 +2544,11 @@ plot.must_surfaces <- function(x, type = "interaction", response = NULL, null_mo
   top <- max(abs(z), na.rm = TRUE)
   if (!is.finite(top) || top == 0) top <- 1
   n_col <- 101L
-  cols <- rev(grDevices::hcl.colors(n_col, "Blue-Red 3"))
+  cols <- pal$diverging(n_col)
   breaks <- seq(-top, top, length.out = n_col + 1L)
   graphics::image(g1, g2, z, col = cols, breaks = breaks, xlab = s1, ylab = s2, main = main,
                   useRaster = FALSE)
+  shade_missing(z)
   if (sum(is.finite(z)) > 3L) {
     levels <- pretty(range(z, na.rm = TRUE), n_levels)
     levels <- levels[abs(levels) > 1e-12 * top]
@@ -2496,11 +2587,9 @@ plot.must_surfaces <- function(x, type = "interaction", response = NULL, null_mo
   invisible(grid)
 }
 
-# Colours of the classes: blue for a positive interaction and red for a
-# negative one, dark for synergism and light for antagonism.
-surf_class_colours <- function() {
-  c("+S" = "#1f5aa6", "-A" = "#8fb8e3", "AD" = "#e6e6e3", "+A" = "#f0a58f", "-S" = "#b2182b")
-}
+# Order of the classes in the maps and their legends: from a positive
+# deviation (blue: synergism, then antagonism) to a negative one (red).
+surf_class_order <- c("+S", "-A", "AD", "+A", "-S")
 
 surf_scale_label <- function(type, null_model, local = FALSE) {
   if (identical(type, "relative")) {

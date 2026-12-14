@@ -67,8 +67,12 @@ An object of class \code{must_community}, which inherits from
 \code{response}), contrast set, time, null model and component (\code{single},
 \code{expected}, \code{combined} and \code{interaction}, estimand \code{"net"}). For the
 interactions, \code{observed} and \code{expected} are the property in the
-combination and the property expected there by the null model; \code{df}
-is the smallest number of degrees of freedom among the taxa.
+combination and the property expected there by the null model, and
+\code{relative} (with \code{relative_lower} and \code{relative_upper}) repeats the
+interaction, which is already relative to the reference; \code{df} is the
+smallest number of degrees of freedom among the taxa. Draws that are
+not finite (note \code{"nonfinite_draws_dropped"}) are left out up to 5\%
+of them; with more, the row is \code{"not_estimable"}.
 \item \code{design}: the design of \code{fit}.
 \item \code{settings}: the options used, with \code{taxa}, \code{families} (family and
 link of each taxon), \code{inference}, \code{shrinkage} (the
@@ -198,6 +202,17 @@ strongly together, it halved the false deviations of the total abundance
 (8\% instead of 16\% at the 5\% level) but its intervals still covered the
 true combined effect less often than they should (82\% instead of 95\%). The
 uncertainty of the dispersion parameters is not propagated.
+
+\strong{What a deviation means.} A deviation of a community property describes
+the net outcome at the doses and times tested. It can come from direct
+mortality, reproduction, release from predation or competition among the
+taxa: the compositional null models remove the artefacts of adding up
+the taxa first (Thompson et al. 2018), but they do not tell these
+processes apart, and neither does the correlation of the draws among
+taxa, which only represents the uncertainty better. Attributing a
+deviation to an interaction of the stressors within organisms needs other
+evidence, such as the responses of the taxa (\code{\link[=estimate_interactions]{estimate_interactions()}})
+or experiments on the processes themselves.
 }
 \examples{
 \donttest{

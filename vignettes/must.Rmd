@@ -14,6 +14,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```{r setup}
 library(must)
 has_emmeans <- requireNamespace("emmeans", quietly = TRUE)
+has_ggplot2 <- requireNamespace("ggplot2", quietly = TRUE) &&
+  utils::packageVersion("ggplot2") >= "3.5.0"
 ```
 
 Calling a combined effect additive, synergistic or antagonistic is a
@@ -188,11 +190,24 @@ summary(est)
 cls <- classify_interactions(est)
 table(cls$class, cls$order, useNA = "ifany")
 cls[cls$response == "total_density" & cls$time == "7" & cls$null_model == "AD",
-    c("stressors", "pattern", "class", "borderline")]
+    c("stressors", "class", "relative", "relative_lower", "relative_upper", "conclusion")]
 ```
 
 With the correction for small samples and the adjustment for multiple tests,
-no interaction of this experiment deviates clearly from the null models.
+no interaction of this experiment deviates clearly from the null models. A
+class never comes alone: `relative` is the size of the deviation, (observed
+− expected) / reference, with its interval, and `conclusion` what it
+supports. Without an equivalence margin, an interaction without a detected
+deviation is `"inconclusive"`, not additive: here the intervals of the
+relative deviations span several times the density of the reference (the
+insecticide alone raised it far above), so three mesocosms per combination
+cannot show that the stressors combine as the null model predicts (see
+"Additive, or only not detected?"). The intervals are not adjusted for the
+number of sets and times, so one can exclude zero while the adjusted test
+does not detect a deviation. For a detected deviation,
+`class_support` gives the share of the simulation draws that yield the same
+class, which shows whether the label rests on a comparison of uncertain
+estimates.
 `plot()` shows how each interaction arises: the effect of each stressor
 alone, the combined effect that the null model expects from them (with its
 interval, from the same simulations as the other estimates), the combined
@@ -217,6 +232,22 @@ plot(est, response = "total_density", type = "models", time = "7")
 `type = "interactions"` draws the interactions alone, one row each, which
 suits many sets and times (`group_by` writes what they share as headers),
 and `type = "time"` follows each set over the sampling times.
+
+With ggplot2 installed, `autoplot()` draws the same plots as ggplot objects,
+which can be modified, combined and saved with the tools of ggplot2, with
+the legends at the bottom. Several responses, sets or sampling times become
+panels of one figure, each response with its own axis:
+
+```{r example-autoplot, fig.width = 7, fig.height = 7, eval = has_ggplot2}
+ggplot2::autoplot(est, type = "interactions", response = c("total_density", "cyclopoida"),
+                  time = "7")
+ggplot2::autoplot(est, type = "time", response = "total_density", null_model = "MU",
+                  set_id = c("S01", "S02", "S03"))
+```
+
+The colours are those of `must_palette()`, which returns them for other
+figures; `palette` (or the option `must.palette`) gives every plot another
+palette, such as `"viridis"` or any other of `grDevices::hcl.colors()`.
 
 ### 6. Methods and decisions
 
@@ -285,7 +316,7 @@ eq <- estimate_interactions(tank_fit, null_models = c("AD", "MU"), n_sim = 4000,
 eq$estimates[eq$estimates$component == "interaction",
              c("null_model", "relative", "relative_lower", "relative_upper", "p_adjusted",
                "p_equivalence_adjusted")]
-classify_interactions(eq)[, c("null_model", "class", "verdict")]
+classify_interactions(eq)[, c("null_model", "class", "verdict", "conclusion")]
 ```
 
 Both null models give the class AD, but only the multiplicative one is
@@ -304,7 +335,12 @@ table(classify_interactions(eq_zoo)$verdict, useNA = "ifany")
 
 The margin has no default: which deviation is negligible depends on the
 response and on the question, and has to be fixed before the results are
-seen. Equivalence also needs replication: in simulated 2 x 2 experiments
+seen, as the smallest interaction of interest of Burgess et al. (2022), who
+show that experiments with fewer than six replicates per combination detect
+only large deviations. Without a margin, `conclusion` in
+`classify_interactions()` calls an interaction without a detected deviation
+`"inconclusive"` and a detected one `"deviation (relevance not
+assessed)"`. Equivalence also needs replication: in simulated 2 x 2 experiments
 with four units per combination, a margin of ±10% was never reached. The
 test kept its nominal error for Gaussian responses, survival and
 overdispersed counts analysed with a quasi-Poisson `glm()` or with the
@@ -369,6 +405,32 @@ whole groups of units, those of the groups. Poisson and binomial models
 without random effects have no variance to estimate and keep the normal
 distribution. `correction = "none"` gives the asymptotic procedure, for
 comparison with published analyses.
+
+The correction is exact only for Gaussian responses without random
+effects; for the other families it is an approximation, and every interval
+is conditional on the distribution that `fit_responses()` selected, with the
+dispersion and the variances of the random effects fixed at their
+estimates. `workflow_calibration.R`, installed with the package, checks the
+whole procedure: it simulates 2 x 2 factorials with three or six units per
+combination, for counts, sparse counts, Gamma responses and survival, and
+analyses each experiment as above, from the choice of the distribution to
+the tests. Under the null model that generated the data, the tests rejected
+it in 0.6–10% of the experiments at the 5% level, and the intervals covered
+the true interaction in 90–99% of them: at most 6% for DO, SAM and survival,
+but more for AD with the continuous responses (9–10%) and, with six units,
+for AD, MU and BL with counts (6.5–8.5%). With three samplings of the same
+units the tests rejected in 0–6%. Treat p-values near 0.05 accordingly, and
+rerun the script with the design, family and replication of a planned
+experiment. The rates of every scenario are installed with it; averaged
+over the numbers of units and the sizes of the effects:
+
+```{r calibration-files}
+calibration <- read.csv(system.file("simulations", "workflow_calibration.csv",
+                                    package = "must"))
+own <- calibration[calibration$block == "single sampling" & calibration$deviation == 0 &
+                     calibration$null_model == calibration$truth, ]
+aggregate(cbind(detected, coverage) ~ null_model + response, data = own, FUN = mean)
+```
 
 ## Planning an experiment: power and type I error
 
@@ -932,6 +994,14 @@ plot(surfaces, null_model = "MU")
 plot(surfaces, null_model = "MU", type = "class")
 ```
 
+`autoplot()` draws the maps of several null models, groups or times side by
+side (the interactions themselves only one at a time, since each null model
+has its own scale):
+
+```{r surface-autoplot, fig.width = 7, fig.height = 4.5, eval = has_ggplot2}
+ggplot2::autoplot(surfaces, type = "class", null_model = c("AD", "MU"))
+```
+
 Each sampling time after the baseline gets its own surface (with random
 intercepts linking the samplings of each unit), and so does each `by`
 group; `overall` averages the surfaces over times, and `sensitivity`
@@ -1031,12 +1101,29 @@ show the output; use 200 or more.
 When there is a hypothesis about how the stressors act, the null model that
 represents it should be named in `null_models` (Madge Pimentel et al. 2025),
 and `suggest_null_models()` derives the null models that the guidelines of
-Schäfer & Piggott (2018) give for what is known. Without either, must uses
-simple addition. That default was chosen by
-simulation, with a rule fixed before the results were seen: among the null
-models defined in two-level factorials and with at least 80% of the highest
-average power against interactions that no mechanism explains, the one with
-the fewest false interactions on average over five mechanisms of no
+Schäfer & Piggott (2018) give for what is known: the mechanisms, the
+sensitivities and the relationships between the intensity of each stressor
+and its effect. Without either, must uses simple addition as a reference:
+it asks whether the absolute effects of the stressors add up. That is a
+convention, not evidence that the stressors act independently, and
+interpreting a deviation from it as a mechanism needs the same argument as
+for any other null model.
+
+Two properties of a null model must be kept apart. The first is its
+calibration: when the data follow it exactly, it should flag interactions at
+the nominal rate. The second is its mismatch with other mechanisms: when the
+data follow another mechanism without interaction, it detects a deviation
+that is real, but is not an interaction in the sense of that mechanism.
+With a reference of 100, 80 with each stressor alone and 64 with both, the
+multiplicative model predicts 64 exactly and simple addition 60: the
+deviation of +4 from AD exists, although the process is purely
+multiplicative. A deviation is always a deviation from a named null model.
+
+The default was chosen in a simulation of must 0.1.0.9000 that measured
+both, with a rule fixed before the results were seen: among the null models
+defined in two-level factorials and with at least 80% of the highest average
+power against interactions that no mechanism explains, the one with the
+fewest deviations from data generated by five mechanisms without
 interaction, each with the same weight. The simulated experiments were 2 x 2
 factorials and 3 x 3 dose factorials with four units per combination, with
 survival out of 20 animals or overdispersed counts as the response, and
@@ -1065,23 +1152,28 @@ stressors MU and BL give the same test):
 | *Power, mean* | *58.3* | *67.1* | *60.5* | *37.8* | *51.5* |
 
 Each null model flags interactions at about the nominal rate when the data
-follow its own mechanism (the diagonal); elsewhere in the first five rows the
-tests are not wrong: the definitions of "no interaction" disagree. No null
-model was robust to every mechanism: data generated by stress addition
-looked synergistic to all the others, and data generated by the others
-looked antagonistic to stress addition. AD had the fewest false interactions
-among the null models that two-level factorials can test. CA had fewer in
-the dose design (16%, against 23% for AD there), with less power (51%
-against 63%), and needs at least two doses of each stressor tested alone.
-AD was also chosen within each design, each size of the single effects and
-with survival as the response. Without the stress addition mechanism, MU and
-BL came within one percentage point of AD and, being more powerful, would
-have been chosen; with counts only, the power of AD fell below 80% of theirs,
-and they would have been chosen too. Requiring every null model to agree
-(`agreement = "robust"` in `compare_null_models()`) flagged under 3% false
-interactions, but detected only 15% of the interactions that no mechanism
-explains: too strict to detect interactions, but a label for those that do
-not depend on the null model.
+follow its own mechanism (the diagonal): they are calibrated. Elsewhere in
+the first five rows the tests are not wrong: the definitions of "no
+interaction" disagree, and those rates measure mismatch, not type I error.
+No null model was robust to every mechanism: data generated by stress
+addition deviated synergistically from all the others, and data generated by
+the others antagonistically from stress addition. AD had the fewest
+deviations on average among the null models that two-level factorials can
+test. CA had fewer in the dose design (16%, against 23% for AD there), with
+less power (51% against 63%), and needs at least two doses of each stressor
+tested alone. AD was also chosen within each design, each size of the single
+effects and with survival as the response. The equal weights of the five
+mechanisms are an assumption, not a fact about experiments: without the
+stress addition mechanism, MU and BL came within one percentage point of AD
+and, being more powerful, would have been chosen, and with counts only the
+power of AD fell below 80% of theirs, and they would have been chosen too.
+The default is therefore a pragmatic reference for analyses without a
+hypothesis, not a demonstration that simple addition suits a given
+experiment. Requiring every null model to agree (`agreement = "robust"` in
+`compare_null_models()`) flagged deviations in under 3% of the experiments
+without interaction, but detected only 15% of the interactions that no
+mechanism explains: too strict to detect interactions, but a label for those
+that do not depend on the null model.
 
 The script, the rates of every scenario and the report of the simulation are
 installed with the package, so that the table can be checked and the
@@ -1096,6 +1188,15 @@ dir(system.file("simulations", package = "must"))
 repeats it with 100 experiments per scenario in about 45 minutes on two cores
 (`CORES <- 2` before sourcing it; parallel runs need a Unix-alike) and about
 1.5 hours on one.
+
+The simulation of the whole workflow of the current version
+(`workflow_calibration.R`, see "Few replicates: the small-sample
+correction") measured the same mismatch with the defaults of must: off
+their own mechanism, AD flagged deviations in 21% of the experiments on
+average, MU and BL in 33%, SAM in 39% and DO in 43%. Stress addition could
+not be tested in 18–40% of the experiments with counts or continuous
+responses, where a weak stressor alone was often estimated to raise the
+response, which the model excludes.
 
 ## Models fitted outside must
 
@@ -1185,13 +1286,22 @@ fit rather than from the REML refit.
 
 ## What a class means
 
-`classify_interactions()` follows Table 1 of Piggott et al. (2015) under AD,
-MU, BL, SAM and CA. For three or more stressors the same rules are applied
-to the net deviation and its k single effects, a generalization made by this
-package. "AD" means that no deviation was detected, not that additivity was
-shown; under the other null models, synergism and antagonism are relative to
-their own expectation. `borderline = TRUE` marks classes whose adjusted p-values are
-so close to `alpha` that another seed could change them. MU and DO only
+`classify_interactions()` follows Table 1 of Piggott et al. (2015), which
+was defined for two stressors under AD. Its use under MU, BL, SAM and CA,
+where synergism and antagonism are relative to the expectation of each null
+model, and for three or more stressors, with the same rules applied to the
+net deviation and its k single effects, are adaptations made by this
+package: report them as such ("more negative than the multiplicative
+expectation"). "AD" means that no deviation was detected, not that
+additivity was shown. The class rests on point estimates: the sign of each
+significant effect and, for the strong cases, the comparison of the
+combined effect with the single effects. `class_support` is the share of
+the simulation draws that give the same class when every effect keeps its
+significance but takes the sign of its draw, and `borderline = TRUE` marks
+classes whose adjusted p-values are so close to `alpha` that another seed
+could change them. Each class is reported with the magnitude of the
+deviation and its interval (`relative`), and `conclusion` adds what the
+equivalence margin, or its absence, allows to conclude. MU and DO only
 represent their mechanistic assumptions when an increase in the response
 means tolerance (survival, abundance), and AD can predict impossible
 negative values (flagged as `expected_below_zero`), in which case a deviation
@@ -1207,6 +1317,11 @@ Society Interface*, 13, 20160800. <https://doi.org/10.1098/rsif.2016.0800>
 Bliss, C. I. (1939). The toxicity of poisons applied jointly. *Annals of
 Applied Biology*, 26(3), 585–615.
 <https://doi.org/10.1111/j.1744-7348.1939.tb06990.x>
+
+Burgess, B. J., Jackson, M. C., & Murrell, D. J. (2022). Are experiment
+sample sizes adequate to detect biologically important interactions between
+multiple stressors? *Ecology and Evolution*, 12(9), e9289.
+<https://doi.org/10.1002/ece3.9289>
 
 Krinsky, I., & Robb, A. L. (1986). On approximating the statistical
 properties of elasticities. *The Review of Economics and Statistics*, 68(4),

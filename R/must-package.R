@@ -1,4 +1,4 @@
-#' must: multiple-stressor interactions under alternative null models
+#' must: Multiple Stressor Testing in R
 #'
 #' Whether a combined effect is called additive, synergistic or antagonistic
 #' depends on the null model that defines "no interaction" and on the scale
@@ -16,7 +16,8 @@
 #' 3. **What "non-additive" means.** [estimate_interactions()] tests each
 #'    combination of stressors against one or more null models with the same
 #'    criteria, from the predictions of that model or of one fitted with
-#'    another package: simple addition (the default), multiplicative,
+#'    another package: simple addition (the default reference),
+#'    multiplicative,
 #'    dominance, Bliss independence, stress addition and concentration
 #'    addition. It distinguishes the net deviation of a combination of three
 #'    or more stressors from its pure highest-order interaction. By default
@@ -25,7 +26,8 @@
 #'    `inference = "resampling"` tests AD and MU by resampling whole
 #'    experimental units under each null model.
 #'    [classify_interactions()] assigns the directional classes of Piggott et
-#'    al. (2015), `summary()` gives an overview and
+#'    al. (2015), with the magnitude of each deviation, the stability of its
+#'    class and a conclusion, `summary()` gives an overview and
 #'    [plot()][plot.must_interactions()] draws how each interaction arises.
 #'    [estimate_community()] does the same for the total abundance and the
 #'    richness of a community, from the models of each taxon, with the

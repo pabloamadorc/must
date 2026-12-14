@@ -31,7 +31,12 @@ models: number of interactions per response, time and estimand that are
 \code{margin} in \code{\link[=estimate_interactions]{estimate_interactions()}}: number of interactions per
 response, time, null model and estimand with each verdict,
 \code{n_deviation}, \code{n_negligible}, \code{n_equivalent} and \code{n_inconclusive};
-\code{NULL} otherwise) and \code{settings}.
+\code{NULL} otherwise), \code{deviations} (one row per tested net interaction,
+from \code{\link[=classify_interactions]{classify_interactions()}}: its class, \code{class_support}, the relative
+deviation with its interval, \code{verdict} and \code{conclusion}) and
+\code{settings}. \code{print()} lists the largest detected deviations with their
+class, magnitude and conclusion: a class alone does not say how large a
+deviation is, nor whether it matters.
 }
 \description{
 \code{summary()} counts, for each response, sampling time, null model and

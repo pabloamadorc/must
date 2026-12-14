@@ -88,6 +88,11 @@
 #'   outside given limits, end in an arrow.
 #' @param main Title. Default: the response, the null model and the
 #'   estimand.
+#' @param palette Colours: `NULL` (default) for the option `must.palette`
+#'   (`"must"`, the palette of the package, unless set otherwise), the name
+#'   of a palette of [grDevices::hcl.colors()] such as `"viridis"`, a vector
+#'   of colours or a function of the number of colours (see
+#'   [must_palette()]).
 #' @param ... Not used.
 #'
 #' @return Invisibly, a data frame with one row per estimate drawn and
@@ -124,8 +129,9 @@
 #' What the rows of a page share (the `by` group, the sampling time) is
 #' written under the title rather than in every label.
 #'
-#' @seealso [classify_interactions()] for the classes and
-#'   [compare_null_models()] for the agreement between null models.
+#' @seealso [classify_interactions()] for the classes,
+#'   [compare_null_models()] for the agreement between null models and
+#'   [autoplot.must_interactions()] for the same plots with ggplot2.
 #'
 #' @examples
 #' jars <- expand.grid(
@@ -155,7 +161,8 @@ plot.must_interactions <- function(x, type = "effects", response = NULL, null_mo
                                    classes = "auto", alpha = 0.05, labels = NULL,
                                    stressor_labels = NULL, label_style = "full",
                                    label_width = 42, per_page = NULL, xlim = NULL,
-                                   ylim = NULL, ylim_interaction = NULL, main = NULL, ...) {
+                                   ylim = NULL, ylim_interaction = NULL, main = NULL,
+                                   palette = NULL, ...) {
   call <- generic_call("plot")
   if (...length() > 0L) {
     given <- names(list(...))
@@ -166,6 +173,31 @@ plot.must_interactions <- function(x, type = "effects", response = NULL, null_mo
       format_items(shown)
     ), call = call)
   }
+  opts <- interaction_plot_options(
+    x, type = type, response = response, null_model = null_model, estimand = estimand,
+    time = time, set_id = set_id, context = context, scale = scale, group_by = group_by,
+    classes = classes, alpha = alpha, labels = labels, stressor_labels = stressor_labels,
+    label_style = label_style, label_width = label_width, per_page = per_page, xlim = xlim,
+    ylim = ylim, ylim_interaction = ylim_interaction, main = main, palette = palette,
+    call = call
+  )
+  out <- switch(type,
+                effects = plot_effects(x, opts),
+                interactions = plot_interactions(x, opts),
+                models = plot_models(x, opts),
+                time = plot_time(x, opts))
+  rownames(out) <- NULL
+  invisible(out)
+}
+
+# Arguments -------------------------------------------------------------------
+
+# Checked arguments of the plots of interactions (plot() and autoplot()), as
+# a list of options.
+interaction_plot_options <- function(x, type, response, null_model, estimand, time, set_id,
+                                     context, scale, group_by, classes, alpha, labels,
+                                     stressor_labels, label_style, label_width, per_page,
+                                     xlim, ylim, ylim_interaction, main, palette, call) {
   check_choice(type, c("effects", "interactions", "models", "time"), call = call)
   check_choice(estimand, c("net", "pure"), call = call)
   check_choice(scale, c("model", "relative"), call = call)
@@ -183,6 +215,7 @@ plot.must_interactions <- function(x, type = "effects", response = NULL, null_mo
   check_plot_limits(ylim, "ylim", call)
   check_plot_limits(ylim_interaction, "ylim_interaction", call)
   check_string(main, allow_null = TRUE, call = call)
+  palette <- resolve_palette(palette, call = call)
   check_plot_type_args(type, scale, group_by, classes, estimand, per_page, xlim, ylim,
                        ylim_interaction, call)
   est <- x$estimates
@@ -213,18 +246,10 @@ plot.must_interactions <- function(x, type = "effects", response = NULL, null_mo
     label_style = label_style, label_width = label_width, per_page = per_page,
     xlim = xlim, ylim = ylim, ylim_interaction = ylim_interaction, main = main,
     stressors = stressors, time_name = x$design$spec$time, level = x$settings$level,
-    call = call
+    palette = palette, call = call
   )
-  out <- switch(type,
-                effects = plot_effects(x, opts),
-                interactions = plot_interactions(x, opts),
-                models = plot_models(x, opts),
-                time = plot_time(x, opts))
-  rownames(out) <- NULL
-  invisible(out)
+  opts
 }
-
-# Arguments -------------------------------------------------------------------
 
 check_plot_limits <- function(lim, arg, call) {
   if (!is.null(lim) && (!is.numeric(lim) || length(lim) != 2L || any(!is.finite(lim)) ||
@@ -597,19 +622,6 @@ plot_class_mode <- function(opts, n) {
 
 # Marks and axes ----------------------------------------------------------------
 
-plot_palette <- function() {
-  list(
-    ink = "#2b2b2a", soft = "#6b6a66", faint = "#9b9a96",
-    interaction = "#2a78d6", combined = "#202020",
-    models = c(AD = "#2a78d6", MU = "#eb6834", DO = "#1baf7a", BL = "#eda100",
-               SAM = "#e87ba4", CA = "#008300", AD_taxa = "#13a38a", MU_taxa = "#ad3f9a"),
-    model_pch = c(AD = 21, MU = 22, DO = 24, BL = 23, SAM = 25, CA = 21, AD_taxa = 24,
-                  MU_taxa = 25),
-    singles = c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#56B4E9", "#E69F00"),
-    single_pch = c(21, 22, 24, 25, 23)
-  )
-}
-
 # Limits that cover zero, the finite estimates and their intervals; with a
 # finite `extension`, intervals are cut at that many times the range of the
 # estimates beyond it.
@@ -697,6 +709,21 @@ plot_result <- function(rows) {
 # type = "effects" ------------------------------------------------------------
 
 plot_effects <- function(x, opts) {
+  built <- effects_rows(x, opts)
+  rows <- built$rows
+  d <- built$d
+  xlab <- sprintf("Effects relative to the reference / interaction\n%s (%s)", opts$null_model,
+                  paste(unique(d$scale), collapse = ", "))
+  rows$page <- draw_margin_forest(rows, d, opts, xlab = xlab,
+                                  class_mode = plot_class_mode(opts, nrow(d)), most = 4L)
+  plot_result(rows)
+}
+
+# Rows of type = "effects": for each interaction, the effects of its
+# stressors alone, the expected and observed combined effects and the
+# interaction, with their labels, block headers and colours; and the
+# interaction rows `d`.
+effects_rows <- function(x, opts) {
   d <- plot_interaction_rows(x, opts)
   d$class_code <- plot_class_codes(x, d, opts$alpha)
   est <- x$estimates
@@ -745,19 +772,31 @@ plot_effects <- function(x, opts) {
     blocks[[i]] <- cbind(keys, block, row.names = NULL)
   }
   rows <- do.call(rbind, blocks)
-  pal <- plot_palette()
-  rows$color <- ifelse(rows$component == "interaction", pal$interaction,
-                       ifelse(rows$component == "combined", pal$ink, pal$soft))
-  xlab <- sprintf("Effects relative to the reference / interaction\n%s (%s)", opts$null_model,
-                  paste(unique(d$scale), collapse = ", "))
-  rows$page <- draw_margin_forest(rows, d, opts, xlab = xlab,
-                                  class_mode = plot_class_mode(opts, nrow(d)), most = 4L)
-  plot_result(rows)
+  pal <- plot_palette(opts$palette)
+  rows$color <- unname(c(single = pal$single, expected = pal$expected,
+                         combined = pal$combined, interaction = pal$interaction)[rows$component])
+  list(rows = rows, d = d)
 }
 
 # type = "interactions" -------------------------------------------------------
 
 plot_interactions <- function(x, opts) {
+  built <- interactions_rows(x, opts)
+  rows <- built$rows
+  d <- built$d
+  xlab <- if (opts$scale == "relative") {
+    "Relative deviation: (observed - expected) / reference"
+  } else {
+    sprintf("%s interaction (%s)", opts$null_model, paste(unique(d$scale), collapse = ", "))
+  }
+  rows$page <- draw_margin_forest(rows, d, opts, xlab = xlab,
+                                  class_mode = plot_class_mode(opts, nrow(d)), most = Inf)
+  plot_result(rows)
+}
+
+# Rows of type = "interactions": one per interaction, with its label, block
+# header and colour; and the interaction rows `d`.
+interactions_rows <- function(x, opts) {
   d <- plot_interaction_rows(x, opts)
   d$class_code <- plot_class_codes(x, d, opts$alpha)
   several_contexts <- length(unique(d$context)) > 1L
@@ -794,17 +833,10 @@ plot_interactions <- function(x, opts) {
     lower = if (relative) d$relative_lower else d$lower,
     upper = if (relative) d$relative_upper else d$upper,
     p_adjusted = d$p_adjusted, status = d$status, class_code = d$class_code,
-    header = header, block = block, color = plot_palette()$interaction,
+    header = header, block = block, color = plot_palette(opts$palette)$interaction,
     stringsAsFactors = FALSE
   )
-  xlab <- if (relative) {
-    "Relative deviation: (observed - expected) / reference"
-  } else {
-    sprintf("%s interaction (%s)", opts$null_model, paste(unique(d$scale), collapse = ", "))
-  }
-  rows$page <- draw_margin_forest(rows, d, opts, xlab = xlab,
-                                  class_mode = plot_class_mode(opts, nrow(d)), most = Inf)
-  plot_result(rows)
+  list(rows = rows, d = d)
 }
 
 # Forest with the labels in the left margin, block headers in bold and the
@@ -812,7 +844,7 @@ plot_interactions <- function(x, opts) {
 # Without `per_page`, each page takes as many blocks as fit in the device,
 # up to `most`. Returns the page of each row.
 draw_margin_forest <- function(rows, d, opts, xlab, class_mode, most) {
-  pal <- plot_palette()
+  pal <- plot_palette(opts$palette)
   cex <- 0.8
   text <- plot_wrap(rows$label, opts$label_width)
   head <- plot_wrap(rows$header, opts$label_width)
@@ -909,7 +941,7 @@ draw_margin_forest <- function(rows, d, opts, xlab, class_mode, most) {
                      cex = cex, font = 2, col = pal$ink)
     }
     graphics::mtext(subtitle, side = 3, line = 0.3, cex = 0.7, col = pal$soft)
-    legend_top <- draw_forest_legend(r, drawable[k], boundary[k], opts$alpha, xlim)
+    legend_top <- draw_forest_legend(r, drawable[k], boundary[k], opts$alpha, xlim, pal)
     # The title goes above the legend, whatever its number of rows.
     graphics::title(main = plot_title(opts, default_title, pg, length(pages)), cex.main = 1,
                     line = (legend_top + 0.1) / graphics::par("csi"))
@@ -979,8 +1011,7 @@ fit_pages <- function(block, n_text, n_head, height, line, most) {
 }
 
 # Only the kinds of point that the page shows.
-draw_forest_legend <- function(r, drawable, boundary, alpha, xlim) {
-  pal <- plot_palette()
+draw_forest_legend <- function(r, drawable, boundary, alpha, xlim, pal) {
   tested <- drawable & !boundary & r$component != "expected"
   sig <- !is.na(r$p_adjusted) & r$p_adjusted < alpha
   entries <- list(
@@ -1012,7 +1043,7 @@ draw_forest_legend <- function(r, drawable, boundary, alpha, xlim) {
 plot_models <- function(x, opts) {
   d <- plot_interaction_rows(x, opts)
   d$class_code <- plot_class_codes(x, d, opts$alpha)
-  pal <- plot_palette()
+  pal <- plot_palette(opts$palette)
   cex <- 0.8
   show_class <- opts$classes != "none"
   set_label <- plot_set_labels(d, opts)
@@ -1152,7 +1183,7 @@ plot_time <- function(x, opts) {
   }
   d <- d[!duplicated(paste_key(d$context, d$set_id, d$time, d$component, d$stressor)), ,
          drop = FALSE]
-  pal <- plot_palette()
+  pal <- plot_palette(opts$palette)
   show_class <- opts$classes != "none"
   interactions <- d[d$component == "interaction", , drop = FALSE]
   interactions <- interactions[plot_order(interactions, opts$null_model), , drop = FALSE]

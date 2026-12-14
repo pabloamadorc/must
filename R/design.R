@@ -318,16 +318,61 @@ describe_design <- function(data, stressors, control, unit = NULL, time = NULL,
       cell_use = sets$cell_use,
       groups = group_table(group_info),
       checks = checks,
-      n_rows = nrow(data)
+      n_rows = nrow(data),
+      structure = structure_keys(data, spec)
     ),
     class = "must_design"
   )
 }
 
-# Names used for the columns of the output tables.
+# The structure of the data that a design describes: the distinct
+# combinations of the treatments with the units, times, `by` groups and
+# `groups`, which the models rely on (design_model_frame() compares them).
+structure_keys <- function(data, spec) {
+  roles <- c(spec$stressors, spec$unit, spec$time, spec$by, spec$groups)
+  sort(unique(do.call(paste_key, unname(lapply(data[roles], as.character)))))
+}
+
+# Names of the columns of the output tables next to which the stressors and
+# the `by` columns appear (the estimates, classes, comparisons, community
+# tests, surfaces and simulations), including the null models, which are
+# columns of compare_null_models().
 reserved_names <- function() {
-  c("context", "cell", "n_stressed", "n_units", "n_obs", "n_times", "set_id",
-    "order", "stressors", "levels", "response")
+  c("AD", "AD_taxa", "BL", "CA", "DO", "MU", "MU_taxa", "SAM", "agreement",
+    "background", "bias", "borderline", "cell", "class", "class_support", "code_a",
+    "code_b", "code_combined", "code_interaction", "combined", "component", "conclusion",
+    "confounded", "context", "control_mean", "covered", "coverage", "critical",
+    "curve_identifiable", "detected", "detected_mc_se", "detected_negative",
+    "detected_positive", "deviation", "df", "direction", "equivalence", "estimand",
+    "estimate", "excluded", "expected", "expected_from", "experiment", "false_detected",
+    "family", "inference", "level", "levels", "lower", "lower_pointwise", "max_estimate",
+    "mc_se", "mean", "mean_estimate", "meaning", "min_units", "missing_for_net",
+    "missing_for_pure", "n_deviating", "n_equivalent", "n_estimated", "n_experiments",
+    "n_obs", "n_points", "n_stressed", "n_taxa", "n_tested", "n_times", "n_units",
+    "net_identifiable", "note", "null_model", "observed", "order", "p_adjusted",
+    "p_equivalence", "p_equivalence_adjusted", "p_global", "p_simultaneous", "p_value",
+    "pattern", "pure_identifiable", "quantity", "ray", "reason", "relative",
+    "relative_lower", "relative_upper", "rescaled", "rescaled_class", "response", "scale",
+    "se", "set_id", "share_AD", "share_deviation", "share_detected", "share_equivalent",
+    "share_inconclusive", "share_minusA", "share_minusS", "share_negligible",
+    "share_plusA", "share_plusS", "shared", "single_a", "single_b", "single_codes",
+    "slope_a", "slope_b", "statistic", "status", "stressor", "stressor_a", "stressor_b",
+    "stressors", "taxon", "time", "true", "true_estimate", "true_max", "true_relative",
+    "true_relative_max", "truth", "upper", "upper_pointwise", "verdict", "weight")
+}
+
+# Columns chosen by the user cannot have the names of the internal columns of
+# the models, which all start with a dot (".time", ".unit", ".group"...).
+check_not_internal <- function(columns, arg, call = sys.call(-1)) {
+  dotted <- unique(columns[startsWith(columns, ".")])
+  if (length(dotted) > 0L) {
+    abort_input(sprintf(
+      paste("Rename %s (%s): names that start with a dot are reserved for the internal",
+            "columns of must."),
+      format_items(quote_items(dotted), max = Inf), arg
+    ), call = call)
+  }
+  invisible(columns)
 }
 
 validate_design_spec <- function(data, stressors, control, unit, time, by,
@@ -388,11 +433,13 @@ validate_design_spec <- function(data, stressors, control, unit, time, by,
       call = call
     )
   }
+  check_not_internal(roles, "stressors, unit, time, by and groups", call = call)
   clash <- intersect(c(stressors, by), reserved_names())
   if (length(clash) > 0L) {
     abort_input(
       sprintf(
-        "Rename the column(s) %s: these names are used in the output tables.",
+        paste("Rename the column(s) %s: the stressors and the `by` columns appear in the",
+              "output tables, which use these names for their own columns."),
         format_items(quote_items(clash), max = Inf)
       ),
       call = call
@@ -852,9 +899,7 @@ find_contrast_sets <- function(spec, cells, pools) {
     level_row <- vapply(stressors, function(s) cells[[s]][[r]], character(1))
     away <- stressors[level_row != spec$control[stressors]]
     choices <- if (identical(spec$background, "all")) {
-      subs <- all_subsets(length(away))
-      subs <- subs[lengths(subs) >= 2L & lengths(subs) <= spec$max_order]
-      lapply(subs, function(t) away[t])
+      lapply(all_subsets(length(away), 2L, spec$max_order), function(t) away[t])
     } else if (length(away) <= spec$max_order) {
       list(away)
     } else {

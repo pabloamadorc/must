@@ -53,3 +53,57 @@ test_that("the pre-registered rule applied to the installed results gives the de
   expect_identical(best, eval(formals(estimate_interactions.must_fit)$null_models))
   expect_identical(best, eval(formals(estimate_interactions.default)$null_models))
 })
+
+# The figures of the simulation of the whole workflow quoted in
+# ?estimate_interactions, the vignette, the README and NEWS.
+calibration_results <- function() {
+  path <- system.file("simulations", "workflow_calibration.csv", package = "must")
+  if (!nzchar(path)) {
+    return(NULL)
+  }
+  utils::read.csv(path, stringsAsFactors = FALSE)
+}
+
+test_that("the installed calibration of the workflow gives the quoted figures", {
+  results <- calibration_results()
+  skip_if(is.null(results), "calibration results not installed")
+  expect_true(all(results$n_experiments == 100L))
+  single <- results[results$block == "single sampling", ]
+  null_rows <- single[single$deviation == 0, ]
+  own <- null_rows$null_model == null_rows$truth |
+    (null_rows$truth == "MU" & null_rows$null_model == "BL")
+  t1 <- aggregate(cbind(detected, coverage) ~ null_model + response + units,
+                  data = null_rows[own, ], FUN = mean)
+  pct <- function(x) round(100 * x, 1)
+  expect_equal(range(pct(t1$detected)), c(0.6, 10))
+  expect_equal(round(range(100 * t1$coverage)), c(90, 99))
+  rate <- function(nm, resp, u) pct(t1$detected[t1$null_model == nm & t1$response == resp &
+                                                  t1$units == u])
+  expect_equal(c(rate("AD", "continuous", 3), rate("AD", "continuous", 6)), c(9, 10))
+  expect_equal(c(rate("AD", "counts", 6), rate("AD", "sparse_counts", 6),
+                 rate("MU", "counts", 6), rate("BL", "sparse_counts", 6)),
+               c(6.5, 7.5, 8.5, 8.5))
+  expect_lte(max(t1$detected[t1$null_model %in% c("DO", "SAM") |
+                               t1$response == "survival"]), 0.06)
+  # Deviations under the other mechanisms, each with the same weight.
+  weighted <- function(x, w) sum(x * w, na.rm = TRUE) / sum(w[!is.na(x)])
+  off <- vapply(c("AD", "MU", "BL", "DO", "SAM"), function(nm) {
+    mean(vapply(setdiff(c("AD", "MU", "DO", "SAM"), if (nm == "BL") "MU" else nm),
+                function(tr) {
+                  x <- null_rows[null_rows$truth == tr & null_rows$null_model == nm, ]
+                  weighted(x$detected, x$n_estimated)
+                }, numeric(1)))
+  }, numeric(1))
+  expect_equal(round(100 * off), c(AD = 21, MU = 33, BL = 33, DO = 43, SAM = 39))
+  # Experiments in which stress addition could not be tested.
+  sam <- null_rows[null_rows$null_model == "SAM", ]
+  untested <- 1 - tapply(sam$n_estimated, sam$response, sum) /
+    tapply(sam$n_experiments, sam$response, sum)
+  expect_equal(round(100 * as.vector(untested[c("continuous", "sparse_counts")])),
+               c(18, 40))
+  # Three samplings of the same units.
+  repeated <- results[results$block == "three samplings" & results$deviation == 0 &
+                        results$null_model == results$truth, ]
+  expect_equal(range(pct(repeated$detected)), c(0, 6))
+  expect_equal(range(pct(repeated$coverage)), c(93, 99))
+})

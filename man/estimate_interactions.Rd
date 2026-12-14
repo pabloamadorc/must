@@ -115,7 +115,10 @@ from the session's random number stream; either way it is stored in
 
 \item{sam_shape}{Shape of the symmetric beta distribution of the stress
 capacity of individuals in the stress addition model (both of its
-parameters). Default 3.2, the value fitted by Liess et al. (2016).}
+parameters). Default 3.2, the value that Liess et al. (2016) fitted to
+the shifts of the LC10 and LC50 in 23 pairs of studies with aquatic
+animals: a calibration, not a biological constant (see "Stress addition
+and concentration addition").}
 
 \item{margin}{\code{NULL} (default) or a positive number: the equivalence
 margin for the relative deviation of each interaction (\code{relative}, a
@@ -214,6 +217,10 @@ single expected value; \code{"reference_not_positive"} when the relative
 deviation cannot be computed because the reference mean (or one of its
 draws) is not positive; \code{"equivalence_not_tested"} when the closest
 means at the margin could not be found (see "Equivalence");
+\code{"boundary_approximate"} for boundary tests of models with several
+random groupings, random slopes or correlated times, where the shared
+random intercept is a conservative approximation (see "Combinations
+with only zeros");
 \code{"curve_extrapolated"} when a dose-response curve is evaluated outside
 the doses of its stressor tested alone (see "Dose-response curves and
 ray designs"); \code{"confounded_with_groups"} for the sets flagged
@@ -221,6 +228,9 @@ in \code{sets$confounded} by \code{\link[=describe_design]{describe_design()}}; 
 responses analysed as 1 - p; \code{"joint_over_times"} for the resampling
 test of all times together; \code{"resampling_not_available"} for a net
 interaction that kept the post-estimation test, with the reason in
+\code{reason}; \code{"resamples_dropped"} when some resamples could not be
+fitted and were left out of its resampling test (at most 5\%; with more,
+the interaction keeps the post-estimation test), with their number in
 \code{reason}; several notes are separated by \code{"; "}).
 }
 
@@ -317,7 +327,15 @@ without random effects keep the normal distribution, as in \code{\link[stats:glm
 For Gaussian models without random effects the corrected intervals of AD
 contrasts are exact t intervals; with repeated measures, and for the
 interactions between a stressor applied to whole groups and one applied
-within them, the rule is conservative.
+within them, the rule is conservative. For other families the correction
+is an approximation: the intervals are conditional on the distribution
+selected, and the dispersion and the variances of the random effects are
+fixed at their estimates in the draws. In a simulation of the whole
+workflow (\code{workflow_calibration.R}, see "Default null model"), which
+repeats the selection of the distribution, the fit and the inference, the
+tests of each null model under its own mechanism rejected in 0.6–10\% of
+the experiments at the 5\% level, with up to 10\% for AD with continuous
+responses; with three samplings of the same units, in 0–6\%.
 
 \strong{Combinations with only zeros.} When the full combination of a set has
 only zeros at a time (or, for binomial responses, only zeros or only
@@ -436,7 +454,11 @@ single and combined effects are relative, as under BL. A stressor that
 increases the response exerts no stress; if one does so at the point
 estimate, the interaction is \code{"not_applicable"}. The model predicts larger
 combined effects than Bliss independence, so combinations that Bliss
-independence calls additive can be antagonistic under it.
+independence calls additive can be antagonistic under it. The prediction
+depends on \code{sam_shape}, which Liess et al. (2016) fitted to 23 pairs of
+studies with aquatic animals; when a conclusion rests on SAM, check that
+it holds with other values (a sensitivity analysis: rerun with, say,
+\code{sam_shape = 2} and \code{5}).
 
 \strong{Concentration addition (CA, Loewe additivity).} Each stressor acts as a
 dilution of the others: a combination of doses \eqn{x_i}{xi} has the
@@ -456,7 +478,12 @@ in each simulation draw, so their uncertainty enters the intervals. A
 curve that does not decrease with dose makes the interaction
 \code{"not_applicable"}; in single draws it is taken as no dose equivalent.
 Doses tested alone with only zeros keep their means at the boundary and
-still inform the curves.
+still inform the curves. Two doses determine a two-parameter curve but say
+little about its shape: Schäfer and Piggott (2018) suggest at least five
+levels of a stressor to establish its stressor-effect relationship. When
+a conclusion rests on CA, check that it holds with the other curves
+(\code{curve}), whose intervals include the uncertainty of each fit but not
+that of the choice of curve.
 
 Both models give only the net interaction (the pure interaction of three or
 more stressors is \code{"not_defined"}), and their single and combined effects
@@ -505,9 +532,13 @@ average on the relative scale, and both analyses found antagonism.
 \section{Equivalence}{
 
 A non-significant interaction is a failure to detect a deviation, not
-evidence of additivity. To claim that a combination follows a null model,
+evidence of additivity: with the fewer than six replicates per
+combination of many experiments, only large deviations are detected
+(Burgess et al. 2022). To claim that a combination follows a null model,
 declare before the analysis the largest deviation that would be
-negligible, \code{margin}, as a share of the response of the reference cell.
+negligible, \code{margin}, as a share of the response of the reference cell:
+the smallest interaction of interest of Burgess et al. (2022), which
+depends on the system and the question.
 Each interaction is then also tested against the hypotheses that its
 relative deviation d = (observed - expected) / reference is at most
 -\code{margin} and at least \code{margin}, with two one-sided tests (Schuirmann
@@ -573,41 +604,67 @@ model exactly, but rarely (under 10\%) with overdispersed counts.
 \section{Default null model}{
 
 When there is a hypothesis about how the stressors act, name the null model
-that represents it in \code{null_models} (Madge Pimentel et al. 2025); without
-one, AD is used. It was chosen by simulation, with a rule fixed before the
-results were seen: among the null models defined in two-level factorials
-and with at least 80\% of the highest average power against interactions
-that no mechanism explains, the one with the fewest false interactions on
-average over five mechanisms of no interaction (AD, MU or BL, DO, SAM and
-CA). The experiments were 2 x 2 factorials and 3 x 3 dose factorials with
-four units per combination, survival out of 20 animals or overdispersed
-counts, and moderate or weak single effects, analysed with a cell-means
-\code{\link[stats:glm]{stats::glm()}} (100 experiments per scenario; p < 0.05 without
-adjustment).
+that represents it in \code{null_models} (Madge Pimentel et al. 2025), or let
+\code{\link[=suggest_null_models]{suggest_null_models()}} derive the null models that the mechanisms,
+sensitivities and intensity-effect relationships known support (Schäfer &
+Piggott 2018). Without one, AD is used as a reference: it asks whether the
+absolute effects of the stressors add up. That is a convention, not
+evidence that the stressors act independently, and a deviation from AD,
+like one from any null model, describes a departure from its expectation,
+not a mechanism.
 
-Each null model flagged interactions at about the nominal rate (3–5\%)
-when the data followed its own mechanism, but none was robust to every
-mechanism: data generated by stress addition looked synergistic to
-all the others (in 60\% of the experiments under AD, 76\% under MU and BL
-and 86\% under DO), and data generated by the others looked antagonistic to
-stress addition. On average, AD flagged false interactions in 20\% of the
-experiments, MU and BL in 24\%, SAM in 27\% and DO in 32\%, with average
-powers of 58\%, 67\%, 38\% and 61\%. In the dose design CA flagged fewer (16\%,
-against 23\% under AD), with less power (51\% against 63\%). AD was also
-chosen within each design, each size of the single effects and with
-survival as the response. Without the stress addition mechanism, MU and BL
-came within one percentage point of AD and, being more powerful, would
-have been chosen; with counts only, the power of AD fell below 80\% of
-theirs, and they would have been chosen too. Requiring every null model
-to agree (\code{agreement = "robust"} in \code{\link[=compare_null_models]{compare_null_models()}}) flagged under
-3\% false interactions, but only 15\% of the interactions that no mechanism
-explains.
+Two properties of a null model must be kept apart. Its calibration: when
+the data follow it exactly, it should flag interactions at the nominal
+rate. And its mismatch with other mechanisms: when the data follow
+another mechanism without interaction, it detects a deviation that is
+real, but that is not an interaction in the sense of that mechanism.
+With a reference of 100, 80 with each stressor alone and 64 with both,
+MU predicts 64 exactly and AD predicts 60: the deviation of +4 from AD is
+real, although the process is purely multiplicative.
 
-The simulation is installed with the package:
-\code{system.file("simulations", package = "must")} holds the script
-(\code{null_model_robustness.R}), which reruns or extends it, the rates of every
-scenario (\code{null_model_robustness.csv}) and its report
-(\code{null_model_robustness.md}).
+AD became the default in a simulation of must 0.1.0.9000, with a rule
+fixed before the results were seen: among the null models defined in
+two-level factorials and with at least 80\% of the highest average power
+against interactions that no mechanism explains, the one with the fewest
+deviations from data generated by five mechanisms without interaction
+(AD, MU or BL, DO, SAM and CA), each with the same weight. The experiments
+were 2 x 2 factorials and 3 x 3 dose factorials with four units per
+combination, survival out of 20 animals or overdispersed counts, and
+moderate or weak single effects, analysed with a cell-means \code{\link[stats:glm]{stats::glm()}}
+(100 experiments per scenario; p < 0.05 without adjustment). Each null
+model was calibrated (3–5\% under its own mechanism), and none was robust
+to every mechanism: data generated by stress addition deviated
+synergistically from all the others (in 60\% of the experiments under AD,
+76\% under MU and BL and 86\% under DO), and data generated by the others
+antagonistically from stress addition. On average, AD flagged deviations
+in 20\% of the experiments without interaction, MU and BL in 24\%, SAM in
+27\% and DO in 32\%, with average powers of 58\%, 67\%, 38\% and 61\%; in the
+dose design CA flagged fewer (16\%, against 23\% under AD), with less power
+(51\% against 63\%). The equal weights are themselves an assumption: without
+the stress addition mechanism, MU and BL came within one percentage point
+of AD and, being more powerful, would have been chosen, as they would
+with counts only. Requiring every null model to agree (\code{agreement = "robust"} in \code{\link[=compare_null_models]{compare_null_models()}}) flagged deviations in under 3\% of
+the experiments without interaction, but found only 15\% of the
+interactions that no mechanism explains.
+
+A second simulation, of must 0.4.0.9000, repeats the whole analysis (the
+choice of the distribution, the fit, the small-sample correction and the
+inference with the defaults) in 2 x 2 factorials with three or six units
+per combination, for counts, sparse counts, Gamma responses and survival
+(100 experiments per scenario). Under its own mechanism, each null model
+flagged interactions in 0.6–10\% of the experiments, and its intervals
+covered the true interaction in 90–99\% of them: the largest rates were
+those of AD with the continuous responses (9–10\%) and of MU and BL with
+counts and six units (8.5\%). Under the other mechanisms AD again flagged
+the fewest deviations (21\% on average, against 33\% for MU and BL, 39\% for
+SAM and 43\% for DO), and SAM could not be tested in 18–40\% of the
+experiments with counts or continuous responses, where a weak stressor
+alone was often estimated to raise the response. Both simulations are
+installed with the package:
+\code{system.file("simulations", package = "must")} holds their scripts
+(\code{null_model_robustness.R}, \code{workflow_calibration.R}), which rerun or
+extend them, the rates of every scenario (\code{.csv}) and their reports
+(\code{.md}).
 }
 
 \section{Models fitted outside must}{
@@ -663,6 +720,16 @@ than sensitivity (mortality); declare the latter in \code{sensitivity}. AD
 may predict impossible values below zero, in which case a deviation
 from it does not imply a mechanistic interaction (Madge Pimentel et al.
 2025).
+\item The readings of AD, MU and DO as negatively correlated, uncorrelated and
+positively correlated sensitivities hold for binary responses of
+individuals (survival, emigration) and the counts made of them. For
+biomass, growth or respiration, a null model can still be tested, but
+its biological meaning must be argued (Madge Pimentel et al. 2025; see
+\code{\link[=suggest_null_models]{suggest_null_models()}}).
+\item A deviation describes the net outcome at the doses and times tested.
+In a population or a community it can come from direct effects,
+reproduction, predation or competition; attributing it to an
+interaction of the stressors within organisms needs other evidence.
 \item A non-significant interaction is a failure to detect a deviation, not
 evidence of additivity; equivalence needs a \code{margin} (see
 "Equivalence").
@@ -780,6 +847,11 @@ Anscombe, F. J. (1948). The transformation of Poisson, binomial and
 negative-binomial data. \emph{Biometrika}, 35(3–4), 246–254.
 \doi{10.1093/biomet/35.3-4.246}
 
+Burgess, B. J., Jackson, M. C., & Murrell, D. J. (2022). Are experiment
+sample sizes adequate to detect biologically important interactions
+between multiple stressors? \emph{Ecology and Evolution}, 12(9), e9289.
+\doi{10.1002/ece3.9289}
+
 Hauschke, D., Kieser, M., & Hothorn, L. A. (1999). Proof of safety in
 toxicology based on the ratio of two means for normally distributed data.
 \emph{Biometrical Journal}, 41(3), 295–304.
@@ -797,6 +869,11 @@ analysis using R. \emph{PLOS ONE}, 10(12), e0146021.
 Satterthwaite, F. E. (1946). An approximate distribution of estimates of
 variance components. \emph{Biometrics Bulletin}, 2(6), 110–114.
 \doi{10.2307/3002019}
+
+Schäfer, R. B., & Piggott, J. J. (2018). Advancing understanding and
+prediction in multiple stressor research through a mechanistic basis for
+null models. \emph{Global Change Biology}, 24(5), 1817–1826.
+\doi{10.1111/gcb.14073}
 
 Schuirmann, D. J. (1987). A comparison of the two one-sided tests
 procedure and the power approach for assessing the equivalence of average

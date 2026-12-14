@@ -273,6 +273,7 @@ fit_responses <- function(data, responses, design, families = NULL,
   responses <- check_responses(data, responses, design)
   trials <- check_response_map(trials, responses, data, "trials")
   offset <- check_response_map(offset, responses, data, "offset")
+  check_not_internal(c(responses, unname(trials), unname(offset)), "responses, trials and offset")
   both <- intersect(names(trials), names(offset))
   if (length(both) > 0L) {
     abort_input(sprintf(
@@ -312,20 +313,26 @@ fit_responses <- function(data, responses, design, families = NULL,
   run <- function() {
     lapply(responses, function(r) {
       if (!quiet) message("Fitting response: ", r)
-      fit_one_response(
-        frame = frame,
-        response = r,
-        families = families[[r]],
-        response_type = response_types[[r]],
-        trials_col = if (r %in% names(trials)) trials[[r]] else NULL,
-        offset_col = if (r %in% names(offset)) offset[[r]] else NULL,
-        time_structure = time_structure,
-        dispersion = dispersion,
-        random = random_terms,
-        control = control,
-        design = design,
-        residual_checks = residual_checks,
-        n_sim_residuals = as.integer(n_sim_residuals)
+      # A response whose model cannot even be prepared fails alone, with the
+      # reason, and the others are still fitted; bugs (internal errors) stop.
+      tryCatch(
+        fit_one_response(
+          frame = frame,
+          response = r,
+          families = families[[r]],
+          response_type = response_types[[r]],
+          trials_col = if (r %in% names(trials)) trials[[r]] else NULL,
+          offset_col = if (r %in% names(offset)) offset[[r]] else NULL,
+          time_structure = time_structure,
+          dispersion = dispersion,
+          random = random_terms,
+          control = control,
+          design = design,
+          residual_checks = residual_checks,
+          n_sim_residuals = as.integer(n_sim_residuals)
+        ),
+        must_error_internal = function(e) stop(e),
+        error = function(e) failed_response(r, frame, trials, offset, dispersion, e)
       )
     })
   }
@@ -625,7 +632,8 @@ check_response_types <- function(response_types, responses, call = sys.call(-1))
 }
 
 # Data with the internal columns used by the models. Rebuilds the treatment
-# combinations and stops if they differ from those of the design.
+# combinations and stops if they, or the structure of the data (the units,
+# times and groups of each combination), differ from those of the design.
 design_model_frame <- function(data, design, call = sys.call(-1)) {
   spec <- design$spec
   roles <- c(spec$stressors, spec$unit, spec$time, spec$by, spec$groups)
@@ -634,6 +642,17 @@ design_model_frame <- function(data, design, call = sys.call(-1)) {
     if (anyNA(data[[col]])) {
       abort_input(sprintf("Column '%s' has missing values.", col), call = call)
     }
+  }
+  # Designs made before must 0.4.0.9000 (2026-12-11) do not keep the structure.
+  if (!is.null(design$structure) && !setequal(structure_keys(data, spec), design$structure)) {
+    abort_input(
+      paste(
+        "`data` does not have the structure that `design` describes: the units, sampling",
+        "times or groups of some treatment combinations differ. Call describe_design() on",
+        "these data, which also checks the new structure."
+      ),
+      call = call
+    )
   }
   keys <- design_keys(data, spec)
   observed <- unique(paste_key(keys$context, keys$cell))
@@ -892,6 +911,21 @@ boundary_map <- function(d, spec, family, boundary, X) {
        n_fixed = length(hit))
 }
 
+# Fit of a response whose model could not be prepared or fitted (an error
+# other than a bug), in the shape of fit_one_response().
+failed_response <- function(response, frame, trials, offset, dispersion, error) {
+  y <- frame[[response]]
+  kind <- if (response %in% names(trials)) "binomial" else if (response %in% names(offset)) "offset" else "plain"
+  list(
+    response = response, status = "failed",
+    reason = paste("The model could not be prepared:", conditionMessage(error)),
+    model = NULL, model_reml = NULL, family = NA_character_, link = NA_character_,
+    response_type = NA_character_, type_source = NA_character_, kind = kind,
+    dispersion = dispersion, selection = NULL, checks_passed = NA, formula = NA_character_,
+    n_obs = sum(!is.na(y)), n_missing = sum(is.na(y)), grid = NULL
+  )
+}
+
 fit_one_response <- function(frame, response, families, response_type, trials_col,
                              offset_col, time_structure, dispersion, random, design,
                              residual_checks, n_sim_residuals, control = NULL) {
@@ -960,6 +994,13 @@ fit_one_response <- function(frame, response, families, response_type, trials_co
       base$reason <- cell_dispersion_message(few_cells)
       return(base)
     }
+  }
+  if (nlevels(d$.group) < 2L) {
+    base$reason <- paste(
+      "The response has values in a single treatment combination: no contrast between",
+      "combinations can be estimated."
+    )
+    return(base)
   }
   fixed <- fixed_part(has_time && nlevels(d$.time) > 1L, time_structure)
   spec <- list(response = response, kind = kind, fixed = fixed)

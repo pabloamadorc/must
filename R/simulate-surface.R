@@ -883,12 +883,19 @@ print.must_surface_simulation <- function(x, n = 12L, ...) {
 #'   interaction detected at each point, or `"truth"` for the true
 #'   interaction.
 #' @param main Title. Default: the null model, deviation and surface.
+#' @param palette Colours: `NULL` (default) for the option `must.palette`
+#'   (`"must"`, the palette of the package, unless set otherwise), the name
+#'   of a palette of [grDevices::hcl.colors()] such as `"viridis"`, a vector
+#'   of colours or a function of the number of colours (see
+#'   [must_palette()]).
 #' @param ... Not used.
 #'
 #' @return Invisibly, the rows of `x$power` that were drawn.
 #'
 #' @details The thick isoline marks 80% power.
 #'
+#' @seealso [autoplot.must_surface_simulation()] for the same maps with
+#'   ggplot2, in panels.
 #' @examples
 #' \donttest{
 #' jars <- expand.grid(temperature = c(0, 2, 4, 6, 8),
@@ -906,8 +913,10 @@ print.must_surface_simulation <- function(x, n = 12L, ...) {
 #' }
 #' @export
 plot.must_surface_simulation <- function(x, deviation = NULL, null_model = NULL, context = NULL,
-                                         time = NULL, type = "power", main = NULL, ...) {
+                                         time = NULL, type = "power", main = NULL,
+                                         palette = NULL, ...) {
   check_choice(type, c("power", "truth"))
+  palette <- resolve_palette(palette, call = sys.call())
   p <- x$power
   if (is.null(p) || nrow(p) == 0L) {
     abort_input("There is no surface to draw.")
@@ -958,7 +967,7 @@ plot.must_surface_simulation <- function(x, deviation = NULL, null_model = NULL,
     z[g1 == lines[[1L]], ] <- 0
     z[, g2 == lines[[2L]]] <- 0
   }
-  pal <- plot_palette()
+  pal <- plot_palette(palette)
   if (is.null(main)) {
     main <- paste0(null_model_name(null_model), ", deviation ", format_number(deviation),
                    if (length(spec$by) > 0L) paste0(", ", context) else "",
@@ -977,18 +986,22 @@ plot.must_surface_simulation <- function(x, deviation = NULL, null_model = NULL,
                 col.main = pal$ink, fg = pal$soft)
   if (identical(type, "power")) {
     n_col <- 100L
-    cols <- rev(grDevices::hcl.colors(n_col, "Blues 3"))
+    cols <- pal$sequential(n_col)
     breaks <- seq(0, 1, length.out = n_col + 1L)
     z[z < 0] <- 0
   } else {
     top <- max(abs(z), na.rm = TRUE)
     if (!is.finite(top) || top == 0) top <- 1
     n_col <- 101L
-    cols <- rev(grDevices::hcl.colors(n_col, "Blue-Red 3"))
+    cols <- pal$diverging(n_col)
     breaks <- seq(-top, top, length.out = n_col + 1L)
   }
   graphics::image(g1, g2, z, col = cols, breaks = breaks, xlab = s1, ylab = s2, main = main,
                   useRaster = FALSE)
+  if (anyNA(z)) {
+    graphics::image(g1, g2, ifelse(is.na(z), 1, NA), col = pal$na, add = TRUE,
+                    useRaster = FALSE)
+  }
   if (sum(is.finite(z)) > 3L) {
     if (identical(type, "power")) {
       graphics::contour(g1, g2, z, levels = c(0.2, 0.4, 0.6), add = TRUE, col = pal$soft,

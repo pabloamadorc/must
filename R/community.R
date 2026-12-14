@@ -148,6 +148,17 @@
 #' true combined effect less often than they should (82% instead of 95%). The
 #' uncertainty of the dispersion parameters is not propagated.
 #'
+#' **What a deviation means.** A deviation of a community property describes
+#' the net outcome at the doses and times tested. It can come from direct
+#' mortality, reproduction, release from predation or competition among the
+#' taxa: the compositional null models remove the artefacts of adding up
+#' the taxa first (Thompson et al. 2018), but they do not tell these
+#' processes apart, and neither does the correlation of the draws among
+#' taxa, which only represents the uncertainty better. Attributing a
+#' deviation to an interaction of the stressors within organisms needs other
+#' evidence, such as the responses of the taxa ([estimate_interactions()])
+#' or experiments on the processes themselves.
+#'
 #' @return An object of class `must_community`, which inherits from
 #'   `must_interactions`: a list with
 #'   * `estimates`: a data frame with the columns of the estimates of
@@ -155,8 +166,12 @@
 #'     `response`), contrast set, time, null model and component (`single`,
 #'     `expected`, `combined` and `interaction`, estimand `"net"`). For the
 #'     interactions, `observed` and `expected` are the property in the
-#'     combination and the property expected there by the null model; `df`
-#'     is the smallest number of degrees of freedom among the taxa.
+#'     combination and the property expected there by the null model, and
+#'     `relative` (with `relative_lower` and `relative_upper`) repeats the
+#'     interaction, which is already relative to the reference; `df` is the
+#'     smallest number of degrees of freedom among the taxa. Draws that are
+#'     not finite (note `"nonfinite_draws_dropped"`) are left out up to 5%
+#'     of them; with more, the row is `"not_estimable"`.
 #'   * `design`: the design of `fit`.
 #'   * `settings`: the options used, with `taxa`, `families` (family and
 #'     link of each taxon), `inference`, `shrinkage` (the
@@ -258,6 +273,7 @@ estimate_community <- function(fit, taxa = NULL, properties = c("abundance", "ri
   parts <- withr::with_seed(opts$seed, {
     community_sets(info, corr$matrix, fit$design, opts, richness)
   })
+  class_draws <- do.call(rbind, lapply(parts, attr, "class_draws"))
   estimates <- bind_rows_base(parts, template = empty_estimates(fit$design))
   estimates <- adjust_p_values(estimates, p_adjust)
   structure(
@@ -281,7 +297,8 @@ estimate_community <- function(fit, taxa = NULL, properties = c("abundance", "ri
         correlation = corr$matrix, correlation_raw = corr$raw, n_obs = corr$n_obs,
         n_units = corr$n_units, richness = richness,
         failed_responses = data.frame(response = character(), reason = character(),
-                                      stringsAsFactors = FALSE)
+                                      stringsAsFactors = FALSE),
+        class_draws = class_draws
       )
     ),
     class = c("must_community", "must_interactions")
@@ -640,7 +657,10 @@ community_set <- function(s, sc, times, info, root, design, opts, key, richness)
     out[[length(out) + 1L]] <- property_rows(prop, s, in_set, times, layout, sim, point[[prop]],
                                              info, design, opts, dfs, problem, richness, labels)
   }
-  bind_rows_base(out)
+  class_draws <- do.call(rbind, lapply(out, attr, "class_draws"))
+  out <- bind_rows_base(out)
+  attr(out, "class_draws") <- class_draws
+  out
 }
 
 # Statistics of a draw (or of the point estimates) -------------------------------
@@ -828,6 +848,7 @@ property_rows <- function(prop, s, in_set, times, layout, sim, point, info, desi
   df_min <- min(dfs)
   rows <- list()
   per_time <- list()
+  patterns <- list()
   for (t in seq_along(times)) {
     status <- "ok"
     reason <- ""
@@ -876,11 +897,52 @@ property_rows <- function(prop, s, in_set, times, layout, sim, point, info, desi
       }
     }
     per_time[[t]] <- entries
+    patterns[[t]] <- pattern_rows(set_draw_patterns(lapply(opts$null_models, function(nm) {
+      community_components(entries, nm)
+    }), opts$null_models), f, s, times[[t]])
   }
   if (opts$overall && length(times) >= 2L) {
     rows <- c(rows, overall_community(s, f, design, per_time, opts, df_min))
+    # Patterns of the average over times, from the draws averaged time by time.
+    average <- lapply(opts$null_models, function(nm) {
+      comps <- lapply(per_time, community_components, null_model = nm)
+      if (any(vapply(comps, is.null, logical(1)))) {
+        return(NULL)
+      }
+      mean_of <- function(pick) rowMeans(do.call(cbind, lapply(comps, pick)))
+      list(singles = lapply(seq_along(comps[[1L]]$singles), function(j) {
+        mean_of(function(cmp) cmp$singles[[j]])
+      }), combined = mean_of(function(cmp) cmp$combined),
+      interaction = mean_of(function(cmp) cmp$interaction))
+    })
+    patterns[[length(patterns) + 1L]] <- pattern_rows(
+      set_draw_patterns(average, opts$null_models), f, s, "overall"
+    )
   }
-  bind_rows_base(rows)
+  out <- bind_rows_base(rows)
+  attr(out, "class_draws") <- do.call(rbind, patterns)
+  out
+}
+
+# Draws of the single effects, the combined effect and the net interaction of
+# a set at one time under a null model, from the entries of property_rows();
+# NULL when some of them have none (see draw_components()).
+community_components <- function(entries, null_model) {
+  mine <- Filter(function(e) identical(e$null_model, null_model), entries)
+  get <- function(component) {
+    hit <- Filter(function(e) identical(e$sp$component, component), mine)
+    lapply(hit, function(e) {
+      if (identical(e$values$status, "ok") && !is.null(e$values$draws)) e$values$draws else NULL
+    })
+  }
+  singles <- get("single")
+  combined <- get("combined")
+  interaction <- get("interaction")
+  if (length(singles) == 0L || length(combined) != 1L || length(interaction) != 1L ||
+      any(vapply(c(singles, combined, interaction), is.null, logical(1)))) {
+    return(NULL)
+  }
+  list(singles = singles, combined = combined[[1L]], interaction = interaction[[1L]])
 }
 
 community_specs <- function(m, in_set) {
@@ -933,26 +995,37 @@ community_values <- function(sp, null_model, point, draws_t, draws_n, level, df,
 }
 
 # Summary of the draws of a row; draws that are not finite (a reference
-# without any taxon in some draw) are left out and noted.
+# without any taxon in some draw) are left out and noted, up to 5% of them
+# (rs_max_lost, as for resamples); with more, the row is not estimable. The
+# Monte Carlo error counts the draws used.
 community_summary <- function(estimate, draws, normal, sp, level, df, n_sim,
                               inference = "simulation", observed = NA_real_,
                               expected = NA_real_) {
   ok <- is.finite(draws)
   note <- ""
-  if (!all(ok)) {
+  lost <- sum(!ok)
+  if (lost > 0L) {
     note <- "nonfinite_draws_dropped"
   }
-  if (sum(ok) < 2L) {
-    return(empty_values("not_estimable", "The simulated values of this quantity are not finite.",
-                        level, inference))
+  if (lost > rs_max_lost * length(draws) || sum(ok) < 2L) {
+    return(empty_values("not_estimable", sprintf(
+      paste("The simulated values of this quantity are not finite in %d of %d draws",
+            "(at most %s%% may be left out)."),
+      lost, length(draws), format(100 * rs_max_lost)
+    ), level, inference))
   }
   s <- summarise_draws(draws[ok], level)
   p <- if (identical(sp$component, "expected")) NA_real_ else s$p_value
+  # The interaction is already relative to the reference: (observed -
+  # expected) / reference, the relative deviation of estimate_interactions().
+  interaction <- identical(sp$component, "interaction")
   list(
     estimate = estimate, se = stats::sd(normal[is.finite(normal)]), lower = s$lower,
     upper = s$upper, level = level, df = df, p_value = p,
-    mc_se = mc_error(p, n_sim), observed = observed, expected = expected,
-    relative = NA_real_, relative_lower = NA_real_, relative_upper = NA_real_,
+    mc_se = mc_error(p, sum(ok)), observed = observed, expected = expected,
+    relative = if (interaction) estimate else NA_real_,
+    relative_lower = if (interaction) s$lower else NA_real_,
+    relative_upper = if (interaction) s$upper else NA_real_,
     p_equivalence = NA_real_, rescaled = NA_real_, rescaled_class = NA_character_,
     inference = inference, status = "ok", reason = "", note = note,
     draws = draws, normal_draws = normal
@@ -1070,6 +1143,7 @@ print.must_community <- function(x, n = 12L, ...) {
     cat(sprintf("Interactions (%d rows%s):\n", nrow(show),
                 if (nrow(show) > n) sprintf(", first %d shown", n) else ""))
     print(utils::head(show, n), row.names = FALSE)
+    print_net_deviations(x, n, label = "property")
   }
   if (nzchar(x$diagnostics$richness) && "richness" %in% s$properties) {
     cat("Richness not defined: ", x$diagnostics$richness, "\n", sep = "")

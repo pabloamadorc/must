@@ -556,38 +556,70 @@ rs_test <- function(Y, effort, layout, unit, fams, null_model, n_boot) {
     boot_y[[j]] <- matrix(q[match(key, key[first])], nrow = n, ncol = n_units)
     null[[j]] <- fit0
   }
-  boot <- matrix(0, n_boot, k)
-  failed <- 0L
+  # A resample counts only if every column was fitted: its statistic is then
+  # finite. Failed fits are not statistics of zero, which would count as
+  # resamples that did not reach the observed statistic.
+  boot <- matrix(NA_real_, n_boot, k)
+  failures <- character()
   for (b in seq_len(n_boot)) {
     drawn <- sample.int(n_units, n_units, replace = TRUE)[as.integer(unit)]
     for (j in seq_len(k)) {
       y <- boot_y[[j]][cbind(seq_len(n), drawn)]
       if (!any(y != 0)) {
+        # Only zeros: both models fit them exactly.
+        boot[b, j] <- 0
         next
       }
       fam <- fams[[j]]
-      fit0 <- tryCatch(
-        suppressWarnings(rs_null(y, E[, j], layout, fam, null_model, start = null[[j]]$start)),
-        error = function(e) NULL
-      )
-      if (is.null(fit0)) {
-        failed <- failed + 1L
+      value <- tryCatch({
+        fit0 <- suppressWarnings(rs_null(y, E[, j], layout, fam, null_model,
+                                         start = null[[j]]$start))
+        if (isFALSE(fit0$converged)) stop("the null model did not converge", call. = FALSE)
+        full <- rs_full(y, E[, j], layout$group, fam)
+        rs_statistic(fit0$deviance, full$deviance, df0, fam)
+      }, error = function(e) structure(NA_real_, reason = conditionMessage(e)))
+      if (!is.finite(value)) {
+        failures <- c(failures, if (is.null(attr(value, "reason"))) {
+          "the statistic is not finite"
+        } else {
+          attr(value, "reason")
+        })
         next
       }
-      full <- rs_full(y, E[, j], layout$group, fam)
-      boot[b, j] <- rs_statistic(fit0$deviance, full$deviance, df0, fam)
+      boot[b, j] <- value
     }
   }
-  if (failed > 0L) {
-    warnings <- c(warnings, sprintf("%d null models of resamples could not be fitted.", failed))
+  valid <- stats::complete.cases(boot)
+  n_valid <- sum(valid)
+  problem <- ""
+  if (n_valid < n_boot) {
+    warnings <- c(warnings, sprintf(
+      "%d of %d resamples could not be fitted (%s) and were left out.", n_boot - n_valid,
+      n_boot, format_items(unique(failures), max = 2L)
+    ))
+    if (n_boot - n_valid > rs_max_lost * n_boot) {
+      problem <- sprintf(
+        paste("only %d of %d resamples could be fitted (%s); at most %s%% may be lost for",
+              "the test to describe the resampling distribution."),
+        n_valid, n_boot, format_items(unique(failures), max = 2L), format(100 * rs_max_lost)
+      )
+    }
   }
   total <- sum(statistic)
+  observed <- stats::setNames(statistic, colnames(Y))
+  kept <- boot[valid, , drop = FALSE]
+  enough <- !nzchar(problem)
   list(statistic = total, df = layout$n_times,
-       p_value = (1 + sum(rowSums(boot) >= total - 1e-8)) / (n_boot + 1),
-       taxa_statistic = stats::setNames(statistic, colnames(Y)),
-       taxa_p = step_down_p(stats::setNames(statistic, colnames(Y)), boot), rate = rate,
-       warnings = unique(warnings))
+       p_value = if (enough) (1 + sum(rowSums(kept) >= total - 1e-8)) / (n_valid + 1) else NA_real_,
+       taxa_statistic = observed,
+       taxa_p = if (enough) step_down_p(observed, kept) else observed * NA_real_,
+       rate = rate, n_boot_valid = n_valid, n_boot_failed = n_boot - n_valid,
+       problem = problem, warnings = unique(warnings))
 }
+
+# Share of resamples (or simulation draws) that may be lost before a test or
+# an interval no longer describes the distribution it was asked for.
+rs_max_lost <- 0.05
 
 # Step-down adjusted p-values of the columns (free step-down resampling, as
 # mvabund's p.uni = "adjusted"): successive maxima of the resampled

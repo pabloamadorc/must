@@ -1003,6 +1003,13 @@ sim_check_effects <- function(effects, spec, truth, places, data, call = sys.cal
       "the effects of the stressors alone must not raise the response (all at most 1)."
     ), call = call)
   }
+  if (identical(truth, "SAM") && any(unlist(W, use.names = FALSE) > 1)) {
+    abort_input(paste(
+      "Under `truth = \"SAM\"` each stressor exerts a general stress that reduces the",
+      "response (Liess et al. 2016): the effects of the stressors alone must not raise it",
+      "(all at most 1)."
+    ), call = call)
+  }
   list(W = W, funs = funs, is_function = is_function, given = effects, applied = applied)
 }
 
@@ -1607,13 +1614,19 @@ sim_true_interaction <- function(nm, sp, m, M, s, comb, effects, spec, sam_shape
     if (abs(value) < 1e-9) value <- 0
     return(c(estimate = value, relative = value))
   }
-  if (any(M <= 0) && nm %in% c("MU", "BL", "SAM")) {
+  use <- if (identical(nm, "DO")) 1:4 else which(sp$weights != 0)
+  # The domain of each null model: MU takes the logarithm of every mean it
+  # uses; BL and SAM divide by the reference only, so a combination with mean
+  # zero (what SAM predicts for strong effects) has a true interaction.
+  if (identical(nm, "MU") && any(M[, use] <= 0)) {
+    return(none)
+  }
+  if (nm %in% c("BL", "SAM") && any(M[, 1L] <= 0)) {
     return(none)
   }
   if (identical(nm, "SAM")) {
     sp$shape <- sam_shape
   }
-  use <- if (identical(nm, "DO")) 1:4 else which(sp$weights != 0)
   fun <- contrast_function(nm, sp, m, use)
   D <- M[, use, drop = FALSE]
   estimate <- unname(fun(D))
@@ -1627,19 +1640,24 @@ sim_true_interaction <- function(nm, sp, m, M, s, comb, effects, spec, sam_shape
 
 # Simulation ------------------------------------------------------------------------
 
-# Prefix of the response columns, not used by any column of the data.
+# Prefix of the response columns, not used by any column of the data (and
+# without a leading dot, which marks the internal columns).
 sim_response_prefix <- function(columns) {
   prefix <- "sim_"
+  k <- 1L
   while (any(startsWith(columns, prefix))) {
-    prefix <- paste0(".", prefix)
+    k <- k + 1L
+    prefix <- sprintf("sim%d_", k)
   }
   prefix
 }
 
 sim_trials_column <- function(columns, prefix) {
   name <- paste0(prefix, "trials")
+  k <- 1L
   while (name %in% columns) {
-    name <- paste0(".", name)
+    k <- k + 1L
+    name <- sprintf("%strials%d", prefix, k)
   }
   name
 }
@@ -2144,6 +2162,11 @@ print.must_simulation <- function(x, n = 12L, ...) {
 #' @param estimand `"net"` (default) or `"pure"`.
 #' @param null_model Null models to draw. Default: all those analysed.
 #' @param main Title. Default: the levels of the set.
+#' @param palette Colours: `NULL` (default) for the option `must.palette`
+#'   (`"must"`, the palette of the package, unless set otherwise), the name
+#'   of a palette of [grDevices::hcl.colors()] such as `"viridis"`, a vector
+#'   of colours or a function of the number of colours (see
+#'   [must_palette()]).
 #' @param ... Not used.
 #'
 #' @return Invisibly, the rows of `x$results` that were drawn.
@@ -2152,6 +2175,8 @@ print.must_simulation <- function(x, n = 12L, ...) {
 #'   open points type I errors; bars span two Monte Carlo standard errors on
 #'   each side, and the dashed line marks `alpha`.
 #'
+#' @seealso [autoplot.must_simulation()] for the same plot with ggplot2, in
+#'   panels.
 #' @examples
 #' jars <- expand.grid(salinity = c("ambient", "high"), warming = c("no", "yes"),
 #'                     replicate = 1:4, stringsAsFactors = FALSE)
@@ -2165,7 +2190,9 @@ print.must_simulation <- function(x, n = 12L, ...) {
 #' plot(sim)
 #' @export
 plot.must_simulation <- function(x, set_id = NULL, context = NULL, time = NULL,
-                                 estimand = "net", null_model = NULL, main = NULL, ...) {
+                                 estimand = "net", null_model = NULL, main = NULL,
+                                 palette = NULL, ...) {
+  palette <- resolve_palette(palette, call = sys.call())
   res <- x$results
   if (nrow(res) == 0L) {
     abort_input("There are no rates to plot: no interaction could be estimated.")
@@ -2202,7 +2229,7 @@ plot.must_simulation <- function(x, set_id = NULL, context = NULL, time = NULL,
     models <- null_model
   }
   res <- res[res$null_model %in% models, , drop = FALSE]
-  pal <- plot_palette()
+  pal <- plot_palette(palette)
   dev <- sort(unique(res$deviation))
   xlim <- if (length(dev) > 1L) grDevices::extendrange(dev, f = 0.06) else dev + c(-0.1, 0.1)
   offsets <- if (length(models) > 1L) {
@@ -2231,7 +2258,7 @@ plot.must_simulation <- function(x, set_id = NULL, context = NULL, time = NULL,
                  ylab = "Share of experiments with a detected interaction", las = 1,
                  col.axis = pal$ink, col.lab = pal$ink)
   graphics::title(main = main, line = 2.6, col.main = pal$ink)
-  graphics::abline(h = x$settings$alpha, lty = 2, col = pal$soft)
+  graphics::abline(h = x$settings$alpha, lty = 2, col = pal$reference)
   graphics::abline(v = 0, col = pal$faint, lwd = 0.8)
   for (j in seq_along(models)) {
     r <- res[res$null_model == models[[j]], , drop = FALSE]

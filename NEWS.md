@@ -1,5 +1,96 @@
 # must (development version)
 
+* The package is now titled *Multiple Stressor Testing in R*, which its name
+  abbreviates (*MUltiple Stressor Testing*).
+
+* `classify_interactions()` reports each class with what it rests on:
+  `class_support`, the share of the simulation draws that give the same
+  class when every effect keeps its significance but takes the sign of its
+  draw (the stability of the labels of Piggott et al. 2015, which compare
+  point estimates); the relative deviation of the net interaction with its
+  interval (`relative`, `relative_lower`, `relative_upper`); and a
+  `conclusion`: with an equivalence margin, the verdict, and without one,
+  a deviation whose relevance was not assessed or an inconclusive result,
+  since a deviation that is not detected is not evidence of additivity
+  (Burgess et al. 2022). `estimate_interactions()` and
+  `estimate_community()` keep the joint signs of the draws for this in
+  `diagnostics$class_draws`. `print()` now lists every net deviation with
+  its class, support, magnitude and conclusion, `summary()` the largest
+  detected ones (in `$deviations`), and `report_interactions()` describes
+  them in the methods, with the adaptations of the classes to null models
+  other than simple addition.
+
+* The documentation separates the calibration of a null model (its type I
+  error when the data follow it) from its mismatch with other mechanisms
+  without interaction, presents simple addition as the default reference
+  rather than as the null model that suits any experiment, states what the
+  correlation of sensitivities means for continuous responses (Madge
+  Pimentel et al. 2025), and recommends sensitivity analyses for the stress
+  addition model (`sam_shape`, fitted by Liess et al. 2016 to 23 pairs of
+  studies) and the curves of concentration addition.
+
+* A new simulation, `workflow_calibration.R` in
+  `system.file("simulations", package = "must")`, repeats the whole
+  analysis (the choice of the distribution, the fit, the small-sample
+  correction and the inference) over counts, sparse counts, continuous
+  responses and survival in 2 x 2 factorials with three or six units per
+  combination; its results are installed with it. Under its own mechanism
+  each null model rejected in 0.6–10% of the experiments at the 5% level,
+  with intervals covering the true interaction in 90–99%: at most 6% for
+  dominance, stress addition and survival, but 9–10% for simple addition
+  with continuous responses and 6.5–8.5% for simple addition, the
+  multiplicative model and Bliss independence with counts and six units.
+  Off their own mechanism, simple addition flagged the fewest deviations
+  (21%, against 33–43% for the others). Stress addition could not be tested
+  in 18–40% of the experiments with counts or continuous responses.
+
+* Resamples that cannot be fitted are left out of the resampling tests
+  instead of counting as resamples below the observed statistic; with more
+  than 5% of them lost, the test gives no p-value. The same limit applies to
+  community draws that are not finite, and the Monte Carlo errors count the
+  resamples and draws actually used.
+
+* Stress addition is no longer applied where a stressor alone raises the
+  response on a surface (`estimate_surfaces()`), and the simulated truths of
+  `simulate_design()` respect the domain of each null model; `truth = "SAM"`
+  needs stressors that reduce the response.
+
+* Names that start with a dot, names of output columns and repeated column
+  names are rejected in the data and the roles of the design, and a design
+  is checked against the structure of the data it is used with (units,
+  times and groups of each treatment combination).
+
+* Models fitted outside must match numeric doses exactly before any
+  tolerance; a response observed in a single treatment combination fails
+  alone in `fit_responses()`; the boundary probabilities of the negative
+  binomial reach their Poisson limit; a quasi family given alone to
+  `fit_surfaces()` is used without AIC; `suggest_null_models()` counts the
+  sets that concentration addition estimates from curves; and the
+  interactions of `estimate_community()` carry their relative deviations,
+  which `plot(type = "models")` needs.
+
+* New `autoplot()` methods draw the plots of estimated interactions,
+  surfaces and simulations with ggplot2 (in Suggests, version 3.5.0 or
+  later), as objects that can be modified, combined and saved. Several
+  responses, sets, sampling times, `by` groups, null models or simulated
+  deviations become panels of one figure (`facet_wrap()`), so that one
+  figure can show a whole experiment; responses keep their own axes, since
+  their units differ. The new `theme_must()` is their theme:
+  `theme_classic()` with each panel boxed by axes on its four sides, strips
+  in light grey with a black border, and the legends at the bottom.
+
+* The plots have a palette of their own, from six tones (blue, teal, mint,
+  sand, orange and brick red) in a categorical, a metric (mint and sand
+  darkened to show on white), a diverging and a sequential version, which
+  `must_palette()` returns for use in other figures. The null models, the
+  stressors alone, the interactions and the classes keep their colours in
+  every plot; interactions over a surface follow the diverging ramp (brick
+  red for negative values, blue for positive ones) and power the
+  sequential one. Every `plot()` and `autoplot()` method gains `palette`,
+  which also takes a palette of `grDevices::hcl.colors()` (such as
+  `"viridis"`), a vector of colours or a function, and the option
+  `must.palette` sets it for a whole session.
+
 * New `fit_surfaces()` and `estimate_surfaces()` analyse two stressors applied
   along gradients (many levels, few or no replicates per combination). Each
   response gets a generalised additive model fitted with mgcv, a smooth of

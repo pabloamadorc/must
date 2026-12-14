@@ -21,10 +21,17 @@ time and null model: \code{response}, \code{context} and the \code{by} columns,
 code of every single effect, \code{"salinity +; warming 0"}),
 \code{code_combined}, \code{code_interaction} (\code{"+"}, \code{"-"}, \code{"0"}, or \code{"++"} /
 \code{"--"} for the strong cases defined by Piggott et al.), \code{pattern},
-\code{class} (\code{"AD"}, \code{"+S"}, \code{"-S"}, \code{"+A"}, \code{"-A"}), \code{meaning},
+\code{class} (\code{"AD"}, \code{"+S"}, \code{"-S"}, \code{"+A"}, \code{"-A"}), \code{class_support}
+(the share of the simulation draws that give the same class, see
+Details; \code{NA} for class AD, for rows not classified, with
+\code{inference = "delta"} and for objects made by earlier versions of
+must), \code{meaning}, \code{relative}, \code{relative_lower} and \code{relative_upper}
+(the magnitude of the net deviation, (observed - expected) /
+reference, and its interval, from \code{\link[=estimate_interactions]{estimate_interactions()}}),
 \code{verdict} (with an equivalence \code{margin} in \code{\link[=estimate_interactions]{estimate_interactions()}}:
 \code{"deviation"}, \code{"negligible"}, \code{"equivalent"} or \code{"inconclusive"}; \code{NA}
-otherwise), \code{borderline} (some adjusted p-value used is within two Monte
+otherwise), \code{conclusion} (see Details), \code{borderline} (some adjusted
+p-value used is within two Monte
 Carlo standard errors of \code{alpha}, so that another seed could change the
 class), \code{shared} (the set shares cells with other sets), \code{confounded}
 (the set is confounded with differences among groups of units, see
@@ -58,11 +65,36 @@ null model. Table 1 then reduces to:\tabular{lll}{
 }
 
 
-Under MU, BL, SAM and CA, +S and -S mean "more positive" or "more
-negative" than the expectation of that null model, not than the sum of
-the single effects. The BL, SAM and CA classes are computed from the
+Piggott et al. (2015) defined these classes for two stressors under the
+additive null model. They considered the approach adaptable to the
+multiplicative model, but advised against calling those deviations
+synergisms or antagonisms. Their use with the other null models is
+therefore an adaptation of this package, in line with Madge Pimentel et
+al. (2025), who define synergism and antagonism relative to the
+prediction of the null model tested: under MU, BL, SAM and CA, +S and -S
+mean "more positive" or "more negative" than the expectation of that null
+model, not than the sum of the single effects. Report them as such
+("more negative than multiplicative"), not as synergism or antagonism in
+the additive sense. The BL, SAM and CA classes are computed from the
 relative effects (\code{w - 1}) and the interaction of each model; the
 descriptive \code{rescaled_class} of \code{\link[=estimate_interactions]{estimate_interactions()}} is not used.
+
+\strong{Stability of the class.} The class rests on point estimates: the sign
+of each significant effect and, for the strong cases, the comparison of
+the combined effect with the single effects. \code{class_support} is the share
+of the simulation draws of \code{\link[=estimate_interactions]{estimate_interactions()}} in which the class is
+the same when, in each draw, every effect keeps its significance at
+\code{alpha} but takes the sign of its draw, and the strong cases compare the
+drawn values (averaged over times for the overall rows). A support near 1
+means that the class does not hinge on these comparisons; a support near
+0.5 means that a neighbouring class (+S or -A, -S or +A) fits the data
+about as well. It is not the probability that the class is true, and it
+leaves out the uncertainty of the significance codes, which \code{borderline}
+flags. Report the class with the magnitude of the deviation and its
+interval (\code{relative}, \code{relative_lower}, \code{relative_upper} in
+\code{\link[=estimate_interactions]{estimate_interactions()}}), which \code{print()} and \code{\link[=report_interactions]{report_interactions()}}
+show next to it: two interactions of the same class can differ by an
+order of magnitude.
 
 \strong{Three or more stressors.} The net deviation of a set of k stressors is
 the combined effect minus the sum of the k single effects (AD, or the
@@ -81,6 +113,17 @@ supports additivity (see "Equivalence" in \code{\link[=estimate_interactions]{es
 Combinations with only zeros have no test of equivalence, so their
 verdict is \code{"deviation"} or \code{"inconclusive"}. DO interactions get a verdict
 too, although they have no class.
+
+\strong{Conclusion.} \code{conclusion} states what each tested net interaction
+supports, next to its class and magnitude. With a \code{margin}, it is the
+verdict (\code{"deviation"}, \code{"negligible deviation"}, \code{"equivalent"} or
+\code{"inconclusive"}). Without one, a detected deviation is \code{"deviation (relevance not assessed)"}, because nothing says whether its size
+matters, and an interaction without a detected deviation is
+\code{"inconclusive"}: with the few replicates of most experiments only large
+deviations are detected (Burgess et al. 2022), so the absence of a
+detected deviation does not show that the stressors combine as the null
+model predicts. Declare the smallest deviation that matters as \code{margin}
+in \code{\link[=estimate_interactions]{estimate_interactions()}} to tell these cases apart.
 
 \strong{Combinations with only zeros} (\code{status = "boundary"} in
 \code{\link[=estimate_interactions]{estimate_interactions()}}) are classified from the sign of their
@@ -122,6 +165,17 @@ est <- estimate_interactions(fits, n_sim = 2000, seed = 1)
 classify_interactions(est)
 }
 \references{
+Burgess, B. J., Jackson, M. C., & Murrell, D. J. (2022). Are experiment
+sample sizes adequate to detect biologically important interactions
+between multiple stressors? \emph{Ecology and Evolution}, 12(9), e9289.
+\doi{10.1002/ece3.9289}
+
+Madge Pimentel, I., Albini, D., Beermann, A. J., Leese, F., Macaulay, S.
+J., Matthaei, C. D., Orr, J. A., Piggott, J. J., & Schäfer, R. B. (2025).
+Hypothesis-driven research on multiple stressors: An analytical framework
+for stressor interactions. \emph{Ecology and Evolution}, 15, e71959.
+\doi{10.1002/ece3.71959}
+
 Piggott, J. J., Townsend, C. R., & Matthaei, C. D. (2015).
 Reconceptualizing synergism and antagonism among multiple stressors.
 \emph{Ecology and Evolution}, 5(7), 1538–1547. \doi{10.1002/ece3.1465}

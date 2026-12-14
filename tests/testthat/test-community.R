@@ -371,3 +371,23 @@ test_that("estimate_community() checks its input", {
   expect_error(estimate_community(broken, taxa = c("sp1", "sp2")), "same treatment",
                class = "must_error_input")
 })
+
+test_that("community classes come with their support, magnitude and conclusion", {
+  fit <- community_fit()
+  cm <- estimate_community(fit, taxa = c("sp1", "sp2", "sp4"), properties = "abundance",
+                           null_models = c("AD_taxa", "AD"), n_sim = 500, seed = 2)
+  draws <- cm$diagnostics$class_draws
+  expect_true(all(c("response", "time", "set_id", "null_model", "pattern", "n") %in%
+                    names(draws)))
+  expect_true("overall" %in% draws$time)
+  totals <- tapply(draws$n, paste(draws$time, draws$null_model), sum)
+  expect_true(all(totals <= 500 & totals >= 475))
+  cls <- classify_interactions(cm)
+  classified <- cls[cls$status == "ok" & cls$class != "AD", ]
+  expect_true(all(classified$class_support > 0 & classified$class_support <= 1))
+  expect_true(all(is.na(cls$class_support[cls$class %in% "AD"])))
+  net <- cm$estimates[cm$estimates$component == "interaction", ]
+  key <- function(x) paste(x$time, x$null_model)
+  expect_equal(cls$relative, net$estimate[match(key(cls), key(net))])
+  expect_output(print(cm), "Net deviations")
+})

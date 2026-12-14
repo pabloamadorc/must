@@ -12,6 +12,7 @@
   estimand = "net",
   null_model = NULL,
   main = NULL,
+  palette = NULL,
   ...
 )
 }
@@ -33,6 +34,12 @@ the set has it, otherwise its first time.}
 \item{null_model}{Null models to draw. Default: all those analysed.}
 
 \item{main}{Title. Default: the levels of the set.}
+
+\item{palette}{Colours: \code{NULL} (default) for the option \code{must.palette}
+(\code{"must"}, the palette of the package, unless set otherwise), the name
+of a palette of \code{\link[grDevices:palettes]{grDevices::hcl.colors()}} such as \code{"viridis"}, a vector
+of colours or a function of the number of colours (see
+\code{\link[=must_palette]{must_palette()}}).}
 
 \item{...}{Not used.}
 }
@@ -62,4 +69,8 @@ sim <- simulate_design(jars, design, control_mean = 10,
   families = list(gaussian = stats::gaussian()), n_experiments = 4,
   seed = 1, quiet = TRUE)
 plot(sim)
+}
+\seealso{
+\code{\link[=autoplot.must_simulation]{autoplot.must_simulation()}} for the same plot with ggplot2, in
+panels.
 }

@@ -29,13 +29,16 @@ gauss_hermite <- function(n) {
 }
 
 # Probability that one observation is at the boundary given its mean `m`
-# (count families: mean count; binomial families: probability).
+# (count families: mean count; binomial families: probability). The negative
+# binomial zeros are computed on the log scale with log1p(), which keeps their
+# limit near the Poisson (dispersion near 0 for NB1, size near infinity for
+# NB2), where the base of the power rounds to 1.
 prob_boundary_obs <- function(family, m, n, disp, power, type) {
   switch(
     family,
     poisson = exp(-m),
-    nbinom1 = (1 + disp)^(-m / disp),
-    nbinom2 = (disp / (disp + m))^disp,
+    nbinom1 = nb_zero_probability(m, disp, "nbinom1"),
+    nbinom2 = nb_zero_probability(m, disp, "nbinom2"),
     tweedie = exp(-m^(2 - power) / (disp * (2 - power))),
     binomial = if (identical(type, "zero")) (1 - m)^n else m^n,
     betabinomial = {
@@ -49,6 +52,21 @@ prob_boundary_obs <- function(family, m, n, disp, power, type) {
     },
     abort_internal(sprintf("no boundary probability for family '%s'.", family))
   )
+}
+
+# Probability of a zero of the negative binomial with mean `m`: NB1 with
+# dispersion `disp` (variance m (1 + disp)), NB2 with size `disp`.
+nb_zero_probability <- function(m, disp, family) {
+  k <- rep_len(disp, length(m))
+  if (identical(family, "nbinom1")) {
+    rate <- log1p(k) / k
+    rate[!(k > 0)] <- 1
+    return(exp(-m * rate))
+  }
+  x <- k * log1p(m / k)
+  poisson <- !is.finite(k)
+  x[poisson] <- m[poisson]
+  exp(-x)
 }
 
 # Groups of observations linked by a random-effect level: observations that
@@ -154,8 +172,14 @@ boundary_parameters <- function(model, rows) {
   # Grouping factors of the random terms; a factor used twice gets a suffix
   # (".unit.1").
   factors <- if (is.null(vc)) character() else unique(sub("\\.[0-9]+$", "", names(vc)))
+  # The shared intercept is exact for one grouping factor with a random
+  # intercept, and a conservative approximation for several factors, random
+  # slopes or correlated times.
+  approximate <- length(factors) > 1L || (!is.null(vc) && any(vapply(vc, function(v) {
+    length(attr(v, "stddev")) > 1L
+  }, logical(1))))
   list(family = family, link = stats::family(model)$link, disp = disp, power = power,
-       sd_re = sd_re, factors = factors)
+       sd_re = sd_re, factors = factors, approximate = approximate)
 }
 
 # Expected mean of the cell tested in a contrast under each null model, from

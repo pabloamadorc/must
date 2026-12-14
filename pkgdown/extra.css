@@ -4,3 +4,8 @@ main li {
   text-align: justify;
   hyphens: auto;
 }
+
+/* A larger logo on the home page. */
+.template-home img.logo {
+  width: 160px;
+}

@@ -579,6 +579,16 @@ community_test_one <- function(d, taxa, s, in_set, time_value, design, opts, all
       r$reason <- fitted$error
       return(list(test = r, taxa = NULL, excluded = excluded))
     }
+    if (!is.finite(fitted$p_value)) {
+      why <- if (is.null(fitted$problem) || !nzchar(fitted$problem)) {
+        "the test returned no p-value."
+      } else {
+        fitted$problem
+      }
+      r$reason <- sprintf("Not tested: %s", why)
+      r$note <- paste(unique(fitted$warnings), collapse = "; ")
+      return(list(test = r, taxa = NULL, excluded = excluded))
+    }
     r$n_taxa <- ncol(Y)
     r$statistic <- fitted$statistic
     r$df <- fitted$df

@@ -189,7 +189,21 @@
 #' guidelines were written for individuals and populations, and Schäfer and
 #' Piggott (2018) point instead to the compositional null model of Thompson
 #' et al. (2018), which predicts the community response from the null models
-#' of each taxon (not implemented in must).
+#' of each taxon ([estimate_community()]).
+#'
+#' **What the correlation of sensitivities means.** The correlation of the
+#' sensitivities ties AD, MU and DO to the individuals that each stressor
+#' removes: it describes binary responses of individuals (surviving or dying,
+#' staying or leaving) and the counts and proportions made of them (Madge
+#' Pimentel et al. 2025). For continuous responses such as biomass, growth
+#' or respiration it is not evident how the stressors combine within each
+#' individual, and the null models do not imply these correlations for
+#' nonlethal effects (Schäfer & Piggott 2018). There, `correlation`, and the
+#' null model it leads to, state an assumption about how the effects
+#' combine rather than a property of the organisms: MU fitted to biomass
+#' tests a multiplicative expectation, not that the sensitivities are
+#' uncorrelated. State the biological hypothesis behind each null model next
+#' to the contrast it defines.
 #'
 #' @return An object of class `must_null_models`, a list with:
 #' * `null_models`: the codes of the null models kept, for
@@ -1294,21 +1308,36 @@ design_check <- function(design) {
     return(out)
   }
   sets <- design$sets[design$sets$net_identifiable, , drop = FALSE]
-  if (nrow(sets) == 0L) {
+  # Sets without each stressor alone at its level in the combination are
+  # estimated from the dose-response curves of the stressors alone: under
+  # concentration addition (and Bliss independence from curves) only.
+  curve_sets <- design$sets[!design$sets$net_identifiable &
+                              design$sets$curve_identifiable %in% TRUE, , drop = FALSE]
+  if (nrow(sets) == 0L && nrow(curve_sets) == 0L) {
     out$design <- "no"
     out$design_note <- "The design identifies no contrast set."
     return(out)
   }
   some <- function(ok) if (all(ok)) "yes" else if (any(ok)) "some sets" else "no"
-  out$design[codes %in% c("AD", "MU", "SAM")] <- "yes"
-  two <- sets$order == 2L
-  out$design[codes == "DO"] <- some(two)
-  if (!all(two)) {
-    out$design_note[codes == "DO"] <- paste(
-      "Dominance is defined for two stressors only: sets of three or more",
-      "stressors are not estimated."
+  if (nrow(sets) == 0L) {
+    out$design[codes != "CA"] <- "no"
+    out$design_note[codes != "CA"] <- paste(
+      "The design has no set with each stressor alone at its level in the combination:",
+      "its sets can only be estimated from the dose-response curves of the stressors",
+      "alone, under concentration addition."
     )
+  } else {
+    out$design[codes %in% c("AD", "MU", "SAM")] <- "yes"
+    two <- sets$order == 2L
+    out$design[codes == "DO"] <- some(two)
+    if (!all(two)) {
+      out$design_note[codes == "DO"] <- paste(
+        "Dominance is defined for two stressors only: sets of three or more",
+        "stressors are not estimated."
+      )
+    }
   }
+  sets <- rbind(sets, curve_sets)
   ca <- lapply(seq_len(nrow(sets)), function(i) ca_design_check(design, sets[i, , drop = FALSE]))
   ok <- vapply(ca, `[[`, logical(1), "ok")
   out$design[codes == "CA"] <- some(ok)

@@ -57,6 +57,13 @@ check_data_frame <- function(x, arg = arg_name(substitute(x)), allow_empty = TRU
   if (!allow_empty && nrow(x) == 0L) {
     abort_input(sprintf("`%s` has no rows.", arg), call = call)
   }
+  repeated <- unique(names(x)[duplicated(names(x))])
+  if (length(repeated) > 0L) {
+    abort_input(sprintf(
+      "`%s` has several columns named %s: give each column its own name.",
+      arg, format_items(quote_items(repeated), max = Inf)
+    ), call = call)
+  }
   invisible(x)
 }
 

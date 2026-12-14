@@ -276,7 +276,10 @@ test_that("interactions estimated by earlier versions of must are still reported
   r <- report_interactions(est)
   text <- methods_text(r)
   expect_match(text, "The analysis was run with the R package must (", fixed = TRUE)
-  expect_match(text, "Poisson (log link) for count", fixed = TRUE)
+  # The family that the automatic selection chose (Poisson or the negative
+  # binomial, depending on the versions of glmmTMB), from the settings.
+  chosen <- settings_family_label(est$settings$families[["count"]])
+  expect_match(text, paste(chosen, "for count"), fixed = TRUE)
   expect_identical(decision(r, "seed", "source"), "recorded")
   expect_false("fit_responses()" %in% r$decisions$step)
 })

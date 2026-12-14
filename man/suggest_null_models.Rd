@@ -259,7 +259,21 @@ increase when others are harmed, through interactions among them; the
 guidelines were written for individuals and populations, and Schäfer and
 Piggott (2018) point instead to the compositional null model of Thompson
 et al. (2018), which predicts the community response from the null models
-of each taxon (not implemented in must).
+of each taxon (\code{\link[=estimate_community]{estimate_community()}}).
+
+\strong{What the correlation of sensitivities means.} The correlation of the
+sensitivities ties AD, MU and DO to the individuals that each stressor
+removes: it describes binary responses of individuals (surviving or dying,
+staying or leaving) and the counts and proportions made of them (Madge
+Pimentel et al. 2025). For continuous responses such as biomass, growth
+or respiration it is not evident how the stressors combine within each
+individual, and the null models do not imply these correlations for
+nonlethal effects (Schäfer & Piggott 2018). There, \code{correlation}, and the
+null model it leads to, state an assumption about how the effects
+combine rather than a property of the organisms: MU fitted to biomass
+tests a multiplicative expectation, not that the sensitivities are
+uncorrelated. State the biological hypothesis behind each null model next
+to the contrast it defines.
 }
 \examples{
 # Two stressors with different modes of action, a nonlethal effect and

@@ -69,7 +69,10 @@
 #'   `settings$seed`, so the estimates can be repeated exactly.
 #' @param sam_shape Shape of the symmetric beta distribution of the stress
 #'   capacity of individuals in the stress addition model (both of its
-#'   parameters). Default 3.2, the value fitted by Liess et al. (2016).
+#'   parameters). Default 3.2, the value that Liess et al. (2016) fitted to
+#'   the shifts of the LC10 and LC50 in 23 pairs of studies with aquatic
+#'   animals: a calibration, not a biological constant (see "Stress addition
+#'   and concentration addition").
 #' @param n_boot Number of resamples for `inference = "resampling"` (at
 #'   least 99). Default 999.
 #' @param curve Dose-response curve fitted to the doses of each stressor
@@ -159,6 +162,10 @@
 #'     deviation cannot be computed because the reference mean (or one of its
 #'     draws) is not positive; `"equivalence_not_tested"` when the closest
 #'     means at the margin could not be found (see "Equivalence");
+#'     `"boundary_approximate"` for boundary tests of models with several
+#'     random groupings, random slopes or correlated times, where the shared
+#'     random intercept is a conservative approximation (see "Combinations
+#'     with only zeros");
 #'     `"curve_extrapolated"` when a dose-response curve is evaluated outside
 #'     the doses of its stressor tested alone (see "Dose-response curves and
 #'     ray designs"); `"confounded_with_groups"` for the sets flagged
@@ -166,6 +173,9 @@
 #'     responses analysed as 1 - p; `"joint_over_times"` for the resampling
 #'     test of all times together; `"resampling_not_available"` for a net
 #'     interaction that kept the post-estimation test, with the reason in
+#'     `reason`; `"resamples_dropped"` when some resamples could not be
+#'     fitted and were left out of its resampling test (at most 5%; with more,
+#'     the interaction keeps the post-estimation test), with their number in
 #'     `reason`; several notes are separated by `"; "`).
 #'
 #'   `settings` holds the arguments used (with the seed and whether it was
@@ -249,7 +259,15 @@
 #' For Gaussian models without random effects the corrected intervals of AD
 #' contrasts are exact t intervals; with repeated measures, and for the
 #' interactions between a stressor applied to whole groups and one applied
-#' within them, the rule is conservative.
+#' within them, the rule is conservative. For other families the correction
+#' is an approximation: the intervals are conditional on the distribution
+#' selected, and the dispersion and the variances of the random effects are
+#' fixed at their estimates in the draws. In a simulation of the whole
+#' workflow (`workflow_calibration.R`, see "Default null model"), which
+#' repeats the selection of the distribution, the fit and the inference, the
+#' tests of each null model under its own mechanism rejected in 0.6–10% of
+#' the experiments at the 5% level, with up to 10% for AD with continuous
+#' responses; with three samplings of the same units, in 0–6%.
 #'
 #' **Combinations with only zeros.** When the full combination of a set has
 #' only zeros at a time (or, for binomial responses, only zeros or only
@@ -366,7 +384,11 @@
 #' increases the response exerts no stress; if one does so at the point
 #' estimate, the interaction is `"not_applicable"`. The model predicts larger
 #' combined effects than Bliss independence, so combinations that Bliss
-#' independence calls additive can be antagonistic under it.
+#' independence calls additive can be antagonistic under it. The prediction
+#' depends on `sam_shape`, which Liess et al. (2016) fitted to 23 pairs of
+#' studies with aquatic animals; when a conclusion rests on SAM, check that
+#' it holds with other values (a sensitivity analysis: rerun with, say,
+#' `sam_shape = 2` and `5`).
 #'
 #' **Concentration addition (CA, Loewe additivity).** Each stressor acts as a
 #' dilution of the others: a combination of doses \eqn{x_i}{xi} has the
@@ -386,7 +408,12 @@
 #' curve that does not decrease with dose makes the interaction
 #' `"not_applicable"`; in single draws it is taken as no dose equivalent.
 #' Doses tested alone with only zeros keep their means at the boundary and
-#' still inform the curves.
+#' still inform the curves. Two doses determine a two-parameter curve but say
+#' little about its shape: Schäfer and Piggott (2018) suggest at least five
+#' levels of a stressor to establish its stressor-effect relationship. When
+#' a conclusion rests on CA, check that it holds with the other curves
+#' (`curve`), whose intervals include the uncertainty of each fit but not
+#' that of the choice of curve.
 #'
 #' Both models give only the net interaction (the pure interaction of three or
 #' more stressors is `"not_defined"`), and their single and combined effects
@@ -431,9 +458,13 @@
 #'
 #' @section Equivalence:
 #' A non-significant interaction is a failure to detect a deviation, not
-#' evidence of additivity. To claim that a combination follows a null model,
+#' evidence of additivity: with the fewer than six replicates per
+#' combination of many experiments, only large deviations are detected
+#' (Burgess et al. 2022). To claim that a combination follows a null model,
 #' declare before the analysis the largest deviation that would be
-#' negligible, `margin`, as a share of the response of the reference cell.
+#' negligible, `margin`, as a share of the response of the reference cell:
+#' the smallest interaction of interest of Burgess et al. (2022), which
+#' depends on the system and the question.
 #' Each interaction is then also tested against the hypotheses that its
 #' relative deviation d = (observed - expected) / reference is at most
 #' -`margin` and at least `margin`, with two one-sided tests (Schuirmann
@@ -497,41 +528,68 @@
 #'
 #' @section Default null model:
 #' When there is a hypothesis about how the stressors act, name the null model
-#' that represents it in `null_models` (Madge Pimentel et al. 2025); without
-#' one, AD is used. It was chosen by simulation, with a rule fixed before the
-#' results were seen: among the null models defined in two-level factorials
-#' and with at least 80% of the highest average power against interactions
-#' that no mechanism explains, the one with the fewest false interactions on
-#' average over five mechanisms of no interaction (AD, MU or BL, DO, SAM and
-#' CA). The experiments were 2 x 2 factorials and 3 x 3 dose factorials with
-#' four units per combination, survival out of 20 animals or overdispersed
-#' counts, and moderate or weak single effects, analysed with a cell-means
-#' [stats::glm()] (100 experiments per scenario; p < 0.05 without
-#' adjustment).
+#' that represents it in `null_models` (Madge Pimentel et al. 2025), or let
+#' [suggest_null_models()] derive the null models that the mechanisms,
+#' sensitivities and intensity-effect relationships known support (Schäfer &
+#' Piggott 2018). Without one, AD is used as a reference: it asks whether the
+#' absolute effects of the stressors add up. That is a convention, not
+#' evidence that the stressors act independently, and a deviation from AD,
+#' like one from any null model, describes a departure from its expectation,
+#' not a mechanism.
 #'
-#' Each null model flagged interactions at about the nominal rate (3–5%)
-#' when the data followed its own mechanism, but none was robust to every
-#' mechanism: data generated by stress addition looked synergistic to
-#' all the others (in 60% of the experiments under AD, 76% under MU and BL
-#' and 86% under DO), and data generated by the others looked antagonistic to
-#' stress addition. On average, AD flagged false interactions in 20% of the
-#' experiments, MU and BL in 24%, SAM in 27% and DO in 32%, with average
-#' powers of 58%, 67%, 38% and 61%. In the dose design CA flagged fewer (16%,
-#' against 23% under AD), with less power (51% against 63%). AD was also
-#' chosen within each design, each size of the single effects and with
-#' survival as the response. Without the stress addition mechanism, MU and BL
-#' came within one percentage point of AD and, being more powerful, would
-#' have been chosen; with counts only, the power of AD fell below 80% of
-#' theirs, and they would have been chosen too. Requiring every null model
-#' to agree (`agreement = "robust"` in [compare_null_models()]) flagged under
-#' 3% false interactions, but only 15% of the interactions that no mechanism
-#' explains.
+#' Two properties of a null model must be kept apart. Its calibration: when
+#' the data follow it exactly, it should flag interactions at the nominal
+#' rate. And its mismatch with other mechanisms: when the data follow
+#' another mechanism without interaction, it detects a deviation that is
+#' real, but that is not an interaction in the sense of that mechanism.
+#' With a reference of 100, 80 with each stressor alone and 64 with both,
+#' MU predicts 64 exactly and AD predicts 60: the deviation of +4 from AD is
+#' real, although the process is purely multiplicative.
 #'
-#' The simulation is installed with the package:
-#' `system.file("simulations", package = "must")` holds the script
-#' (`null_model_robustness.R`), which reruns or extends it, the rates of every
-#' scenario (`null_model_robustness.csv`) and its report
-#' (`null_model_robustness.md`).
+#' AD became the default in a simulation of must 0.1.0.9000, with a rule
+#' fixed before the results were seen: among the null models defined in
+#' two-level factorials and with at least 80% of the highest average power
+#' against interactions that no mechanism explains, the one with the fewest
+#' deviations from data generated by five mechanisms without interaction
+#' (AD, MU or BL, DO, SAM and CA), each with the same weight. The experiments
+#' were 2 x 2 factorials and 3 x 3 dose factorials with four units per
+#' combination, survival out of 20 animals or overdispersed counts, and
+#' moderate or weak single effects, analysed with a cell-means [stats::glm()]
+#' (100 experiments per scenario; p < 0.05 without adjustment). Each null
+#' model was calibrated (3–5% under its own mechanism), and none was robust
+#' to every mechanism: data generated by stress addition deviated
+#' synergistically from all the others (in 60% of the experiments under AD,
+#' 76% under MU and BL and 86% under DO), and data generated by the others
+#' antagonistically from stress addition. On average, AD flagged deviations
+#' in 20% of the experiments without interaction, MU and BL in 24%, SAM in
+#' 27% and DO in 32%, with average powers of 58%, 67%, 38% and 61%; in the
+#' dose design CA flagged fewer (16%, against 23% under AD), with less power
+#' (51% against 63%). The equal weights are themselves an assumption: without
+#' the stress addition mechanism, MU and BL came within one percentage point
+#' of AD and, being more powerful, would have been chosen, as they would
+#' with counts only. Requiring every null model to agree (`agreement =
+#' "robust"` in [compare_null_models()]) flagged deviations in under 3% of
+#' the experiments without interaction, but found only 15% of the
+#' interactions that no mechanism explains.
+#'
+#' A second simulation, of must 0.4.0.9000, repeats the whole analysis (the
+#' choice of the distribution, the fit, the small-sample correction and the
+#' inference with the defaults) in 2 x 2 factorials with three or six units
+#' per combination, for counts, sparse counts, Gamma responses and survival
+#' (100 experiments per scenario). Under its own mechanism, each null model
+#' flagged interactions in 0.6–10% of the experiments, and its intervals
+#' covered the true interaction in 90–99% of them: the largest rates were
+#' those of AD with the continuous responses (9–10%) and of MU and BL with
+#' counts and six units (8.5%). Under the other mechanisms AD again flagged
+#' the fewest deviations (21% on average, against 33% for MU and BL, 39% for
+#' SAM and 43% for DO), and SAM could not be tested in 18–40% of the
+#' experiments with counts or continuous responses, where a weak stressor
+#' alone was often estimated to raise the response. Both simulations are
+#' installed with the package:
+#' `system.file("simulations", package = "must")` holds their scripts
+#' (`null_model_robustness.R`, `workflow_calibration.R`), which rerun or
+#' extend them, the rates of every scenario (`.csv`) and their reports
+#' (`.md`).
 #'
 #' @section Models fitted outside must:
 #' Any model supported by emmeans (Lenth & Piaskowski 2026) can be analysed:
@@ -582,6 +640,16 @@
 #'   may predict impossible values below zero, in which case a deviation
 #'   from it does not imply a mechanistic interaction (Madge Pimentel et al.
 #'   2025).
+#' * The readings of AD, MU and DO as negatively correlated, uncorrelated and
+#'   positively correlated sensitivities hold for binary responses of
+#'   individuals (survival, emigration) and the counts made of them. For
+#'   biomass, growth or respiration, a null model can still be tested, but
+#'   its biological meaning must be argued (Madge Pimentel et al. 2025; see
+#'   [suggest_null_models()]).
+#' * A deviation describes the net outcome at the doses and times tested.
+#'   In a population or a community it can come from direct effects,
+#'   reproduction, predation or competition; attributing it to an
+#'   interaction of the stressors within organisms needs other evidence.
 #' * A non-significant interaction is a failure to detect a deviation, not
 #'   evidence of additivity; equivalence needs a `margin` (see
 #'   "Equivalence").
@@ -647,6 +715,11 @@
 #' negative-binomial data. *Biometrika*, 35(3–4), 246–254.
 #' \doi{10.1093/biomet/35.3-4.246}
 #'
+#' Burgess, B. J., Jackson, M. C., & Murrell, D. J. (2022). Are experiment
+#' sample sizes adequate to detect biologically important interactions
+#' between multiple stressors? *Ecology and Evolution*, 12(9), e9289.
+#' \doi{10.1002/ece3.9289}
+#'
 #' Hauschke, D., Kieser, M., & Hothorn, L. A. (1999). Proof of safety in
 #' toxicology based on the ratio of two means for normally distributed data.
 #' *Biometrical Journal*, 41(3), 295–304.
@@ -664,6 +737,11 @@
 #' Satterthwaite, F. E. (1946). An approximate distribution of estimates of
 #' variance components. *Biometrics Bulletin*, 2(6), 110–114.
 #' \doi{10.2307/3002019}
+#'
+#' Schäfer, R. B., & Piggott, J. J. (2018). Advancing understanding and
+#' prediction in multiple stressor research through a mechanistic basis for
+#' null models. *Global Change Biology*, 24(5), 1817–1826.
+#' \doi{10.1111/gcb.14073}
 #'
 #' Schuirmann, D. J. (1987). A comparison of the two one-sided tests
 #' procedure and the power approach for assessing the equivalence of average
@@ -773,6 +851,7 @@ estimate_interactions.must_fit <- function(fit, null_models = "AD",
     })
   }
   parts <- withr::with_seed(opts$seed, run())
+  class_draws <- do.call(rbind, lapply(parts, attr, "class_draws"))
   if (resampling) {
     # Run after the post-estimation draws, from the seed again, so that those
     # draws are the same as with inference = "simulation".
@@ -799,7 +878,8 @@ estimate_interactions.must_fit <- function(fit, null_models = "AD",
         reason = vapply(fit$fits[failed], `[[`, character(1), "reason"),
         stringsAsFactors = FALSE
       ),
-      reml = vapply(fit$fits, function(f) !is.null(f$model_reml), logical(1))
+      reml = vapply(fit$fits, function(f) !is.null(f$model_reml), logical(1)),
+      class_draws = class_draws
     )
   )
 }
@@ -1001,6 +1081,7 @@ estimate_sets <- function(f, pred, design, opts, sensitive, baseline, set_df) {
   }
   sets <- design$sets[design$sets$net_identifiable | curve_sets, , drop = FALSE]
   rows <- list()
+  patterns <- list()
   for (i in seq_len(nrow(sets))) {
     s <- sets[i, , drop = FALSE]
     sc <- design$set_cells[[s$set_id]]
@@ -1013,13 +1094,34 @@ estimate_sets <- function(f, pred, design, opts, sensitive, baseline, set_df) {
       set_estimates(s, sc, idx, tt, pred, opts, f, design, df, sensitive, key)
     })
     rows <- c(rows, lapply(per_time, `[[`, "rows"))
+    patterns <- c(patterns, Map(function(p, tt) pattern_rows(p$patterns, f, s, tt), per_time,
+                                times))
     if (opts$overall && length(times) >= 2L) {
       rows[[length(rows) + 1L]] <- overall_estimates(s, per_time, pred, opts$inference,
                                                      opts$level, f, design,
                                                      margin = opts$margin)
+      # Patterns of the average over times, from the draws averaged time by time.
+      models <- names(per_time[[1L]]$patterns)
+      average <- lapply(models, function(nm) {
+        comps <- lapply(per_time, function(p) {
+          draw_components(p$parts, nm, strsplit(s$stressors, " x ", fixed = TRUE)[[1L]])
+        })
+        if (any(vapply(comps, is.null, logical(1)))) {
+          return(NULL)
+        }
+        mean_of <- function(pick) rowMeans(do.call(cbind, lapply(comps, pick)))
+        list(singles = lapply(seq_along(comps[[1L]]$singles), function(j) {
+          mean_of(function(cmp) cmp$singles[[j]])
+        }), combined = mean_of(function(cmp) cmp$combined),
+        interaction = mean_of(function(cmp) cmp$interaction))
+      })
+      patterns[[length(patterns) + 1L]] <- pattern_rows(set_draw_patterns(average, models), f,
+                                                        s, "overall")
     }
   }
-  bind_rows_base(rows)
+  out <- bind_rows_base(rows)
+  attr(out, "class_draws") <- do.call(rbind, patterns)
+  out
 }
 
 # Context in which each cell of a set was observed: its own `by` group or the
@@ -1191,11 +1293,84 @@ set_estimates <- function(s, sc, idx, time_value, pred, opts, f, design, df, sen
       parts[[component_key(nm, sp)]] <- values
     }
   }
-  list(rows = bind_rows_base(rows), parts = parts)
+  list(rows = bind_rows_base(rows), parts = parts,
+       patterns = set_draw_patterns(lapply(models, function(nm) {
+         draw_components(parts, nm, in_set)
+       }), models))
 }
 
 component_key <- function(null_model, sp) {
   paste(null_model, sp$component, sp$stressor, sp$estimand, sep = "|")
+}
+
+# Draws of the single effects, the combined effect and the net interaction of
+# a set under a null model (from the values of each component), or NULL when
+# some of them have none (delta method, boundary tests, rows not estimated).
+draw_components <- function(parts, null_model, in_set) {
+  get <- function(component, stressor = NA, estimand = NA) {
+    v <- parts[[paste(null_model, component, stressor, estimand, sep = "|")]]
+    if (is.null(v) || !identical(v$status, "ok") || is.null(v$draws)) NULL else v$draws
+  }
+  singles <- lapply(in_set, function(st) get("single", st))
+  combined <- get("combined")
+  interaction <- get("interaction", estimand = "net")
+  if (any(vapply(singles, is.null, logical(1))) || is.null(combined) || is.null(interaction)) {
+    return(NULL)
+  }
+  list(singles = singles, combined = combined, interaction = interaction)
+}
+
+# Counts of the joint signs of the effects over the simulation draws, for
+# the stability of the class of each net interaction (class_support in
+# classify_interactions()): in each draw, the sign of each single effect and
+# of the interaction, and whether the combined effect lies above every single
+# effect or the interaction exceeds them all in absolute value ("P", the
+# strong positive case of Piggott et al. 2015, Table 1) and the same below
+# them ("N"). A pattern "-+Pn" has a negative first single effect, a positive
+# second one, a positive interaction of the strong kind. NULL when more than
+# 5% of the draws are undefined.
+draw_patterns <- function(comp) {
+  if (is.null(comp)) {
+    return(NULL)
+  }
+  singles <- comp$singles
+  ok <- !is.na(comp$combined) & !is.na(comp$interaction) &
+    Reduce(`&`, lapply(singles, function(v) !is.na(v)))
+  if (length(ok) == 0L || mean(!ok) > rs_max_lost) {
+    return(NULL)
+  }
+  singles <- lapply(singles, `[`, ok)
+  combined <- comp$combined[ok]
+  interaction <- comp$interaction[ok]
+  beyond <- abs(interaction) > do.call(pmax, lapply(singles, abs))
+  up <- combined > do.call(pmax, singles) | beyond
+  down <- combined < do.call(pmin, singles) | beyond
+  key <- paste0(do.call(paste0, lapply(singles, function(v) ifelse(v > 0, "+", "-"))),
+                ifelse(interaction > 0, "+", "-"), ifelse(up, "P", "p"), ifelse(down, "N", "n"))
+  tab <- table(key)
+  data.frame(pattern = names(tab), n = as.integer(tab), stringsAsFactors = FALSE)
+}
+
+# The patterns of a set at one time, by null model (DO has no class).
+set_draw_patterns <- function(comps, models) {
+  out <- lapply(seq_along(models), function(k) {
+    if (identical(models[[k]], "DO")) NULL else draw_patterns(comps[[k]])
+  })
+  stats::setNames(out, models)
+}
+
+# Rows of the table of patterns (diagnostics$class_draws) of a set.
+pattern_rows <- function(patterns, f, s, time_value) {
+  rows <- lapply(names(patterns), function(nm) {
+    p <- patterns[[nm]]
+    if (is.null(p)) {
+      return(NULL)
+    }
+    data.frame(response = f$response, context = s$context, time = as.character(time_value),
+               set_id = s$set_id, null_model = nm, pattern = p$pattern, n = p$n,
+               stringsAsFactors = FALSE)
+  })
+  do.call(rbind, rows)
 }
 
 add_note <- function(note, extra) {
@@ -1905,7 +2080,8 @@ boundary_component <- function(null_model, sp, idx, use, m, pred, level, f, df, 
       quote_items(short_cells(cell_labels[[target]], control)),
       if (identical(type, "zero")) "zeros" else "successes"
     ),
-    note = "", draws = NULL, grad = NULL
+    note = if (isTRUE(params$approximate)) "boundary_approximate" else "",
+    draws = NULL, grad = NULL
   )
 }
 
@@ -2148,7 +2324,6 @@ print.must_interactions <- function(x, n = 12L, ...) {
       upper = signif(int$upper, 3),
       df = signif(int$df, 3),
       p_adj = signif(int$p_adjusted, 2),
-      relative = signif(int$relative, 2),
       p_eq_adj = signif(int$p_equivalence_adjusted, 2),
       rescaled = signif(int$rescaled, 2),
       from = int$expected_from,
@@ -2159,7 +2334,6 @@ print.must_interactions <- function(x, n = 12L, ...) {
       show$from <- NULL
     }
     if (is.null(s$margin)) {
-      show$relative <- NULL
       show$p_eq_adj <- NULL
     }
     if (!"BL" %in% s$null_models) {
@@ -2174,6 +2348,7 @@ print.must_interactions <- function(x, n = 12L, ...) {
     cat(sprintf("Interactions (%d rows%s):\n", nrow(show),
                 if (nrow(show) > n) sprintf(", first %d shown", n) else ""))
     print(utils::head(show, n), row.names = FALSE)
+    print_net_deviations(x, n)
   }
   warn <- x$design$checks[x$design$checks$severity != "info", , drop = FALSE]
   shared <- x$design$checks[x$design$checks$check == "shared_cells", , drop = FALSE]

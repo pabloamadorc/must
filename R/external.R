@@ -57,6 +57,7 @@ estimate_interactions.default <- function(fit, design, null_models = "AD",
     estimate_sets(ext$f, ext$pred, design, opts, sensitivity, baseline = ext$baseline,
                   set_df = set_df)
   ))
+  class_draws <- attr(parts[[1L]], "class_draws")
   response <- ext$f$response
   new_interactions(
     parts, design, opts, if (sensitivity) response else character(),
@@ -83,7 +84,8 @@ estimate_interactions.default <- function(fit, design, null_models = "AD",
       failed_responses = data.frame(response = character(), reason = character(),
                                     stringsAsFactors = FALSE),
       reml = stats::setNames(NA, response),
-      means = ext$means
+      means = ext$means,
+      class_draws = class_draws
     )
   )
 }
@@ -333,8 +335,15 @@ match_numeric <- function(x, table) {
     if (is.na(v)) {
       return(NA_integer_)
     }
-    hit <- which(abs(table - v) <= 1e-8 * max(1, abs(v)))
-    if (length(hit) == 0L) NA_integer_ else hit[[1L]]
+    exact <- which(table == v)
+    if (length(exact) > 0L) {
+      return(exact[[1L]])
+    }
+    # Otherwise a value within a relative tolerance (labels printed with fewer
+    # digits), the same in any unit of the doses, and only if it is the only
+    # such value.
+    hit <- which(abs(table - v) <= 1e-8 * abs(v))
+    if (length(unique(table[hit])) == 1L) hit[[1L]] else NA_integer_
   }, integer(1))
 }
 

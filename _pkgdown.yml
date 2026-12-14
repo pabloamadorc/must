@@ -33,6 +33,7 @@ reference:
   - test_community
   - must_interactions-methods
   - plot.must_interactions
+  - autoplot.must_interactions
   - classify_interactions
   - compare_null_models
   - report_interactions
@@ -45,6 +46,7 @@ reference:
   - fit_surfaces
   - estimate_surfaces
   - plot.must_surfaces
+  - autoplot.must_surfaces
 - title: Planning an experiment
   desc: >
     Power and type I error of a planned design, from simulated experiments
@@ -54,6 +56,14 @@ reference:
   - plot.must_simulation
   - simulate_surfaces
   - plot.must_surface_simulation
+  - autoplot.must_simulation
+- title: Colours and themes
+  desc: >
+    The palette of the plots, for other figures, and the theme of their
+    ggplot2 versions.
+  contents:
+  - must_palette
+  - theme_must
 - title: "Data: Polazzo & Rico (2021)"
   desc: >
     Outdoor mesocosms with an insecticide, a herbicide and nutrients

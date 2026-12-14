@@ -1,12 +1,6 @@
 # plot() of must_interactions: what each type draws (returned invisibly),
-# the labels and classes, the restored settings and the errors. Figures go
-# to a null device.
-
-local_null_device <- function(env = parent.frame()) {
-  grDevices::pdf(NULL)
-  device <- grDevices::dev.cur()
-  withr::defer(grDevices::dev.off(device), envir = env)
-}
+# the labels and classes, the restored settings and the errors; and their
+# ggplot2 versions (autoplot()). Figures go to a null device.
 
 counts_estimates <- function(null_models = c("AD", "MU", "DO")) {
   d <- two_by_two_counts()
@@ -280,4 +274,152 @@ test_that("plot() restores the graphical parameters and the prompt between pages
     expect_equal(graphics::par(names(old)), old)
     expect_identical(grDevices::devAskNewPage(), ask)
   }
+})
+
+test_that("the plots take another palette", {
+  est <- counts_estimates()
+  local_null_device()
+  expect_silent(plot(est, palette = "viridis"))
+  expect_silent(plot(est, type = "models", palette = c("black", "grey50")))
+  expect_error(plot(est, palette = "nope"), "hcl.colors", class = "must_error_input")
+  skip_if_not_installed("ggplot2", "3.5.0")
+  p <- ggplot2::autoplot(est, type = "models", palette = "viridis")
+  points <- ggplot2::ggplot_build(p)$data[[3L]]
+  expect_setequal(unique(points$colour),
+                  unname(plot_palette("viridis")$models[c("AD", "MU", "DO")]))
+})
+
+# ggplot2 versions ---------------------------------------------------------------
+
+test_that("autoplot() draws the effects of each set in its panel, legends at the bottom", {
+  skip_if_not_installed("ggplot2", "3.5.0")
+  est <- three_way_estimates()
+  local_null_device()
+  p <- ggplot2::autoplot(est)
+  expect_s3_class(p, "ggplot")
+  # The rows that plot() draws
+  base <- plot(est)
+  d <- p$data
+  expect_identical(d$component, base$component)
+  expect_equal(d$estimate, base$estimate)
+  expect_equal(d$lower, base$lower)
+  # One panel per set; in each, the rows in their order from the top
+  expect_true(inherits(p$facet, "FacetWrap"))
+  expect_identical(nlevels(d$panel), 4L)
+  expect_identical(rev(levels(d$row)), as.character(d$row))
+  labels <- p$scales$get_scales("y")$labels(as.character(d$row))
+  expect_identical(labels, d$label)
+  three <- d[grepl("n: 1 + s: 1 + f: 1", d$panel, fixed = TRUE), ]
+  expect_identical(three$label[1:3], c("n alone", "s alone", "f alone"))
+  # The class of each interaction in the strip of its panel
+  cls <- classify_interactions(est)
+  named <- plot_class_names(plot_codes[cls$class[cls$null_model == "AD" &
+                                                   cls$estimand == "net"]])
+  expect_true(all(vapply(gsub("\n", " ", named), function(n) {
+    any(grepl(n, levels(d$panel), fixed = TRUE))
+  }, logical(1))))
+  expect_identical(p$theme$legend.position, "bottom")
+  expect_silent(ggplot2::ggplotGrob(p))
+  pure <- ggplot2::autoplot(est, estimand = "pure")
+  expect_false(any(grepl("applicable", levels(pure$data$panel))))
+  expect_silent(ggplot2::ggplotGrob(pure))
+})
+
+test_that("autoplot() draws interactions, null models and times with ggplot2", {
+  skip_if_not_installed("ggplot2", "3.5.0")
+  est <- repeated_estimates()
+  local_null_device()
+  int <- ggplot2::autoplot(est, type = "interactions")
+  expect_equal(int$data$estimate, plot(est, type = "interactions")$estimate)
+  expect_true(inherits(int$facet, "FacetNull"))
+  # The code of the class after the label, and its colour
+  expect_true(all(grepl("\\[(S[+-]|A[+-]|n\\.d\\.|NC)\\]$", int$data$label)))
+  expect_true(all(int$data$class %in% c("No deviation detected", "Not classified") |
+                    grepl("synergism|antagonism", int$data$class)))
+  rel <- ggplot2::autoplot(est, type = "interactions", null_model = "MU", scale = "relative")
+  expect_equal(rel$data$estimate,
+               plot(est, type = "interactions", null_model = "MU", scale = "relative")$estimate)
+  none <- ggplot2::autoplot(est, type = "interactions", classes = "none")
+  expect_identical(levels(none$data$class), "Interaction")
+  expect_false(any(grepl("\\[", none$data$label)))
+  models <- ggplot2::autoplot(est, type = "models")
+  expect_equal(sort(models$data$relative), sort(plot(est, type = "models")$estimate))
+  # One panel per sampling time and their average
+  expect_identical(nlevels(models$data$panel), 4L)
+  time <- ggplot2::autoplot(est, type = "time", null_model = "MU")
+  expect_true(inherits(time$facet, "FacetGrid"))
+  expect_false("overall" %in% time$data$time)
+  expect_identical(sort(unique(time$data$time_value)), c(7, 14, 21))
+  expect_setequal(unique(as.character(time$data$part)),
+                  c("Effects relative to the reference", "Net interaction"))
+  for (p in list(int, rel, none, models, time)) {
+    expect_identical(p$theme$legend.position, "bottom")
+    expect_silent(ggplot2::ggplotGrob(p))
+  }
+  expect_error(ggplot2::autoplot(est, type = "time", time = "overall"), "other than",
+               class = "must_error_input")
+  expect_error(ggplot2::autoplot(est, type = "map"), class = "must_error_input")
+})
+
+test_that("autoplot() draws several responses in panels with their own axes", {
+  skip_if_not_installed("ggplot2", "3.5.0")
+  d <- two_by_two_counts()
+  d$twice <- 2L * d$count
+  des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "id")
+  fit <- fit_responses(d, c("count", "twice"), des,
+                       families = list(poisson = stats::poisson()), residual_checks = FALSE,
+                       quiet = TRUE)
+  est <- estimate_interactions(fit, null_models = c("AD", "MU"), n_sim = 500, seed = 1)
+  local_null_device()
+  p <- ggplot2::autoplot(est, response = c("twice", "count"))
+  expect_identical(levels(p$data$panel_response), c("twice", "count"))
+  expect_true(all(startsWith(levels(p$data$panel), c("twice", "count"))))
+  # Responses have their own units: free horizontal axes
+  expect_true(p$facet$params$free$x)
+  int <- ggplot2::autoplot(est, type = "interactions", response = c("count", "twice"))
+  expect_true(int$facet$params$free$x)
+  rel <- ggplot2::autoplot(est, type = "interactions", response = c("count", "twice"),
+                           null_model = "MU", scale = "relative")
+  expect_false(rel$facet$params$free$x)
+  models <- ggplot2::autoplot(est, type = "models", response = c("count", "twice"), ncol = 2)
+  expect_identical(nlevels(models$data$panel), 2L)
+  for (q in list(p, int, rel, models)) expect_silent(ggplot2::ggplotGrob(q))
+  expect_error(ggplot2::autoplot(est, response = "nope"), "among the responses",
+               class = "must_error_input")
+  err <- expect_error(ggplot2::autoplot(est, per_page = 2), "Unknown argument",
+                      class = "must_error_input")
+  expect_identical(conditionCall(err)[[1L]], as.name("autoplot"))
+  expect_error(ggplot2::autoplot(est, classes = "names"), class = "must_error_input")
+  expect_error(ggplot2::autoplot(est, type = "time"), "sampling times",
+               class = "must_error_input")
+  expect_error(ggplot2::autoplot(est, palette = "nope"), class = "must_error_input")
+})
+
+test_that("autoplot() marks combinations with only zeros and estimates that are missing", {
+  skip_if_not_installed("ggplot2", "3.5.0")
+  d <- zero_combination_counts()
+  des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "id")
+  fit <- fit_responses(d, "y", des, families = list(poisson = stats::poisson()),
+                       residual_checks = FALSE, quiet = TRUE)
+  est <- estimate_interactions(fit, null_models = c("AD", "MU"), n_sim = 500, seed = 1)
+  local_null_device()
+  p <- ggplot2::autoplot(est, null_model = "MU")
+  expect_true(any(p$data$test == "only zeros: no interval"))
+  expect_silent(ggplot2::ggplotGrob(p))
+  # An estimate that could not be computed is marked NE
+  gone <- est
+  hit <- which(gone$estimates$component == "single" & gone$estimates$null_model == "MU")
+  gone$estimates[hit[[1L]], c("estimate", "lower", "upper", "p_adjusted")] <- NA_real_
+  gone$estimates$status[hit[[1L]]] <- "not_estimable"
+  q <- ggplot2::autoplot(gone, null_model = "MU")
+  geoms <- vapply(q$layers, function(l) class(l$geom)[[1L]], character(1))
+  expect_true("GeomText" %in% geoms)
+  expect_silent(ggplot2::ggplotGrob(q))
+})
+
+test_that("autoplot() says how to install ggplot2", {
+  est <- counts_estimates("AD")
+  local_mocked_bindings(is_installed = function(pkg, ...) FALSE)
+  expect_error(autoplot.must_interactions(est), "install.packages\\(\"ggplot2\"\\)",
+               class = "must_error_missing_package")
 })

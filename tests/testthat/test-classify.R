@@ -149,3 +149,100 @@ test_that("Bliss interactions are classified against the product of relative eff
 test_that("classify_interactions() checks its input", {
   expect_error(classify_interactions(list()), class = "must_error_input")
 })
+
+test_that("the support of a class is the share of draws that give the same class", {
+  # Draws coded as in draw_patterns(): signs of the two single effects and of
+  # the interaction, then whether the combined effect lies above (P) or below
+  # (N) every single effect or the interaction exceeds them in absolute value.
+  patterns <- data.frame(pattern = c("--+pN", "---pN", "--+PN", "-++pn"),
+                         n = c(90L, 4L, 5L, 1L), stringsAsFactors = FALSE)
+  # Both single effects significant: "--+" is -A unless strong (P): +S; a
+  # positive interaction with one negative effect ("-++") is -A too.
+  expect_equal(class_support(patterns, c(TRUE, TRUE), "-A"), 91 / 100)
+  expect_equal(class_support(patterns, c(TRUE, TRUE), "+S"), 5 / 100)
+  # Second effect not significant: it stays "0" whatever its sign.
+  expect_equal(class_support(patterns, c(TRUE, FALSE), "-A"), 91 / 100)
+  # Neither significant: a positive interaction is +S, a strong negative -S.
+  expect_equal(class_support(patterns, c(FALSE, FALSE), "+S"), 96 / 100)
+  expect_true(is.na(class_support(patterns, c(TRUE, TRUE), "AD")))
+  expect_true(is.na(class_support(NULL, c(TRUE, TRUE), "-A")))
+  # The patterns of a set from its draws.
+  comp <- list(singles = list(c(-1, -1, -1, 1), c(-2, -2, -2, -2)),
+               combined = c(-1.5, -3.5, -4, 1),
+               interaction = c(1.5, -0.5, -1, 2))
+  p <- draw_patterns(comp)
+  expect_setequal(p$pattern, c("--+pn", "---pN", "+-+pn"))
+  expect_equal(p$n[match(c("--+pn", "---pN", "+-+pn"), p$pattern)], c(1L, 2L, 1L))
+  comp$interaction[1:2] <- NaN
+  expect_null(draw_patterns(comp))
+})
+
+test_that("classes come with their support, magnitude and conclusion", {
+  d <- two_by_two_gaussian(means = c(20, 15, 15, 2), dev = c(-0.2, -0.1, 0, 0.1, 0.2))
+  des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "id")
+  fit <- fit_responses(d, "y", des, families = list(gaussian = stats::gaussian()),
+                       residual_checks = FALSE, quiet = TRUE)
+  est <- estimate_interactions(fit, null_models = c("AD", "MU", "DO"), n_sim = 2000, seed = 3)
+  expect_true(all(c("pattern", "n") %in% names(est$diagnostics$class_draws)))
+  expect_true(all(tapply(est$diagnostics$class_draws$n, est$diagnostics$class_draws$null_model,
+                         sum) == 2000))
+  cls <- classify_interactions(est)
+  ad <- cls[cls$null_model == "AD", ]
+  expect_equal(ad$class, "-S")
+  expect_gt(ad$class_support, 0.9)
+  expect_lte(ad$class_support, 1)
+  net <- est$estimates[est$estimates$component == "interaction", ]
+  expect_equal(cls$relative, net$relative[match(cls$null_model, net$null_model)])
+  expect_equal(cls$relative_lower, net$relative_lower[match(cls$null_model, net$null_model)])
+  expect_identical(ad$conclusion, "deviation (relevance not assessed)")
+  # Dominance has no class, but its deviation has a magnitude and a conclusion.
+  do <- cls[cls$null_model == "DO", ]
+  expect_true(is.na(do$class) && is.na(do$class_support))
+  expect_false(is.na(do$conclusion))
+  # No draws with the delta method.
+  delta <- classify_interactions(estimate_interactions(fit, null_models = "AD",
+                                                       inference = "delta"))
+  expect_true(is.na(delta$class_support))
+  expect_identical(delta$class, "-S")
+  # Objects made before the draws were kept are still classified.
+  old <- est
+  old$diagnostics$class_draws <- NULL
+  expect_true(all(is.na(classify_interactions(old)$class_support)))
+})
+
+test_that("without a margin, interactions without a detected deviation are inconclusive", {
+  expect_identical(interaction_conclusion(0.01, NA, 0.05, FALSE),
+                   "deviation (relevance not assessed)")
+  expect_identical(interaction_conclusion(0.4, NA, 0.05, FALSE), "inconclusive")
+  expect_identical(interaction_conclusion(0.4, "equivalent", 0.05, TRUE), "equivalent")
+  expect_identical(interaction_conclusion(0.01, "negligible", 0.05, TRUE),
+                   "negligible deviation")
+  expect_identical(interaction_conclusion(NA, NA, 0.05, FALSE), NA_character_)
+  d <- two_by_two_gaussian()
+  des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "id")
+  fit <- fit_responses(d, "y", des, families = list(gaussian = stats::gaussian()),
+                       residual_checks = FALSE, quiet = TRUE)
+  est <- estimate_interactions(fit, null_models = c("AD", "MU"), n_sim = 2000, seed = 1,
+                               margin = 0.25)
+  cls <- classify_interactions(est)
+  expect_identical(cls$conclusion,
+                   ifelse(cls$verdict == "negligible", "negligible deviation", cls$verdict))
+})
+
+test_that("print() and summary() show the class with its magnitude and conclusion", {
+  d <- two_by_two_gaussian(means = c(20, 15, 15, 2), dev = c(-0.2, -0.1, 0, 0.1, 0.2))
+  des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "id")
+  fit <- fit_responses(d, "y", des, families = list(gaussian = stats::gaussian()),
+                       residual_checks = FALSE, quiet = TRUE)
+  est <- estimate_interactions(fit, null_models = c("AD", "MU"), n_sim = 2000, seed = 3)
+  expect_output(print(est), "Net deviations \\(2 rows\\)")
+  expect_output(print(est), "deviation \\(relevance not assessed\\)")
+  sm <- summary(est)
+  expect_true(all(c("class", "class_support", "relative", "conclusion") %in%
+                    names(sm$deviations)))
+  expect_output(print(sm), "Net deviations detected, largest first")
+  expect_output(print(sm), "No equivalence margin")
+  expect_equal(format_with_interval(-0.3214, -0.4801, NA), "-0.32")
+  expect_equal(format_with_interval(c(-0.3214, NA), c(-0.4801, NA), c(-0.1512, NA)),
+               c("-0.32 [-0.48, -0.15]", ""))
+})

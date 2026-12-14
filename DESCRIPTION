@@ -1,5 +1,5 @@
 Package: must
-Title: Multiple-Stressor Interactions Under Alternative Null Models
+Title: Multiple Stressor Testing in R
 Version: 0.4.0.9000
 Authors@R: c(
     person("Pablo", "Amador Crespo", email = "pamadorc@gmail.com",
@@ -28,9 +28,8 @@ Description: Detects and classifies non-additive effects of multiple stressors i
     linear mixed model fitted to each response, with its error distribution
     chosen by convergence, simulation-based residual checks and AIC, or one
     fitted with another package and supported by 'emmeans'. The null models
-    are simple addition (the default, which flagged the fewest false
-    interactions across mechanisms of no interaction in simulations), the
-    multiplicative and dominance models, Bliss independence, with the
+    are simple addition (the default reference when no mechanism is named),
+    the multiplicative and dominance models, Bliss independence, with the
     emergent three-way interaction of Beppler et al. (2016)
     <doi:10.1098/rsif.2016.0800>, the stress addition model of Liess et al.
     (2016) <doi:10.1038/srep32965> and concentration addition. Combinations
@@ -72,6 +71,7 @@ Imports:
 Suggests:
     DHARMa (>= 0.5.1),
     emmeans (>= 1.4.2),
+    ggplot2 (>= 3.5.0),
     knitr,
     lme4,
     MASS,

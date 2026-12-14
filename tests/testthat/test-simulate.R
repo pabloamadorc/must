@@ -448,6 +448,41 @@ test_that("designs with sampling times give rates at each time and over time", {
   expect_error(plot(sim, time = 3), "time")
 })
 
+test_that("autoplot() draws the rates of each null model, a panel per time", {
+  skip_if_not_installed("ggplot2", "3.5.0")
+  jars <- jars_layout(3)
+  days <- merge(jars, data.frame(day = c(0, 7, 21)))
+  timed <- describe_design(days, c("salinity", "warming"),
+                           control = c(salinity = "ambient", warming = "no"), unit = "jar",
+                           time = "day", baseline = 0)
+  sim <- simulate_design(days, timed, control_mean = 50, effects = jars_effects(),
+                         family = "gaussian", parameters = list(sd = 2),
+                         deviation = c(0, -0.3), null_models = c("AD", "MU"),
+                         families = list(gaussian = stats::gaussian()), n_experiments = 2,
+                         seed = 5, quiet = TRUE)
+  local_null_device()
+  p <- ggplot2::autoplot(sim)
+  expect_s3_class(p, "ggplot")
+  expect_identical(unique(p$data$time), "overall")
+  expect_true(inherits(p$facet, "FacetNull"))
+  expect_identical(p$labels$title, levels(p$data$panel))
+  # The significance level as a reference line
+  expect_identical(p$layers[[1L]]$data$yintercept, 0.05)
+  times <- ggplot2::autoplot(sim, time = c("7", "21"))
+  expect_true(inherits(times$facet, "FacetWrap"))
+  expect_identical(nlevels(times$data$panel), 2L)
+  one <- ggplot2::autoplot(sim, null_model = "MU")
+  expect_identical(levels(one$data$model), "MU")
+  for (q in list(p, times, one)) {
+    expect_identical(q$theme$legend.position, "bottom")
+    expect_silent(ggplot2::ggplotGrob(q))
+  }
+  expect_error(ggplot2::autoplot(sim, time = "3"), "time", class = "must_error_input")
+  expect_error(ggplot2::autoplot(sim, set_id = "S09"), "set_id", class = "must_error_input")
+  expect_error(ggplot2::autoplot(sim, main = "x"), "Unknown argument",
+               class = "must_error_input")
+})
+
 test_that("responses whose increase means sensitivity are simulated and analysed", {
   beakers <- expand.grid(insecticide = c("no", "yes"), warming = c("no", "yes"),
                          beaker = 1:3, stringsAsFactors = FALSE)

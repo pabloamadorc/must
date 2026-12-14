@@ -27,7 +27,12 @@
 #'   `margin` in [estimate_interactions()]: number of interactions per
 #'   response, time, null model and estimand with each verdict,
 #'   `n_deviation`, `n_negligible`, `n_equivalent` and `n_inconclusive`;
-#'   `NULL` otherwise) and `settings`.
+#'   `NULL` otherwise), `deviations` (one row per tested net interaction,
+#'   from [classify_interactions()]: its class, `class_support`, the relative
+#'   deviation with its interval, `verdict` and `conclusion`) and
+#'   `settings`. `print()` lists the largest detected deviations with their
+#'   class, magnitude and conclusion: a class alone does not say how large a
+#'   deviation is, nor whether it matters.
 #'
 #' @examples
 #' jars <- expand.grid(
@@ -84,8 +89,13 @@ summary.must_interactions <- function(object, alpha = 0.05, ...) {
       )
     }), template)
   }
-  cls <- classify_interactions(object, alpha = alpha)
-  cls <- cls[cls$status == "ok", , drop = FALSE]
+  classified <- classify_interactions(object, alpha = alpha)
+  keep <- c("response", "context", object$design$spec$by, "time", "set_id", "stressors",
+            "levels", "background", "null_model", "class", "class_support", "relative",
+            "relative_lower", "relative_upper", "verdict", "conclusion")
+  deviations <- classified[!is.na(classified$conclusion), keep, drop = FALSE]
+  rownames(deviations) <- NULL
+  cls <- classified[classified$status == "ok", , drop = FALSE]
   class_levels <- c("AD", "+S", "-S", "+A", "-A")
   classes <- data.frame(response = character(), time = character(),
                         null_model = character(), stringsAsFactors = FALSE)
@@ -114,7 +124,8 @@ summary.must_interactions <- function(object, alpha = 0.05, ...) {
   }
   structure(
     list(interactions = counts, classes = classes, agreement = agreement,
-         verdicts = verdicts, settings = object$settings, alpha = alpha),
+         verdicts = verdicts, deviations = deviations, settings = object$settings,
+         alpha = alpha, control = object$design$spec$control),
     class = "summary.must_interactions"
   )
 }
@@ -199,6 +210,7 @@ print.summary.must_interactions <- function(x, ...) {
     cat("\nClasses of the net deviations (Piggott et al. 2015) by sampling time:\n")
     print(classes_wide(x$classes), row.names = FALSE)
   }
+  print_largest_deviations(x)
   if (!is.null(x$verdicts) && nrow(x$verdicts) > 0L) {
     cat(sprintf(paste0("\nVerdicts with an equivalence margin of +/-%s of the reference cell,",
                        " deviation/negligible/equivalent/inconclusive:\n"),
@@ -217,6 +229,64 @@ print.summary.must_interactions <- function(x, ...) {
   cat("\nCounts of boundary tests and of rows not estimated: `$interactions`;",
       "classes: `$classes`.\n")
   invisible(x)
+}
+
+# The largest detected net deviations of a summary, with their class, its
+# support, their magnitude relative to the reference and the conclusion; and,
+# without an equivalence margin, what that leaves open.
+print_largest_deviations <- function(x, n = 10L) {
+  dev <- x$deviations
+  if (is.null(dev) || nrow(dev) == 0L) {
+    return(invisible(NULL))
+  }
+  detected <- dev[dev$conclusion %in% c("deviation", "deviation (relevance not assessed)",
+                                        "negligible deviation"), , drop = FALSE]
+  if (nrow(detected) > 0L) {
+    detected <- detected[order(-abs(detected$relative), na.last = TRUE), , drop = FALSE]
+    show <- data.frame(
+      response = detected$response,
+      time = detected$time,
+      combination = set_combination(detected$levels, detected$stressors),
+      background = compact_levels(detected$background, x$control),
+      model = detected$null_model,
+      class = ifelse(is.na(detected$class), "", detected$class),
+      support = ifelse(is.na(detected$class_support), "",
+                       sprintf("%.2f", detected$class_support)),
+      relative = format_with_interval(detected$relative, detected$relative_lower,
+                                      detected$relative_upper),
+      conclusion = detected$conclusion,
+      stringsAsFactors = FALSE
+    )
+    if (all(is.na(show$time))) {
+      show$time <- NULL
+    }
+    if (!any(nzchar(show$background))) {
+      show$background <- NULL
+    }
+    if (!any(nzchar(show$support))) {
+      show$support <- NULL
+    }
+    cat("\n")
+    cat_wrapped(sprintf(
+      paste0("Net deviations detected, largest first (%d%s): class, share of the draws",
+             " with that class (support), (observed - expected) / reference [%s%% interval]",
+             " and conclusion:"),
+      nrow(show), if (nrow(show) > n) sprintf(", first %d shown", n) else "",
+      format(100 * x$settings$level)
+    ))
+    print(utils::head(show, n), row.names = FALSE)
+  }
+  if (is.null(x$settings$margin)) {
+    undetected <- sum(dev$conclusion %in% "inconclusive")
+    cat("\n")
+    cat_wrapped(sprintf(
+      paste("No equivalence margin: the relevance of the deviations was not assessed,",
+            "and %d interaction(s) without a detected deviation are inconclusive",
+            "(set `margin` in estimate_interactions())."),
+      undetected
+    ))
+  }
+  invisible(NULL)
 }
 
 # One row per response, null model and estimand; one column per time with
@@ -308,4 +378,65 @@ set_combination <- function(levels, stressors) {
     parts <- parts[sub("=.*$", "", parts) %in% in_set]
     paste(parts, collapse = " + ")
   }, character(1))
+}
+
+# "-0.32 [-0.48, -0.15]": values with their interval, to two significant
+# digits; the value alone when the interval is missing.
+format_with_interval <- function(estimate, lower, upper, digits = 2L) {
+  one <- function(v) {
+    vapply(v, function(z) if (is.na(z)) "NA" else format(signif(z, digits)), character(1))
+  }
+  out <- ifelse(is.na(lower) | is.na(upper), one(estimate),
+                sprintf("%s [%s, %s]", one(estimate), one(lower), one(upper)))
+  out[is.na(estimate)] <- ""
+  out
+}
+
+# The tested net interactions of `x`, for print(): their class at `alpha`
+# (classify_interactions()), the share of the draws with that class, their
+# relative deviation with its interval and the conclusion.
+print_net_deviations <- function(x, n, alpha = 0.05, label = "response") {
+  cls <- classify_interactions(x, alpha = alpha)
+  cls <- cls[!is.na(cls$conclusion), , drop = FALSE]
+  if (nrow(cls) == 0L) {
+    return(invisible(NULL))
+  }
+  show <- data.frame(
+    response = cls$response,
+    time = cls$time,
+    combination = set_combination(cls$levels, cls$stressors),
+    background = compact_levels(cls$background, x$design$spec$control),
+    model = cls$null_model,
+    class = ifelse(is.na(cls$class), "", cls$class),
+    support = ifelse(is.na(cls$class_support), "", sprintf("%.2f", cls$class_support)),
+    relative = format_with_interval(cls$relative, cls$relative_lower, cls$relative_upper),
+    conclusion = cls$conclusion,
+    stringsAsFactors = FALSE
+  )
+  names(show)[[1L]] <- label
+  if (all(is.na(show$time))) {
+    show$time <- NULL
+  }
+  if (!any(nzchar(show$background))) {
+    show$background <- NULL
+  }
+  if (!any(nzchar(show$support))) {
+    show$support <- NULL
+  }
+  cat("\n")
+  cat_wrapped(sprintf(
+    paste0("Net deviations (%d rows%s): class at alpha = %s (classify_interactions()),",
+           "%s relative deviation (observed - expected) / reference [%s%% interval]",
+           " and conclusion:"),
+    nrow(show), if (nrow(show) > n) sprintf(", first %d shown", n) else "", format(alpha),
+    if (is.null(show$support)) "" else " share of the draws with that class (support),",
+    format(100 * x$settings$level)
+  ))
+  print(utils::head(show, n), row.names = FALSE)
+  invisible(NULL)
+}
+
+# Text wrapped to the width of the console.
+cat_wrapped <- function(text) {
+  cat(strwrap(text, width = max(40L, getOption("width", 80L) - 2L)), sep = "\n")
 }

@@ -6,6 +6,8 @@ Rates in %, over the combinations tested: 2 x 2 factorial and 3 x 3 dose designs
 
 ## False interactions (no interaction, by the mechanism that generated the data)
 
+On the diagonal, the type I error of each null model when the data follow it; elsewhere, deviations that are real but come from another mechanism without interaction: a mismatch between definitions of no interaction, not an error of the test.
+
 |  | AD | MU | DO | BL | SAM | CA | consensus |
 |---|---|---|---|---|---|---|---|
 | AD | 4.8 | 10.6 | 20.2 | 10.6 | 28.2 | 8.1 | 0.3 |

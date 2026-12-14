@@ -12,6 +12,7 @@
   time = NULL,
   type = "power",
   main = NULL,
+  palette = NULL,
   ...
 )
 }
@@ -27,6 +28,12 @@ interaction detected at each point, or \code{"truth"} for the true
 interaction.}
 
 \item{main}{Title. Default: the null model, deviation and surface.}
+
+\item{palette}{Colours: \code{NULL} (default) for the option \code{must.palette}
+(\code{"must"}, the palette of the package, unless set otherwise), the name
+of a palette of \code{\link[grDevices:palettes]{grDevices::hcl.colors()}} such as \code{"viridis"}, a vector
+of colours or a function of the number of colours (see
+\code{\link[=must_palette]{must_palette()}}).}
 
 \item{...}{Not used.}
 }
@@ -58,4 +65,8 @@ sim <- simulate_surfaces(jars, design, control_mean = 100,
 plot(sim)
 plot(sim, type = "truth")
 }
+}
+\seealso{
+\code{\link[=autoplot.must_surface_simulation]{autoplot.must_surface_simulation()}} for the same maps with
+ggplot2, in panels.
 }

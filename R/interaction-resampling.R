@@ -129,10 +129,21 @@ resample_interactions <- function(rows, f, design, opts) {
         rows <- keep_post_estimation(rows, i, conditionMessage(res))
         next
       }
+      if (!is.finite(res$p_value)) {
+        rows <- keep_post_estimation(rows, i, res$problem)
+        next
+      }
       rows$p_value[[i]] <- res$p_value
       rows$df[[i]] <- NA_real_
-      rows$mc_se[[i]] <- mc_error(res$p_value, opts$n_boot)
+      rows$mc_se[[i]] <- mc_error(res$p_value, res$n_boot_valid)
       rows$inference[[i]] <- "resampling"
+      if (res$n_boot_failed > 0L) {
+        rows$note[[i]] <- add_note(rows$note[[i]], "resamples_dropped")
+        rows$reason[[i]] <- trimws(paste(rows$reason[[i]], sprintf(
+          "%d of %d resamples could not be fitted and were left out of the test.",
+          res$n_boot_failed, opts$n_boot
+        )))
+      }
       if (identical(rows$status[[i]], "boundary")) {
         rows$status[[i]] <- "ok"
         rows$reason[[i]] <- ""

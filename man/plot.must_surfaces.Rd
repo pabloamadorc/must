@@ -14,6 +14,7 @@
   n_levels = 10L,
   points = TRUE,
   main = NULL,
+  palette = NULL,
   ...
 )
 }
@@ -35,6 +36,12 @@ levels.}
 
 \item{main}{Title. Default: the response, null model and surface.}
 
+\item{palette}{Colours: \code{NULL} (default) for the option \code{must.palette}
+(\code{"must"}, the palette of the package, unless set otherwise), the name
+of a palette of \code{\link[grDevices:palettes]{grDevices::hcl.colors()}} such as \code{"viridis"}, a vector
+of colours or a function of the number of colours (see
+\code{\link[=must_palette]{must_palette()}}).}
+
 \item{...}{Not used.}
 }
 \value{
@@ -49,12 +56,14 @@ the simultaneous band excludes zero; or the class of
 \code{\link[=classify_interactions]{classify_interactions()}} at every point.
 }
 \details{
-Negative interactions are red and positive ones blue, on a
-scale symmetric about zero, and the thick line encloses the points with
-a detected interaction (simultaneous band excluding zero). In the class
-map, blue classes have a positive interaction and red ones a negative
-interaction, dark for synergism and light for antagonism. Points
-outside the observed region are left blank.
+With the palette of the package, negative interactions are
+brick red and positive ones blue, on a scale symmetric about zero, and
+the thick line encloses the points with a detected interaction
+(simultaneous band excluding zero). In the class map, positive
+interactions are blue (synergism) and teal (antagonism), negative ones
+brick red (synergism) and orange (antagonism), and points without a
+detected deviation white. Points outside the observed region are light
+grey.
 }
 \examples{
 jars <- expand.grid(temperature = c(0, 2, 4, 6, 8),
@@ -72,4 +81,8 @@ surf <- estimate_surfaces(fit, null_models = "MU", n_grid = 20, n_sim = 500,
                           seed = 1)
 plot(surf)
 plot(surf, type = "class")
+}
+\seealso{
+\code{\link[=autoplot.must_surfaces]{autoplot.must_surfaces()}} for the same maps with ggplot2, in
+panels.
 }

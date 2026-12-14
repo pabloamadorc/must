@@ -4,7 +4,7 @@
 \name{must-package}
 \alias{must}
 \alias{must-package}
-\title{must: multiple-stressor interactions under alternative null models}
+\title{must: Multiple Stressor Testing in R}
 \description{
 Whether a combined effect is called additive, synergistic or antagonistic
 depends on the null model that defines "no interaction" and on the scale
@@ -24,7 +24,8 @@ models.
 \item \strong{What "non-additive" means.} \code{\link[=estimate_interactions]{estimate_interactions()}} tests each
 combination of stressors against one or more null models with the same
 criteria, from the predictions of that model or of one fitted with
-another package: simple addition (the default), multiplicative,
+another package: simple addition (the default reference),
+multiplicative,
 dominance, Bliss independence, stress addition and concentration
 addition. It distinguishes the net deviation of a combination of three
 or more stressors from its pure highest-order interaction. By default
@@ -33,7 +34,8 @@ the asymptotic procedure of Madge Pimentel et al. (2025), and
 \code{inference = "resampling"} tests AD and MU by resampling whole
 experimental units under each null model.
 \code{\link[=classify_interactions]{classify_interactions()}} assigns the directional classes of Piggott et
-al. (2015), \code{summary()} gives an overview and
+al. (2015), with the magnitude of each deviation, the stability of its
+class and a conclusion, \code{summary()} gives an overview and
 \link[=plot.must_interactions]{plot()} draws how each interaction arises.
 \code{\link[=estimate_community]{estimate_community()}} does the same for the total abundance and the
 richness of a community, from the models of each taxon, with the

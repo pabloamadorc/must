@@ -26,6 +26,7 @@
   ylim = NULL,
   ylim_interaction = NULL,
   main = NULL,
+  palette = NULL,
   ...
 )
 }
@@ -113,6 +114,12 @@ outside given limits, end in an arrow.}
 \item{main}{Title. Default: the response, the null model and the
 estimand.}
 
+\item{palette}{Colours: \code{NULL} (default) for the option \code{must.palette}
+(\code{"must"}, the palette of the package, unless set otherwise), the name
+of a palette of \code{\link[grDevices:palettes]{grDevices::hcl.colors()}} such as \code{"viridis"}, a vector
+of colours or a function of the number of colours (see
+\code{\link[=must_palette]{must_palette()}}).}
+
 \item{...}{Not used.}
 }
 \value{
@@ -197,6 +204,7 @@ plot(est, null_model = "MU")
 plot(est, type = "models")
 }
 \seealso{
-\code{\link[=classify_interactions]{classify_interactions()}} for the classes and
-\code{\link[=compare_null_models]{compare_null_models()}} for the agreement between null models.
+\code{\link[=classify_interactions]{classify_interactions()}} for the classes,
+\code{\link[=compare_null_models]{compare_null_models()}} for the agreement between null models and
+\code{\link[=autoplot.must_interactions]{autoplot.must_interactions()}} for the same plots with ggplot2.
 }

@@ -413,6 +413,22 @@ test_that("surfaces follow sampling times and by groups, with their average", {
   expect_error(plot(surf, context = "river"), class = "must_error_input")
 })
 
+test_that("every group of a design without a baseline gets its own surface", {
+  jars <- surface_jars()
+  jars$site <- "lake"
+  river <- surface_jars(seed = 2)
+  river$site <- "river"
+  both <- rbind(jars, river)
+  design <- surface_design(both, by = "site")
+  fit <- fit_surfaces(both, "biomass", design, families = gamma_only, residual_checks = FALSE,
+                      quiet = TRUE)
+  labels <- vapply(fit$fits$biomass$model$smooth, function(s) s$label, character(1))
+  expect_true(all(c("s(.s1):.surfS1", "ti(.s1,.s2):.surfS1", "ti(.s1,.s2):.surfS2") %in%
+                    labels))
+  surf <- estimate_surfaces(fit, null_models = "MU", n_grid = 5, n_sim = 100, seed = 1)
+  expect_identical(surf$surfaces$status, c("ok", "ok"))
+})
+
 test_that("deaths analysed with sensitivity are the survivors analysed without", {
   jars <- surface_jars()
   withr::with_seed(5, {
@@ -636,6 +652,93 @@ test_that("the surface plots draw heat maps, outlines and classes", {
   })
 })
 
+test_that("autoplot() draws surfaces as heat maps or classes, legends at the bottom", {
+  skip_if_not_installed("ggplot2", "3.5.0")
+  jars <- surface_jars()
+  design <- surface_design(jars)
+  fit <- fit_surfaces(jars, "biomass", design, families = gamma_only, residual_checks = FALSE,
+                      quiet = TRUE)
+  surf <- estimate_surfaces(fit, null_models = c("MU", "AD", "DO"), n_grid = 8, n_sim = 200,
+                            seed = 1)
+  local_null_device()
+  p <- ggplot2::autoplot(surf)
+  expect_s3_class(p, "ggplot")
+  geoms <- vapply(p$layers, function(l) class(l$geom)[[1L]], character(1))
+  expect_identical(geoms[[1L]], "GeomRaster")
+  expect_true("GeomContour" %in% geoms)
+  expect_identical(geoms[[length(geoms)]], "GeomPoint")
+  # Every point of the grid, and colours symmetric around zero
+  expect_identical(nrow(p$data), sum(surf$grid$null_model == "MU"))
+  limits <- p$scales$get_scales("fill")$limits
+  expect_equal(limits[[1L]], -limits[[2L]])
+  expect_identical(p$theme$legend.position, "bottom")
+  expect_silent(ggplot2::ggplotGrob(p))
+  # Several null models in panels: relative deviations or classes
+  rel <- ggplot2::autoplot(surf, type = "relative", null_model = c("MU", "AD"))
+  expect_true(inherits(rel$facet, "FacetWrap"))
+  expect_identical(levels(rel$data$panel), c("multiplicative model", "simple addition model"))
+  cls <- ggplot2::autoplot(surf, type = "class", null_model = c("MU", "AD"), points = FALSE)
+  # Every class in the legend, present or not
+  expect_identical(levels(cls$layers[[1L]]$data$class), surf_class_order)
+  expect_true(isTRUE(cls$layers[[1L]]$show.legend))
+  expect_false("GeomPoint" %in% vapply(cls$layers, function(l) class(l$geom)[[1L]],
+                                       character(1)))
+  expect_silent(ggplot2::ggplotGrob(rel))
+  expect_silent(ggplot2::ggplotGrob(cls))
+  # Interactions on different scales cannot share a colour bar
+  expect_error(ggplot2::autoplot(surf, null_model = c("MU", "AD")), "different scales",
+               class = "must_error_input")
+  expect_error(ggplot2::autoplot(surf, type = "class", null_model = "DO"), "no classes",
+               class = "must_error_input")
+  expect_error(ggplot2::autoplot(surf, null_model = "CA"), "must be among",
+               class = "must_error_input")
+  expect_error(ggplot2::autoplot(surf, n_grid = 5), "Unknown argument",
+               class = "must_error_input")
+})
+
+test_that("grids with the control lines inside the gradients are drawn cell by cell", {
+  skip_if_not_installed("ggplot2", "3.5.0")
+  d <- expand.grid(x1 = c(0, 1, 1.5, 3), x2 = c(0, 2, 4))
+  d$value <- seq_len(nrow(d))
+  d$panel <- factor(rep("a", nrow(d)))
+  cells <- gg_cells(d, "value")
+  expect_true(inherits(cells$geom, "GeomRect"))
+  # Each cell reaches halfway to its neighbours, as image() draws them
+  expect_equal(sort(unique(cells$data$xmin)), c(-0.5, 0.5, 1.25, 2.25))
+  expect_equal(sort(unique(cells$data$xmax)), c(0.5, 1.25, 2.25, 3.75))
+  d$x1 <- rep(0:3, 3)
+  expect_true(inherits(gg_cells(d, "value")$geom, "GeomRaster"))
+})
+
+test_that("autoplot() draws by groups and sampling times as panels", {
+  skip_on_cran()
+  skip_if_not_installed("ggplot2", "3.5.0")
+  jars <- surface_jars(reps = 1)
+  jars$site <- "lake"
+  river <- surface_jars(seed = 2, reps = 1, interaction = 0)
+  river$site <- "river"
+  both <- rbind(jars, river)
+  both$id <- paste(both$site, both$temperature, both$copper)
+  days <- merge(both, data.frame(day = c(7, 14)))
+  withr::with_seed(4, {
+    days$biomass <- days$biomass * stats::rgamma(nrow(days), 50, 50)
+  })
+  # Without a baseline: every group and time has its surface
+  design <- surface_design(days, unit = "id", time = "day", by = "site")
+  fit <- fit_surfaces(days, "biomass", design, families = gamma_only, residual_checks = FALSE,
+                      quiet = TRUE)
+  surf <- estimate_surfaces(fit, null_models = "MU", n_grid = 6, n_sim = 100, seed = 2)
+  local_null_device()
+  p <- ggplot2::autoplot(surf, context = c("site=lake", "site=river"), time = c("7", "14"))
+  expect_identical(nlevels(p$data$panel), 4L)
+  # The observed combinations of each group, in its panels
+  observed <- p$layers[[length(p$layers)]]$data
+  expect_setequal(as.character(unique(observed$panel)), levels(p$data$panel))
+  expect_silent(ggplot2::ggplotGrob(p))
+  # By default, the first group and the average over the times
+  expect_match(ggplot2::autoplot(surf)$labels$title, "site=lake.*average over times")
+})
+
 test_that("the true surfaces of a simulation follow the generating null model", {
   jars <- surface_jars()
   jars$biomass <- NULL
@@ -758,6 +861,39 @@ test_that("simulate_surfaces() estimates rates over the surface and a map of pow
                              estimate_args = list(n_grid = 6, n_sim = 200), seed = 1,
                              quiet = TRUE)
   expect_identical(again$results, sim$results)
+})
+
+test_that("autoplot() draws maps of power and of the true interaction", {
+  skip_on_cran()
+  skip_if_not_installed("ggplot2", "3.5.0")
+  jars <- surface_jars()
+  jars$biomass <- NULL
+  design <- surface_design(jars)
+  effects <- list(temperature = function(x) exp(-0.06 * x), copper = function(x) exp(-0.02 * x))
+  sim <- simulate_surfaces(jars, design, control_mean = 100, effects = effects,
+                           family = "gamma", parameters = list(cv = 0.2),
+                           deviation = c(0, -0.15), null_models = c("MU", "AD"),
+                           families = gamma_only, n_experiments = 2,
+                           estimate_args = list(n_grid = 6, n_sim = 100), seed = 1,
+                           quiet = TRUE)
+  local_null_device()
+  p <- ggplot2::autoplot(sim)
+  # The full grid, where the control lines are never detected
+  expect_identical(nrow(p$data), 36L)
+  expect_true(all(p$data$value[p$data$x1 == 0 | p$data$x2 == 0] == 0))
+  expect_identical(p$scales$get_scales("fill")$limits, c(0, 1))
+  both <- ggplot2::autoplot(sim, null_model = c("MU", "AD"), deviation = c(0, -0.15))
+  expect_identical(nlevels(both$data$panel), 4L)
+  truth <- ggplot2::autoplot(sim, type = "truth", null_model = "AD")
+  limits <- truth$scales$get_scales("fill")$limits
+  expect_equal(limits[[1L]], -limits[[2L]])
+  for (q in list(p, both, truth)) {
+    expect_identical(q$theme$legend.position, "bottom")
+    expect_silent(ggplot2::ggplotGrob(q))
+  }
+  expect_error(ggplot2::autoplot(sim, type = "truth", null_model = c("MU", "AD")),
+               "different scales", class = "must_error_input")
+  expect_error(ggplot2::autoplot(sim, deviation = 0.3), "deviation", class = "must_error_input")
 })
 
 test_that("simulate_surfaces() needs effects and weights defined at any dose", {
