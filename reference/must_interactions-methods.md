@@ -83,22 +83,22 @@ summary(est)
 #> reference [95% interval], resolution (half-width of the interval), conclusion
 #> and class (Piggott et al. 2015) with the share of the draws that give it
 #> (support):
-#>  response                 combination model               relative resolution
-#>     algae salinity=high + warming=yes    AD      0.25 [0.04, 0.42]       0.19
-#>     algae salinity=high + warming=yes    MU -0.0013 [-0.11, 0.097]       0.11
+#>  response                 combination model              relative resolution
+#>     algae salinity=high + warming=yes    AD    0.25 [0.022, 0.44]       0.21
+#>     algae salinity=high + warming=yes    MU -0.0013 [-0.13, 0.11]       0.12
 #>                          conclusion class support
-#>  deviation (relevance not assessed)    -A    0.99
+#>  deviation (relevance not assessed)    -A    0.98
 #>                        inconclusive    AD        
 #> 
-#> Resolution: the intervals spanned +/-0.11 to 0.19 of the reference cell
-#> (median 0.15); deviations smaller than this are detected in fewer than half
+#> Resolution: the intervals spanned +/-0.12 to 0.21 of the reference cell
+#> (median 0.16); deviations smaller than this are detected in fewer than half
 #> of the experiments like this one, and those detected are likely to be
 #> overestimated (see design_analysis()).
 #> 
 #> No equivalence margin: the relevance of the deviations was not assessed, and
 #> 1 interaction(s) without a detected deviation are inconclusive (set `margin`
 #> in estimate_interactions()); these data could show equivalence only within
-#> margins of +/-0.095 or wider (median of `min_margin`).
+#> margins of +/-0.1 or wider (median of `min_margin`).
 #> 
 #> Deviating / tested interactions by sampling time:
 #>  response model estimand all

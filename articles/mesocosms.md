@@ -526,11 +526,11 @@ deviating[, c("response", "time", "stressors", "null_model", "observed", "expect
 #> 330  richness   14             insecticide x nutrients    MU_taxa   5.942307
 #> 606 abundance    7 insecticide x herbicide x nutrients    AD_taxa 215.889084
 #>        expected   estimate p_adjusted
-#> 115    9.357235 -0.4926559      0.008
+#> 115    9.357235 -0.4926558      0.008
 #> 120    9.621178 -0.5320800      0.008
-#> 205 1560.278074 -4.1589188      0.048
+#> 205 1560.278075 -4.1589188      0.048
 #> 330    4.142854  0.2163915      0.036
-#> 606 1635.043510 -4.2921992      0.048
+#> 606 1635.043509 -4.2921991      0.048
 ```
 
 Effects and interactions are relative changes of each property from the
@@ -1284,7 +1284,7 @@ zoo_report <- report_interactions(zoo_est, classes = classify_interactions(zoo_e
 cat(zoo_report$methods, sep = "\n\n")
 #> The experiment combined 2 stressors, imidacloprid (absent and applied, with absent as control) and temperature (ambient, elevated and heatwaves, with ambient as control), in a full factorial design (6 treatment combinations), with 4 experimental units (mesocosm) per combination, sampled at 7 times (day -1, 10, 24, 38, 52, 66 and 80). The sampling before the stressors were applied (day -1) was not tested. The design identified 2 contrast sets: 2 pairwise interactions.
 #> 
-#> The analysis was run with the R package must 0.5.0 (Amador Crespo & Rico 2026) in R 4.6.2 (R Core Team 2026). The response (total_density) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of the response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link)): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The model selected was Gamma (log link). For the inference, the selected model was refitted by restricted maximum likelihood (REML).
+#> The analysis was run with the R package must 0.5.0 (Amador & Rico 2026) in R 4.6.2 (R Core Team 2026). The response (total_density) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of the response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link)): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The model selected was Gamma (log link). For the inference, the selected model was refitted by restricted maximum likelihood (REML).
 #> 
 #> Each interaction was tested against simple addition (AD), the multiplicative model (MU) and dominance (DO). The null models were chosen with the guidelines of Schäfer & Piggott (2018), in which must adds two conditions: concentration addition requires that the stressors alone act in the same direction, and stress addition that none of them increases the response. The authors stated that the stressors do not act similarly, one of them acts specifically on physiology, the effect is not mortality and the stressor-effect relationships are not known. They did not state whether the distribution of sensitivities is known or how the sensitivities are correlated. The criteria that depend on the effects of the stressors alone (whether one effect reaches 90% of the effect limit, whether their sum exceeds the limit, whether a stressor alone increases the response and whether two act in opposite directions) were evaluated from the effects estimated by the models in each contrast set and sampling time, with 95% intervals; a criterion was not known when the interval spanned its threshold. Each criterion that was not known (or that differed among contrast sets) took each of its values, and every null model reached was kept.
 #> 

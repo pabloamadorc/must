@@ -428,6 +428,10 @@
 - The curves are fitted once for all the contrast sets that share them,
   so CA is much faster in designs with many mixtures.
 
+- `citation("must")`, `CITATION.cff` and the methods written by
+  [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
+  cite the package as Amador & Rico (2026).
+
 - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   with a vector of colours (or a function) in `palette`: the interaction

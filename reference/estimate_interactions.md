@@ -1044,23 +1044,23 @@ est
 #> Inference: Krinsky-Robb simulation (2000 draws), small-sample correction (REML, t); 95% intervals; p-values adjusted with BH; seed 1
 #> Scales: AD = differences (response scale)
 #> Interactions (1 rows):
-#>  response                 combination model estimand estimate lower upper  df
-#>     algae salinity=high + warming=yes    AD      net      9.8  1.47  18.5 Inf
+#>  response                 combination model estimand estimate lower upper df
+#>     algae salinity=high + warming=yes    AD      net      9.8 0.783  19.3 16
 #>  p_adj status
-#>  0.016     ok
+#>  0.035     ok
 #> 
 #> Net deviations (1 rows): class at alpha = 0.05 (classify_interactions()),
 #> share of the draws with that class (support), relative deviation (observed -
 #> expected) / reference [95% interval], resolution (half-width of the interval)
 #> and conclusion:
-#>  response                 combination model class support          relative
-#>     algae salinity=high + warming=yes    AD    -A    0.99 0.25 [0.04, 0.42]
+#>  response                 combination model class support           relative
+#>     algae salinity=high + warming=yes    AD    -A    0.98 0.25 [0.022, 0.44]
 #>  resolution                         conclusion
-#>        0.19 deviation (relevance not assessed)
+#>        0.21 deviation (relevance not assessed)
 est$estimates[est$estimates$component == "interaction",
   c("null_model", "estimate", "lower", "upper", "df", "p_adjusted")]
-#>   null_model estimate    lower    upper  df p_adjusted
-#> 5         AD      9.8 1.471868 18.47447 Inf      0.016
+#>   null_model estimate     lower    upper df p_adjusted
+#> 5         AD 9.800005 0.7827515 19.30278 16      0.035
 # The three null models and the procedure of Madge Pimentel et al. (2025),
 # without the correction
 estimate_interactions(fits, null_models = c("AD", "MU", "DO"), n_sim = 2000,
@@ -1095,27 +1095,27 @@ eq <- estimate_interactions(fits, null_models = c("AD", "MU"), n_sim = 2000, see
   margin = 0.1)
 eq$estimates[eq$estimates$component == "interaction",
   c("null_model", "relative", "relative_lower", "relative_upper", "p_equivalence")]
-#>    null_model    relative relative_lower relative_upper p_equivalence
-#> 5          AD  0.24623114      0.0403576     0.42205268    0.92420415
-#> 10         MU -0.00126261     -0.1144368     0.09664942    0.04634745
+#>    null_model     relative relative_lower relative_upper p_equivalence
+#> 5          AD  0.246231258      0.0223784      0.4369642    0.91457704
+#> 10         MU -0.001262563     -0.1270754      0.1096770    0.05605364
 classify_interactions(eq)[, c("null_model", "class", "verdict")]
-#>   null_model class    verdict
-#> 1         AD    -A  deviation
-#> 2         MU    AD equivalent
+#>   null_model class      verdict
+#> 1         AD    -A    deviation
+#> 2         MU    AD inconclusive
 # Bliss independence, with its rescaled interaction
 bl <- estimate_interactions(fits, null_models = "BL", n_sim = 2000, seed = 1)
 bl$estimates[bl$estimates$component == "interaction",
   c("estimate", "lower", "upper", "p_value", "rescaled", "rescaled_class")]
-#>      estimate      lower      upper p_value    rescaled rescaled_class
-#> 5 -0.00126261 -0.1144368 0.09664942   0.967 -0.00500006       additive
+#>       estimate      lower    upper p_value     rescaled rescaled_class
+#> 5 -0.001262563 -0.1270754 0.109677   0.966 -0.004999879       additive
 # AD and MU tested by resampling the jars under each null model
 rs <- estimate_interactions(fits, null_models = c("AD", "MU"), inference = "resampling",
   n_sim = 2000, n_boot = 199, seed = 1)
 rs$estimates[rs$estimates$component == "interaction",
   c("null_model", "estimate", "lower", "upper", "p_value", "inference")]
-#>    null_model     estimate      lower     upper p_value  inference
-#> 5          AD  9.799999975  1.4718685 18.474472   0.005 resampling
-#> 10         MU -0.005012602 -0.4126578  0.413392   0.980 resampling
+#>    null_model    estimate      lower      upper p_value  inference
+#> 5          AD  9.80000464  0.7827515 19.3027790   0.005 resampling
+#> 10         MU -0.00501242 -0.4374067  0.4449643   0.980 resampling
 # A model fitted outside must
 model <- stats::glm(algae ~ salinity * warming, family = stats::poisson(), data = jars)
 estimate_interactions(model, design, null_models = c("AD", "MU", "BL"), n_sim = 2000,
