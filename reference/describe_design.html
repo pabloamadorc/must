@@ -19,7 +19,7 @@ classify_interactions() only work on the contrast sets found here."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,11 @@ refuses designs with problems, and <code><a href="estimate_interactions.html">es
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>A data frame with one row per observation. Tibbles are
-accepted; grouped data frames are not.</p></dd>
+accepted; grouped data frames are not. The names and levels of the
+design columns cannot contain carriage returns; stressor names cannot
+contain <code>" x "</code> or <code>"="</code>, and the names and levels of the stressor and
+<code>by</code> columns cannot contain <code>" | "</code> or <code>" || "</code>: these separators build
+the labels of treatment combinations, groups and contrast sets.</p></dd>
 
 
 <dt id="arg-stressors">stressors<a class="anchor" aria-label="anchor" href="#arg-stressors"></a></dt>
@@ -113,7 +117,8 @@ unit. Required when <code>time</code> is given.</p></dd>
 
 <dt id="arg-time">time<a class="anchor" aria-label="anchor" href="#arg-time"></a></dt>
 <dd><p>Name of the column with the sampling time, or <code>NULL</code> (default)
-for a single sampling.</p></dd>
+for a single sampling. The value <code>"overall"</code> is reserved for estimates
+averaged over sampling times.</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>

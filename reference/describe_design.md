@@ -35,7 +35,11 @@ describe_design(
 - data:
 
   A data frame with one row per observation. Tibbles are accepted;
-  grouped data frames are not.
+  grouped data frames are not. The names and levels of the design
+  columns cannot contain carriage returns; stressor names cannot contain
+  `" x "` or `"="`, and the names and levels of the stressor and `by`
+  columns cannot contain `" | "` or `" || "`: these separators build the
+  labels of treatment combinations, groups and contrast sets.
 
 - stressors:
 
@@ -66,7 +70,8 @@ describe_design(
 - time:
 
   Name of the column with the sampling time, or `NULL` (default) for a
-  single sampling.
+  single sampling. The value `"overall"` is reserved for estimates
+  averaged over sampling times.
 
 - by:
 

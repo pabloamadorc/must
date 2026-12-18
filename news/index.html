@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,19 @@
       <small>Source: <a href="https://github.com/pabloamadorc/must/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.5.1" id="must-051">must 0.5.1<a class="anchor" aria-label="anchor" href="#must-051"></a></h2>
+<p>The version prepared for its submission to CRAN.</p>
+<ul><li><p><code>citation("must")</code>, <code>CITATION.cff</code> and the methods written by <code><a href="../reference/report_interactions.html">report_interactions()</a></code> cite the package as Amador &amp; Rico (2026).</p></li>
+<li><p>Column names with backslashes or backticks are kept as they are in the model formulas: before, a backslash could change the name of a column.</p></li>
+<li><p>A design describes every row of its data. <code><a href="../reference/fit_responses.html">fit_responses()</a></code> and the other functions that take a design stop if rows were added or removed, also when they repeat the labels of other rows, as the replicates of a design without <code>unit</code> do; before, such rows went unnoticed. Designs saved with earlier versions still work with their own data.</p></li>
+<li><p><code><a href="../reference/describe_design.html">describe_design()</a></code> rejects the names and levels that contain the separators of its labels, which could merge two treatments or split a stressor in two: carriage returns in the design columns, <code>" x "</code> and <code>"="</code> in stressor names, and <code>" | "</code> and <code>" || "</code> in the names and levels of the stressor and <code>by</code> columns. It also rejects a sampling time named <code>"overall"</code>, the label of the estimates averaged over times. The error names the column and the levels to recode.</p></li>
+<li><p>The main example of <code><a href="../reference/autoplot.must_interactions.html">autoplot.must_interactions()</a></code> fits a linear model and runs in a couple of seconds; the extended example fits and plots two responses with <code><a href="../reference/fit_responses.html">fit_responses()</a></code>.</p></li>
+<li><p>The worked example on the two mesocosm experiments is an article of the website (<a href="https://pabloamadorc.github.io/must/articles/mesocosms.html" class="uri">https://pabloamadorc.github.io/must/articles/mesocosms.html</a>) instead of a vignette, so that checking the package takes less time.</p></li>
+<li><p><code>inst/COPYRIGHTS</code> gives the licences (CC0 1.0 and CC BY 4.0) and the attribution of the bundled data, which keep their own licences, and the <code>Copyright</code> field of <code>DESCRIPTION</code> points to it.</p></li>
+<li><p>The title of the package in <code>DESCRIPTION</code> is <em>Multiple Stressor Testing</em>.</p></li>
+<li><p>The tests need testthat 3.2.0 or later.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="must-050">must 0.5.0<a class="anchor" aria-label="anchor" href="#must-050"></a></h2>
 <ul><li>
@@ -83,7 +96,6 @@
 <li><p><code><a href="../reference/describe_design.html">describe_design()</a></code> recognises ray designs: <code>rays</code> lists the fixed-ratio mixtures, with how many of their doses every null model can analyse and how many only CA and BL; <code>sets</code> gains <code>curve_identifiable</code> and <code>ray</code>. In a ray design the absent combinations of the levels are no longer reported as missing, and a design whose mixtures only the curves can analyse is no longer a problem for <code><a href="../reference/fit_responses.html">fit_responses()</a></code>.</p></li>
 <li><p><code><a href="../reference/estimate_interactions.html">estimate_interactions()</a></code> has a new <code>curve</code> argument for those curves: the two-parameter log-logistic (default, as before), the log-logistic with a lower limit, and the Weibull curve with and without a lower limit. The curves with a lower limit suit responses that level off above zero at high doses, such as the growth of <em>Lemna</em>, where the two-parameter curve, which falls to zero, makes CA expect too little and report spurious antagonism.</p></li>
 <li><p>The curves are fitted once for all the contrast sets that share them, so CA is much faster in designs with many mixtures.</p></li>
-<li><p><code>citation("must")</code>, <code>CITATION.cff</code> and the methods written by <code><a href="../reference/report_interactions.html">report_interactions()</a></code> cite the package as Amador &amp; Rico (2026).</p></li>
 <li><p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> with a vector of colours (or a function) in <code>palette</code>: the interaction took the colour of the second stressor alone, so that both looked alike in <code>type = "time"</code>. The interaction now takes the sixth colour of the vector (the last one, if there are fewer) and the stressors alone the colours before it; palettes of <code><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors()</a></code> keep their colours.</p></li>
 <li><p><code>autoplot(type = "time")</code>: the name of the upper panels, “Effects relative to the reference”, is drawn on two lines, so that it is no longer cut in figures less than about 5.5 inches tall.</p></li>
 </ul></div>

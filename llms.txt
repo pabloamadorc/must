@@ -220,8 +220,9 @@ ggplot2 versions.
 
 ## Data: Polazzo & Rico (2021)
 
-Outdoor mesocosms with an insecticide, a herbicide and nutrients
-([`vignette("mesocosms")`](https://pabloamadorc.github.io/must/articles/mesocosms.md)).
+Outdoor mesocosms with an insecticide, a herbicide and nutrients,
+analysed in the [worked
+example](https://pabloamadorc.github.io/must/articles/mesocosms.md).
 
 Polazzo, F., & Rico, A. (2021). Effects of multiple stressors on the
 dimensionality of ecological stability. *Ecology Letters*, 24(8),
@@ -237,8 +238,9 @@ dimensionality of ecological stability. *Ecology Letters*, 24(8),
 
 ## Data: Hermann et al. (2024)
 
-Outdoor mesocosms with an insecticide and three temperature regimes
-([`vignette("mesocosms")`](https://pabloamadorc.github.io/must/articles/mesocosms.md)).
+Outdoor mesocosms with an insecticide and three temperature regimes,
+analysed in the [worked
+example](https://pabloamadorc.github.io/must/articles/mesocosms.md).
 
 Hermann, M., Polazzo, F., Cherta, L., Crettaz-Minaglia, M.,
 García-Astillero, A., Peeters, E. T. H. M., Rico, A., & Van den Brink,

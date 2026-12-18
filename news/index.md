@@ -1,5 +1,53 @@
 # Changelog
 
+## must 0.5.1
+
+The version prepared for its submission to CRAN.
+
+- `citation("must")`, `CITATION.cff` and the methods written by
+  [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
+  cite the package as Amador & Rico (2026).
+
+- Column names with backslashes or backticks are kept as they are in the
+  model formulas: before, a backslash could change the name of a column.
+
+- A design describes every row of its data.
+  [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md)
+  and the other functions that take a design stop if rows were added or
+  removed, also when they repeat the labels of other rows, as the
+  replicates of a design without `unit` do; before, such rows went
+  unnoticed. Designs saved with earlier versions still work with their
+  own data.
+
+- [`describe_design()`](https://pabloamadorc.github.io/must/reference/describe_design.md)
+  rejects the names and levels that contain the separators of its
+  labels, which could merge two treatments or split a stressor in two:
+  carriage returns in the design columns, `" x "` and `"="` in stressor
+  names, and `" | "` and `" || "` in the names and levels of the
+  stressor and `by` columns. It also rejects a sampling time named
+  `"overall"`, the label of the estimates averaged over times. The error
+  names the column and the levels to recode.
+
+- The main example of
+  [`autoplot.must_interactions()`](https://pabloamadorc.github.io/must/reference/autoplot.must_interactions.md)
+  fits a linear model and runs in a couple of seconds; the extended
+  example fits and plots two responses with
+  [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md).
+
+- The worked example on the two mesocosm experiments is an article of
+  the website
+  (<https://pabloamadorc.github.io/must/articles/mesocosms.html>)
+  instead of a vignette, so that checking the package takes less time.
+
+- `inst/COPYRIGHTS` gives the licences (CC0 1.0 and CC BY 4.0) and the
+  attribution of the bundled data, which keep their own licences, and
+  the `Copyright` field of `DESCRIPTION` points to it.
+
+- The title of the package in `DESCRIPTION` is *Multiple Stressor
+  Testing*.
+
+- The tests need testthat 3.2.0 or later.
+
 ## must 0.5.0
 
 - Magnitude first. With few replicates, only large deviations are
@@ -427,10 +475,6 @@
 
 - The curves are fitted once for all the contrast sets that share them,
   so CA is much faster in designs with many mixtures.
-
-- `citation("must")`, `CITATION.cff` and the methods written by
-  [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
-  cite the package as Amador & Rico (2026).
 
 - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
