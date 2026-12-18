@@ -405,8 +405,8 @@ must_reference <- function() {
     NULL
   }
   if (is.null(bib)) {
-    return(list(who = "Amador Crespo & Rico", year = "n.d.", full = sprintf(paste(
-      "Amador Crespo, P., & Rico, A. (n.d.). *must: Multiple Stressor Testing in",
+    return(list(who = "Amador & Rico", year = "n.d.", full = sprintf(paste(
+      "Amador, P., & Rico, A. (n.d.). *must: Multiple Stressor Testing in",
       "R*. R package version %s.",
       "<https://github.com/pabloamadorc/must>"
     ), must_version())))

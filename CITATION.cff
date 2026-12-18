@@ -4,7 +4,7 @@ type: software
 title: "must: Multiple Stressor Testing in R"
 version: 0.5.0
 authors:
-  - family-names: Amador Crespo
+  - family-names: Amador
     given-names: Pablo
     orcid: "https://orcid.org/0000-0002-3793-8794"
   - family-names: Rico

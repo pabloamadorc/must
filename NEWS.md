@@ -329,6 +329,9 @@
 * The curves are fitted once for all the contrast sets that share them, so
   CA is much faster in designs with many mixtures.
 
+* `citation("must")`, `CITATION.cff` and the methods written by
+  `report_interactions()` cite the package as Amador & Rico (2026).
+
 * `plot()` and `autoplot()` with a vector of colours (or a function) in
   `palette`: the interaction took the colour of the second stressor alone,
   so that both looked alike in `type = "time"`. The interaction now takes
