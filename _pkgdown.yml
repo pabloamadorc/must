@@ -76,20 +76,87 @@ reference:
   - must_palette
   - theme_must
 - title: "Data: Polazzo & Rico (2021)"
-  desc: >
+  desc: |
     Outdoor mesocosms with an insecticide, a herbicide and nutrients
     (`vignette("mesocosms")`).
+
+    Polazzo, F., & Rico, A. (2021). Effects of multiple stressors on the
+    dimensionality of ecological stability. *Ecology Letters*, 24(8),
+    1594–1606. <https://doi.org/10.1111/ele.13770>. Data: Dryad,
+    <https://doi.org/10.5061/dryad.qfttdz0gt> (CC0 1.0).
   contents:
   - has_concept("data of Polazzo and Rico (2021)")
 - title: "Data: Hermann et al. (2024)"
-  desc: >
+  desc: |
     Outdoor mesocosms with an insecticide and three temperature regimes
     (`vignette("mesocosms")`).
+
+    Hermann, M., Polazzo, F., Cherta, L., Crettaz-Minaglia, M.,
+    García-Astillero, A., Peeters, E. T. H. M., Rico, A., & Van den Brink,
+    P. J. (2024). Combined stress of an insecticide and heatwaves or elevated
+    temperature induce community and food web effects in a Mediterranean
+    freshwater ecosystem. *Water Research*, 260, 121903.
+    <https://doi.org/10.1016/j.watres.2024.121903>. Data: Zenodo,
+    <https://doi.org/10.5281/zenodo.11520459> (CC BY 4.0).
   contents:
   - has_concept("data of Hermann et al. (2024)")
 - title: "Data: case studies"
   desc: >
-    Six published experiments with other designs, reanalysed in the case
-    studies.
+    Six published experiments with other designs, reanalysed in the
+    [case studies](../articles/case-studies.html).
+- subtitle: "Alba et al. (2026)"
+  desc: >
+    Alba, C., Lucky, A., Fahey, C., Somarriba, G., Dunbar, M., Inman, W.,
+    Flory, S. L., & Angelini, C. (2026). Plant invasion overrides drought in
+    suppressing arthropod abundance and richness. *Oikos*, 2026(5), e11920.
+    <https://doi.org/10.1002/oik.11920>. Data: Dryad,
+    <https://doi.org/10.5061/dryad.02v6wwqhz> (CC0 1.0).
   contents:
-  - has_concept("case-study data")
+  - alba_arthropods
+- subtitle: "Fuggle et al. (2025)"
+  desc: >
+    Fuggle, R., Matias, M. G., Mayer-Pinto, M., & Marzinelli, E. M. (2025).
+    Repetition and order of exposure to salinization and nutrient enrichment
+    drive freshwater microbial community responses. *Ecology*, 106(11),
+    e70260. <https://doi.org/10.1002/ecy.70260>. Data: Dryad,
+    <https://doi.org/10.5061/dryad.8pk0p2nz8> (CC0 1.0).
+  contents:
+  - fuggle_biofilms
+- subtitle: "Giesler et al. (2023)"
+  desc: >
+    Giesler, J. K., Harder, T., & Wohlrab, S. (2023). Microbiome and
+    photoperiod interactively determine thermal sensitivity of polar and
+    temperate diatoms. *Biology Letters*, 19(11), 20230151.
+    <https://doi.org/10.1098/rsbl.2023.0151>. Data: Dryad,
+    <https://doi.org/10.5061/dryad.x95x69pqf> (CC0 1.0).
+  contents:
+  - giesler_diatoms
+- subtitle: "Vasquez et al. (2017)"
+  desc: >
+    Vasquez, M. C., Brockmann, H. J., & Julian, D. (2017). Between-population
+    differences in multi-stressor tolerance during embryo development in the
+    American horseshoe crab, *Limulus polyphemus*. *Estuaries and Coasts*,
+    40(5), 1487–1501. <https://doi.org/10.1007/s12237-017-0218-1>. Data:
+    Dryad, <https://doi.org/10.5061/dryad.vs1r0> (CC0 1.0).
+  contents:
+  - vasquez_embryos
+- subtitle: "Hunn et al. (2024)"
+  desc: >
+    Hunn, J. G., Orr, J. A., Kelly, A.-M., Piggott, J. J., & Matthaei, C. D.
+    (2024). Individual and combined impacts of carbon dioxide enrichment,
+    heatwaves, flow velocity variability, and fine sediment deposition on
+    stream invertebrate communities. *Global Change Biology*, 30(5), e17336.
+    <https://doi.org/10.1111/gcb.17336>. Data: Zenodo,
+    <https://doi.org/10.5281/zenodo.11064543> (CC BY 4.0).
+  contents:
+  - hunn_invertebrates
+- subtitle: "Niboyet et al. (2025)"
+  desc: >
+    Niboyet, A., Le Roux, X., Chiariello, N. R., Dijkstra, P., Field, C. B.,
+    & Hungate, B. A. (2025). Soil moisture and the number of simultaneous
+    stressors drive interactions among global changes on denitrification.
+    *Communications Earth & Environment*, 6, 704.
+    <https://doi.org/10.1038/s43247-025-02703-5>. Data: Zenodo,
+    <https://doi.org/10.5281/zenodo.16789113> (CC BY 4.0).
+  contents:
+  - niboyet_denitrification
