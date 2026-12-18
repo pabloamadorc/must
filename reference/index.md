@@ -90,6 +90,11 @@ ggplot2 versions.
 Outdoor mesocosms with an insecticide, a herbicide and nutrients
 ([`vignette("mesocosms")`](https://pabloamadorc.github.io/must/articles/mesocosms.md)).
 
+Polazzo, F., & Rico, A. (2021). Effects of multiple stressors on the
+dimensionality of ecological stability. *Ecology Letters*, 24(8),
+1594–1606. <https://doi.org/10.1111/ele.13770>. Data: Dryad,
+<https://doi.org/10.5061/dryad.qfttdz0gt> (CC0 1.0).
+
 - [`polazzo_macroinvertebrates`](https://pabloamadorc.github.io/must/reference/polazzo_macroinvertebrates.md)
   : Macroinvertebrates in a three-stressor mesocosm experiment
 - [`polazzo_phytoplankton`](https://pabloamadorc.github.io/must/reference/polazzo_phytoplankton.md)
@@ -101,6 +106,14 @@ Outdoor mesocosms with an insecticide, a herbicide and nutrients
 
 Outdoor mesocosms with an insecticide and three temperature regimes
 ([`vignette("mesocosms")`](https://pabloamadorc.github.io/must/articles/mesocosms.md)).
+
+Hermann, M., Polazzo, F., Cherta, L., Crettaz-Minaglia, M.,
+García-Astillero, A., Peeters, E. T. H. M., Rico, A., & Van den Brink,
+P. J. (2024). Combined stress of an insecticide and heatwaves or
+elevated temperature induce community and food web effects in a
+Mediterranean freshwater ecosystem. *Water Research*, 260, 121903.
+<https://doi.org/10.1016/j.watres.2024.121903>. Data: Zenodo,
+<https://doi.org/10.5281/zenodo.11520459> (CC BY 4.0).
 
 - [`hermann_imidacloprid`](https://pabloamadorc.github.io/must/reference/hermann_imidacloprid.md)
   : Imidacloprid in the water of an insecticide and temperature mesocosm
@@ -122,22 +135,78 @@ Outdoor mesocosms with an insecticide and three temperature regimes
 
 ## Data: case studies
 
-Six published experiments with other designs, reanalysed in the case
-studies.
+Six published experiments with other designs, reanalysed in the [case
+studies](https://pabloamadorc.github.io/must/articles/case-studies.md).
+
+### Alba et al. (2026)
+
+Alba, C., Lucky, A., Fahey, C., Somarriba, G., Dunbar, M., Inman, W.,
+Flory, S. L., & Angelini, C. (2026). Plant invasion overrides drought in
+suppressing arthropod abundance and richness. *Oikos*, 2026(5), e11920.
+<https://doi.org/10.1002/oik.11920>. Data: Dryad,
+<https://doi.org/10.5061/dryad.02v6wwqhz> (CC0 1.0).
 
 - [`alba_arthropods`](https://pabloamadorc.github.io/must/reference/alba_arthropods.md)
   : Arthropods in a drought and plant invasion field experiment
+
+### Fuggle et al. (2025)
+
+Fuggle, R., Matias, M. G., Mayer-Pinto, M., & Marzinelli, E. M. (2025).
+Repetition and order of exposure to salinization and nutrient enrichment
+drive freshwater microbial community responses. *Ecology*, 106(11),
+e70260. <https://doi.org/10.1002/ecy.70260>. Data: Dryad,
+<https://doi.org/10.5061/dryad.8pk0p2nz8> (CC0 1.0).
+
 - [`fuggle_biofilms`](https://pabloamadorc.github.io/must/reference/fuggle_biofilms.md)
   : Biofilm metabolism under salinisation and nutrient enrichment in two
   orders
+
+### Giesler et al. (2023)
+
+Giesler, J. K., Harder, T., & Wohlrab, S. (2023). Microbiome and
+photoperiod interactively determine thermal sensitivity of polar and
+temperate diatoms. *Biology Letters*, 19(11), 20230151.
+<https://doi.org/10.1098/rsbl.2023.0151>. Data: Dryad,
+<https://doi.org/10.5061/dryad.x95x69pqf> (CC0 1.0).
+
 - [`giesler_diatoms`](https://pabloamadorc.github.io/must/reference/giesler_diatoms.md)
   : Growth of two diatoms under temperature, photoperiod and microbiome
   removal
-- [`hunn_invertebrates`](https://pabloamadorc.github.io/must/reference/hunn_invertebrates.md)
-  : Stream invertebrates under CO2 enrichment, heatwaves, flow
-  variability and fine sediment
-- [`niboyet_denitrification`](https://pabloamadorc.github.io/must/reference/niboyet_denitrification.md)
-  : Potential denitrification under five global changes
+
+### Vasquez et al. (2017)
+
+Vasquez, M. C., Brockmann, H. J., & Julian, D. (2017).
+Between-population differences in multi-stressor tolerance during embryo
+development in the American horseshoe crab, *Limulus polyphemus*.
+*Estuaries and Coasts*, 40(5), 1487–1501.
+<https://doi.org/10.1007/s12237-017-0218-1>. Data: Dryad,
+<https://doi.org/10.5061/dryad.vs1r0> (CC0 1.0).
+
 - [`vasquez_embryos`](https://pabloamadorc.github.io/must/reference/vasquez_embryos.md)
   : Development of horseshoe crab embryos under temperature, salinity
   and oxygen
+
+### Hunn et al. (2024)
+
+Hunn, J. G., Orr, J. A., Kelly, A.-M., Piggott, J. J., & Matthaei, C. D.
+(2024). Individual and combined impacts of carbon dioxide enrichment,
+heatwaves, flow velocity variability, and fine sediment deposition on
+stream invertebrate communities. *Global Change Biology*, 30(5), e17336.
+<https://doi.org/10.1111/gcb.17336>. Data: Zenodo,
+<https://doi.org/10.5281/zenodo.11064543> (CC BY 4.0).
+
+- [`hunn_invertebrates`](https://pabloamadorc.github.io/must/reference/hunn_invertebrates.md)
+  : Stream invertebrates under CO2 enrichment, heatwaves, flow
+  variability and fine sediment
+
+### Niboyet et al. (2025)
+
+Niboyet, A., Le Roux, X., Chiariello, N. R., Dijkstra, P., Field, C. B.,
+& Hungate, B. A. (2025). Soil moisture and the number of simultaneous
+stressors drive interactions among global changes on denitrification.
+*Communications Earth & Environment*, 6, 704.
+<https://doi.org/10.1038/s43247-025-02703-5>. Data: Zenodo,
+<https://doi.org/10.5281/zenodo.16789113> (CC BY 4.0).
+
+- [`niboyet_denitrification`](https://pabloamadorc.github.io/must/reference/niboyet_denitrification.md)
+  : Potential denitrification under five global changes

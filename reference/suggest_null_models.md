@@ -530,8 +530,8 @@ choice
 #> For estimate_interactions(): null_models = c("AD", "MU", "DO")
 choice$effects[, c("stressor", "estimate", "lower", "upper")]
 #>   stressor  estimate     lower     upper
-#> 1 salinity 0.4974874 0.3610238 0.6048071
-#> 2  warming 0.6030151 0.4848120 0.6940980
+#> 1 salinity 0.4974874 0.3483730 0.6124794
+#> 2  warming 0.6030151 0.4737372 0.7005355
 # The null models kept, with their justification in the settings
 est <- estimate_interactions(fits, null_models = choice, n_sim = 2000, seed = 1)
 est$settings$null_model_choice$criteria

@@ -692,11 +692,11 @@ eq$estimates[eq$estimates$component == "interaction",
              c("null_model", "relative", "relative_lower", "relative_upper", "p_adjusted",
                "p_equivalence_adjusted")]
 #>    null_model     relative relative_lower relative_upper p_adjusted
-#> 5          AD 0.0609390609    -0.05411094     0.16638171      0.276
-#> 10         MU 0.0007594803    -0.08749546     0.07863759      0.986
+#> 5          AD 0.0609394905    -0.04950192     0.16357433     0.2690
+#> 10         MU 0.0007600062    -0.08431417     0.07754135     0.9855
 #>    p_equivalence_adjusted
-#> 5              0.23515911
-#> 10             0.01441786
+#> 5              0.23280075
+#> 10             0.01139509
 classify_interactions(eq)[, c("null_model", "class", "verdict", "conclusion")]
 #>   null_model class      verdict   conclusion
 #> 1         AD    AD inconclusive inconclusive

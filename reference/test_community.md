@@ -325,7 +325,7 @@ community$taxa
 #> 1    S01 <NA>    chironomini         MU log(response)  0.86012490  5.311814e+00
 #> 2    S01 <NA> orthocladiinae         MU log(response)  0.75764885  1.224869e+00
 #> 3    S01 <NA> physella_acuta         MU log(response)  0.50312043  1.967142e+00
-#> 4    S01 <NA>         cloeon         MU log(response)          NA -8.526513e-14
+#> 4    S01 <NA>         cloeon         MU log(response)          NA -5.684342e-14
 #> 5    S01 <NA>    hydrobiidae         MU log(response)  0.32158362  5.729279e-02
 #> 6    S01 <NA>  lumbriculidae         MU log(response) -0.03509132  8.466980e-04
 #>   p_adjusted
