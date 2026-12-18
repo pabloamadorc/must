@@ -78,6 +78,35 @@ test_that("each element of the plots keeps its colour", {
   expect_identical(plot_palette()$single, "black")
 })
 
+test_that("the interaction never takes the colour of a stressor alone", {
+  okabe <- c("#000000", "#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00",
+             "#CC79A7", "#999999")
+  # A vector of colours: the stressors take the first five, the interaction the sixth
+  pal <- plot_palette(okabe)
+  expect_identical(pal$singles, okabe[1:5])
+  expect_identical(pal$interaction, okabe[[6L]])
+  expect_identical(pal$single, okabe[[1L]])
+  # The same colours from a function
+  fun <- plot_palette(function(n) rep_len(okabe, n))
+  expect_identical(fun[c("single", "interaction", "singles")],
+                   pal[c("single", "interaction", "singles")])
+  # Fewer colours: the interaction takes the last one, the stressors the rest
+  three <- plot_palette(c("red", "blue", "green"))
+  expect_identical(three$interaction, "green")
+  expect_identical(three$singles, c("red", "blue", "red", "blue", "red"))
+  two <- plot_palette(c("red", "blue"))
+  expect_false(two$interaction %in% two$singles)
+  for (palette in list(okabe, c("red", "blue", "green"), "Dark 3", "viridis", "Set 2")) {
+    roles <- plot_palette(palette)
+    expect_false(roles$interaction %in% roles$singles[1:3])
+  }
+  # Palettes of hcl.colors() keep their colours
+  dark <- plot_palette("Dark 3")
+  expect_identical(c(dark$single, dark$interaction),
+                   grDevices::hcl.colors(2, "Dark 3"))
+  expect_identical(dark$singles, grDevices::hcl.colors(5, "Dark 3"))
+})
+
 test_that("theme_must() boxes the panel and puts the legend at the bottom", {
   skip_if_not_installed("ggplot2", "3.5.0")
   parts <- theme_must()

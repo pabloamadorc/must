@@ -240,7 +240,9 @@ test_that("print() and summary() show the class with its magnitude and conclusio
   sm <- summary(est)
   expect_true(all(c("class", "class_support", "relative", "conclusion") %in%
                     names(sm$deviations)))
-  expect_output(print(sm), "Net deviations detected, largest first")
+  expect_output(print(sm), "Net interactions, in the order of the design")
+  expect_output(print(sm), "Resolution: the intervals spanned")
+  expect_true(all(c("resolution", "min_margin") %in% names(sm$deviations)))
   expect_output(print(sm), "No equivalence margin")
   expect_equal(format_with_interval(-0.3214, -0.4801, NA), "-0.32")
   expect_equal(format_with_interval(c(-0.3214, NA), c(-0.4801, NA), c(-0.1512, NA)),

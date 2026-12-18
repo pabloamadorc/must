@@ -100,7 +100,11 @@ whole experiment. The legends go at the bottom.
 \details{
 The points are filled when the adjusted p-value is below \code{alpha} and
 open otherwise; diamonds have no p-value, and triangles come from a
-treatment combination with only zeros (no interval). In \code{type = "effects"} the effects of the stressors alone are blue, the expected
+treatment combination with only zeros (no interval). With an equivalence
+margin, the interactions of \code{type = "interactions"} and \code{"models"} show
+their verdict instead (filled when a deviation is detected, square when
+it lies within the margin), and the plots on the relative scale draw the
+margin as a shaded band, as in \code{\link[=plot.must_interactions]{plot.must_interactions()}}. In \code{type = "effects"} the effects of the stressors alone are blue, the expected
 combined effect grey, the observed one black and the interaction orange,
 with the palette of the package (see \code{\link[=must_palette]{must_palette()}}); in
 \code{type = "interactions"} each interaction takes the colour of its class,

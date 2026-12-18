@@ -155,6 +155,18 @@ each taxon. `choice$sets` gives the null models reached in each set and day.
 
 ### 4. Null models
 
+Each null model gives "no interaction" its own meaning, and each interaction
+is estimated on the scale of its null model:
+
+| Null model | "No interaction" means | Interaction estimate (two stressors) |
+|---|---|---|
+| AD, simple addition | changes add up on the response scale | yAB − yA − yB + y0 |
+| MU, multiplicative | relative changes multiply | ln yAB − ln yA − ln yB + ln y0 |
+| DO, dominance | the strongest single effect prevails | min(yAB, y0) − min(yA, yB) |
+| BL, Bliss independence | relative responses w = y / y0 multiply | wAB − wA wB |
+| SAM, stress addition | the general stresses of the stressors add up | wAB − wSAM |
+| CA, concentration addition | each stressor acts as a dilution of the others | wAB − wCA |
+
 The guidelines leave the three null models of Madge Pimentel et al. (2025).
 `estimate_interactions()` takes them from `choice` and keeps its criteria and
 reasons in `settings$null_model_choice`:
@@ -362,8 +374,10 @@ their estimated covariance (Krinsky & Robb 1986). With the replication of
 most mesocosm experiments that is too optimistic: the variance is estimated
 by maximum likelihood, which underestimates it with few degrees of freedom,
 and the normal ignores the uncertainty of that estimate. In simulated 2 x 2
-experiments with three replicates per combination, the asymptotic tests
-rejected a true null model in 10–17% of the cases instead of 5%. By default
+experiments with three units per combination, the asymptotic tests rejected
+a true null model in 9–17% of the cases instead of 5%, and the corrected
+ones in 1–7%; at equal type I error both detected the same interactions
+(`vignette("small-sample")` compares the two settings in detail). By default
 (`correction = "small_sample"`) must refits the selected model by REML and
 draws from a multivariate t whose degrees of freedom follow the experimental
 units (column `df`). For a Gaussian model without random effects the AD
@@ -1306,6 +1320,46 @@ represent their mechanistic assumptions when an increase in the response
 means tolerance (survival, abundance), and AD can predict impossible
 negative values (flagged as `expected_below_zero`), in which case a deviation
 from it says little about the mechanism (Madge Pimentel et al. 2025).
+
+## What has been checked
+
+* Verified against independent results: cell means and delta-method
+  standard errors for Gaussian and Poisson models (hand calculations); with
+  the small-sample correction, the AD intervals of a Gaussian model equal
+  those of `lm()`; Welch–Satterthwaite degrees of freedom with one
+  dispersion per combination; the probability of a combination with only
+  zeros (closed forms and numerical integration); the dominance estimate;
+  the identity *net = pure + pairwise interactions* for three stressors;
+  the Bliss net and emergent interactions and their rescaled values (eqs.
+  2.1–2.4 of Beppler et al. 2016); the stress addition model (eqs. 2–5 of
+  Liess et al. 2016); concentration addition (no interaction in data that
+  follow it, log-logistic fits equal to `nls()`); for models fitted outside
+  must, the interaction coefficients and tests of `lm()`, `glm()`,
+  `mgcv::gam()`, glmmTMB and lme4 models; the 45 rows of Table 1 of
+  Piggott et al. (2015); and the seven steps of Fig. 3 of Schäfer & Piggott
+  (2018), with the effects of the stressors alone and their intervals.
+* Type I error and power in simulated 2 × 2 experiments (Gaussian, Gamma,
+  negative binomial and Poisson models, with and without repeated
+  measures). With three replicates per combination, the asymptotic tests
+  rejected a true null model in 10–17% of the experiments (Gaussian AD
+  12.8%, Gamma MU 13.5%, negative binomial MU 10.3%, Gaussian DO 16.5%) and
+  the corrected ones in 2–7%; Poisson tests, without a dispersion
+  parameter, are the same either way. `vignette("small-sample")` repeats the
+  comparison with 3 to 10 units per combination and the same experiments
+  for both settings: with three units the asymptotic tests rejected a true
+  null model in 9–17% of the experiments and the corrected ones in 1–7%,
+  and at equal type I error both detected the same interactions.
+* Tried on 36 published multiple-stressor data sets with different designs
+  (full and partial factorials with two to twelve stressors, gradients,
+  checkerboards, blocks, split plots, repeated measures, pre-treatment
+  samplings, a stressor applied later than the others, controls shared by
+  several groups or orders of application, survival out of a number of
+  animals, counts per unit of effort, sequential exposures): the description
+  of each design matches an independent tabulation of the original files,
+  and the results that do not depend on the model (raw cell means, net
+  deviations as sums of pure interactions) agree; 143 checks, all passed.
+* `R CMD check` runs on Linux, macOS and Windows with GitHub Actions,
+  including the DHARMa residual checks.
 
 ## References
 

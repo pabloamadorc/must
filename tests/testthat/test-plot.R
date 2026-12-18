@@ -102,6 +102,37 @@ test_that("type = \"interactions\" draws one row per interaction, on either scal
   expect_identical(do$class_code, "n/a")
 })
 
+test_that("with a margin, the interactions show their verdict and the relative plots a band", {
+  d <- two_by_two_counts()
+  des <- describe_design(d, c("a", "b"), control = c(a = "0", b = "0"), unit = "id")
+  fit <- fit_responses(d, "count", des, families = list(poisson = stats::poisson()),
+                       residual_checks = FALSE, quiet = TRUE)
+  est <- estimate_interactions(fit, null_models = c("AD", "MU", "DO"), n_sim = 500, seed = 1,
+                               margin = 0.3)
+  local_null_device()
+  int <- est$estimates[est$estimates$component == "interaction", ]
+  expected <- interaction_verdict(int$p_adjusted, int$p_equivalence_adjusted, int$status,
+                                  0.05, has_margin = TRUE)
+  models <- plot(est, type = "models")
+  expect_identical(models$verdict, expected[match(models$null_model, int$null_model)])
+  rel <- plot(est, type = "interactions", null_model = "MU", scale = "relative")
+  expect_identical(rel$verdict, expected[int$null_model == "MU"])
+  # The effects plot keeps the points of the tests.
+  expect_true(all(is.na(plot(est)$verdict)))
+  # Without a margin, no verdicts.
+  expect_true(all(is.na(plot(counts_estimates(), type = "models")$verdict)))
+  expect_identical(verdict_symbol("negligible"), list(pch = 22, filled = TRUE))
+  expect_identical(verdict_symbol("inconclusive"), list(pch = 21, filled = FALSE))
+  skip_if_not_installed("ggplot2", "3.5.0")
+  g <- ggplot2::autoplot(est, type = "models")
+  expect_s3_class(g$layers[[1L]]$geom, "GeomRect")
+  expect_true(all(as.character(g$data$test) %in% c(verdict_labels, "p not available")))
+  plain <- ggplot2::autoplot(est, type = "interactions", null_model = "MU")
+  expect_false(inherits(plain$layers[[1L]]$geom, "GeomRect"))
+  banded <- ggplot2::autoplot(est, type = "interactions", null_model = "MU", scale = "relative")
+  expect_s3_class(banded$layers[[1L]]$geom, "GeomRect")
+})
+
 test_that("type = \"models\" draws the relative deviation under each null model", {
   est <- counts_estimates()
   local_null_device()
@@ -352,6 +383,28 @@ test_that("autoplot() draws interactions, null models and times with ggplot2", {
   expect_identical(sort(unique(time$data$time_value)), c(7, 14, 21))
   expect_setequal(unique(as.character(time$data$part)),
                   c("Effects relative to the reference", "Net interaction"))
+  # The name of the upper panels is drawn on two lines, so that it fits in
+  # short figures
+  grob_labels <- function(g) {
+    if (inherits(g, "text") || inherits(g, "titleGrob")) {
+      return(c(if (!is.null(g$label)) as.character(g$label),
+               unlist(lapply(g$children, grob_labels))))
+    }
+    kids <- c(if (!is.null(g$grobs)) g$grobs, if (!is.null(g$children)) g$children)
+    unlist(lapply(kids, grob_labels))
+  }
+  strips <- grob_labels(ggplot2::ggplotGrob(time))
+  expect_true("Effects relative\nto the reference" %in% strips)
+  expect_true("Net interaction" %in% strips)
+  # With a vector of colours, the interaction keeps a colour of its own
+  okabe <- c("#000000", "#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00")
+  coloured <- ggplot2::ggplot_build(ggplot2::autoplot(est, type = "time", null_model = "MU",
+                                                      palette = okabe))
+  series <- coloured$plot$scales$get_scales("colour")
+  colours <- series$palette(nlevels(coloured$plot$data$series))
+  names(colours) <- levels(coloured$plot$data$series)
+  expect_identical(unname(colours[["Interaction"]]), okabe[[6L]])
+  expect_false(colours[["Interaction"]] %in% colours[grepl("alone$", names(colours))])
   for (p in list(int, rel, none, models, time)) {
     expect_identical(p$theme$legend.position, "bottom")
     expect_silent(ggplot2::ggplotGrob(p))

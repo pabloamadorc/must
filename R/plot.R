@@ -100,13 +100,29 @@
 #'   `estimand`, `component` (`"single"`, `"expected"`, `"combined"` or
 #'   `"interaction"`), `stressor`, `estimate`, `lower`, `upper` (the values
 #'   drawn: relative deviations for `type = "models"` and `scale =
-#'   "relative"`), `p_adjusted`, `status`, `class_code` (for interactions)
-#'   and `page`.
+#'   "relative"`), `p_adjusted`, `status`, `class_code` (for interactions),
+#'   `verdict` (for the interactions of `type = "interactions"` and
+#'   `"models"` with an equivalence margin, see [classify_interactions()];
+#'   `NA` otherwise) and `page`.
 #'
 #' @details
 #' Filled points are estimates whose adjusted p-value is below `alpha`, open
 #' points the rest; a diamond (`type = "effects"` and `"interactions"`) or a
 #' cross (`type = "models"` and `"time"`) marks an estimate without p-value.
+#' When [estimate_interactions()] was given an equivalence `margin`, the
+#' points of the interactions show their verdict instead (types
+#' `"interactions"` and `"models"`): filled when a deviation is detected and
+#' square when the deviation is shown to lie within the margin, so that a
+#' filled circle is a deviation, a filled square a negligible deviation, an
+#' open square an equivalent interaction and an open circle an inconclusive
+#' one; in `type = "models"` the null models are then told apart by their
+#' colour and the column on the left. On the relative scale (`type =
+#' "models"`, and `type = "interactions"` with `scale = "relative"`) the
+#' margin is drawn as a shaded band around zero: an interval inside the band
+#' shows a deviation too small to matter, one that straddles its edge does
+#' not tell. These plots of the relative deviations are the ones to report:
+#' every interaction with its interval, on a scale shared by all null models,
+#' next to the deviation that matters.
 #' Interactions or effects tested from a treatment combination with only
 #' zeros (`status = "boundary"`) have no interval and are drawn as
 #' triangles in `type = "effects"` and `"interactions"`; infinite estimates
@@ -246,7 +262,7 @@ interaction_plot_options <- function(x, type, response, null_model, estimand, ti
     label_style = label_style, label_width = label_width, per_page = per_page,
     xlim = xlim, ylim = ylim, ylim_interaction = ylim_interaction, main = main,
     stressors = stressors, time_name = x$design$spec$time, level = x$settings$level,
-    palette = palette, call = call
+    margin = x$settings$margin, palette = palette, call = call
   )
   opts
 }
@@ -701,9 +717,48 @@ restore_ask <- function(old) {
 }
 
 plot_result <- function(rows) {
+  if (!"verdict" %in% names(rows)) rows$verdict <- rep(NA_character_, nrow(rows))
   rows[c("response", "context", "time", "set_id", "null_model", "estimand", "component",
          "stressor", "estimate", "lower", "upper", "p_adjusted", "status", "class_code",
-         "page")]
+         "verdict", "page")]
+}
+
+# Verdict of each interaction row (see interaction_verdict()) when an
+# equivalence margin was declared, NA otherwise; with it the points show the
+# verdict: filled when a deviation is detected, squares when the deviation is
+# shown to lie within the margin.
+plot_verdicts <- function(x, d, alpha) {
+  if (is.null(x$settings$margin) || nrow(d) == 0L) {
+    return(rep(NA_character_, nrow(d)))
+  }
+  p_eq <- if (is.null(d$p_equivalence_adjusted)) rep(NA_real_, nrow(d)) else d$p_equivalence_adjusted
+  interaction_verdict(d$p_adjusted, p_eq, d$status, alpha, has_margin = TRUE)
+}
+
+# Symbol and fill of the point of a verdict: a filled circle for a deviation,
+# a filled square for a negligible deviation, an open square for an
+# equivalent interaction and an open circle for an inconclusive one.
+verdict_symbol <- function(verdict) {
+  list(pch = if (verdict %in% c("negligible", "equivalent")) 22 else 21,
+       filled = verdict %in% c("deviation", "negligible"))
+}
+
+verdict_labels <- c(deviation = "deviation", negligible = "negligible deviation",
+                    equivalent = "equivalent", inconclusive = "inconclusive")
+
+# The equivalence margin as a shaded band from -margin to margin, behind the
+# points of a plot on the relative scale.
+draw_margin_band <- function(margin, pal, from = NULL, to = NULL) {
+  usr <- graphics::par("usr")
+  if (is.null(from)) from <- usr[[3L]]
+  if (is.null(to)) to <- usr[[4L]]
+  graphics::rect(-margin, from, margin, to, border = NA,
+                 col = grDevices::adjustcolor(pal$faint, alpha.f = 0.18))
+}
+
+# Text of the subtitle about the margin band.
+margin_note <- function(margin) {
+  sprintf("shaded: equivalence margin +/-%s", format(signif(margin, 3)))
 }
 
 # type = "effects" ------------------------------------------------------------
@@ -799,6 +854,7 @@ plot_interactions <- function(x, opts) {
 interactions_rows <- function(x, opts) {
   d <- plot_interaction_rows(x, opts)
   d$class_code <- plot_class_codes(x, d, opts$alpha)
+  d$verdict <- plot_verdicts(x, d, opts$alpha)
   several_contexts <- length(unique(d$context)) > 1L
   several_times <- length(unique(d$time)) > 1L
   group <- opts$group_by
@@ -833,6 +889,7 @@ interactions_rows <- function(x, opts) {
     lower = if (relative) d$relative_lower else d$lower,
     upper = if (relative) d$relative_upper else d$upper,
     p_adjusted = d$p_adjusted, status = d$status, class_code = d$class_code,
+    verdict = d$verdict,
     header = header, block = block, color = plot_palette(opts$palette)$interaction,
     stringsAsFactors = FALSE
   )
@@ -855,9 +912,10 @@ draw_margin_forest <- function(rows, d, opts, xlab, class_mode, most) {
   drawable <- rows$status %in% c("ok", "boundary") & !is.na(rows$estimate)
   boundary <- drawable & rows$status == "boundary"
   with_interval <- drawable & !boundary
+  band <- if (identical(opts$scale, "relative") && !is.null(opts$margin)) opts$margin else NULL
   xlim <- if (is.null(opts$xlim)) {
-    plot_limits(rows$estimate[drawable], rows$lower[with_interval], rows$upper[with_interval],
-                pad = 0.06)
+    plot_limits(c(rows$estimate[drawable], if (!is.null(band)) c(-band, band)),
+                rows$lower[with_interval], rows$upper[with_interval], pad = 0.06)
   } else {
     opts$xlim
   }
@@ -888,7 +946,7 @@ draw_margin_forest <- function(rows, d, opts, xlab, class_mode, most) {
   pages <- unique(page)
   old_ask <- ask_new_pages(length(pages))
   on.exit(restore_ask(old_ask), add = TRUE)
-  subtitle <- plot_subtitle(d, opts)
+  subtitle <- plot_subtitle(d, opts, extra = if (!is.null(band)) margin_note(band))
   default_title <- sprintf("%s \u00b7 %s \u00b7 %s", opts$response, opts$null_model,
                            opts$estimand)
   for (pg in pages) {
@@ -899,6 +957,7 @@ draw_margin_forest <- function(rows, d, opts, xlab, class_mode, most) {
     y <- pos$y
     graphics::plot(NA, xlim = xlim, ylim = c(0, pos$top), xaxs = "i", yaxs = "i",
                    yaxt = "n", ylab = "", xlab = xlab, bty = "n")
+    if (!is.null(band)) draw_margin_band(band, pal)
     graphics::abline(v = 0, lty = 2, col = pal$soft)
     for (i in seq_along(k)) {
       j <- k[[i]]
@@ -921,8 +980,15 @@ draw_margin_forest <- function(rows, d, opts, xlab, class_mode, most) {
       }
       p <- r$p_adjusted[[i]]
       expected <- r$component[[i]] == "expected"
-      pch <- if (boundary[[j]]) 24 else if (expected || is.na(p)) 23 else 21
-      filled <- boundary[[j]] || (!expected && !is.na(p) && p < opts$alpha)
+      verdict <- if (is.null(r$verdict)) NA_character_ else r$verdict[[i]]
+      if (!boundary[[j]] && !is.na(verdict)) {
+        sym <- verdict_symbol(verdict)
+        pch <- sym$pch
+        filled <- sym$filled
+      } else {
+        pch <- if (boundary[[j]]) 24 else if (expected || is.na(p)) 23 else 21
+        filled <- boundary[[j]] || (!expected && !is.na(p) && p < opts$alpha)
+      }
       graphics::points(v, y[[i]], pch = pch, col = col, bg = if (filled) col else "white",
                        cex = 1.1)
     }
@@ -1012,16 +1078,23 @@ fit_pages <- function(block, n_text, n_head, height, line, most) {
 
 # Only the kinds of point that the page shows.
 draw_forest_legend <- function(r, drawable, boundary, alpha, xlim, pal) {
-  tested <- drawable & !boundary & r$component != "expected"
+  verdict <- if (is.null(r$verdict)) rep(NA_character_, nrow(r)) else r$verdict
+  by_verdict <- drawable & !boundary & !is.na(verdict)
+  tested <- drawable & !boundary & r$component != "expected" & !by_verdict
   sig <- !is.na(r$p_adjusted) & r$p_adjusted < alpha
-  entries <- list(
+  verdict_entries <- lapply(names(verdict_labels), function(v) {
+    sym <- verdict_symbol(v)
+    list(any(by_verdict & verdict == v), verdict_labels[[v]], sym$pch,
+         if (sym$filled) pal$interaction else "white")
+  })
+  entries <- c(verdict_entries, list(
     list(any(tested & sig), sprintf("adjusted p < %s", format(alpha)), 21, pal$interaction),
     list(any(tested & !sig & !is.na(r$p_adjusted)), sprintf("adjusted p >= %s", format(alpha)),
          21, "white"),
     list(any(tested & is.na(r$p_adjusted)), "p not available", 23, "white"),
     list(any(boundary), "Only zeros: no interval", 24, pal$interaction),
     list(any(!drawable), "NE: no estimate", NA_real_, NA_character_)
-  )
+  ))
   entries <- Filter(function(e) e[[1L]], entries)
   # Height above the plot, in inches, of the top of the legend.
   bottom <- 0.22
@@ -1043,6 +1116,8 @@ draw_forest_legend <- function(r, drawable, boundary, alpha, xlim, pal) {
 plot_models <- function(x, opts) {
   d <- plot_interaction_rows(x, opts)
   d$class_code <- plot_class_codes(x, d, opts$alpha)
+  d$verdict <- plot_verdicts(x, d, opts$alpha)
+  band <- opts$margin
   pal <- plot_palette(opts$palette)
   cex <- 0.8
   show_class <- opts$classes != "none"
@@ -1051,7 +1126,8 @@ plot_models <- function(x, opts) {
   block <- paste_key(d$context, d$set_id, d$time)
   d$page <- plot_pages(block, if (is.null(opts$per_page)) 4L else opts$per_page)
   xlim <- if (is.null(opts$xlim)) {
-    plot_limits(d$relative, d$relative_lower, d$relative_upper, pad = 0.04, extension = 1)
+    plot_limits(c(d$relative, if (!is.null(band)) c(-band, band)), d$relative_lower,
+                d$relative_upper, pad = 0.04, extension = 1)
   } else {
     opts$xlim
   }
@@ -1069,7 +1145,11 @@ plot_models <- function(x, opts) {
   }
   # A single sampling time goes under the title; several, above each block.
   several_times <- length(unique(d$time)) > 1L
-  subtitle <- plot_subtitle(d, opts, extra = sprintf("filled: adjusted p < %s", format(opts$alpha)))
+  subtitle <- plot_subtitle(d, opts, extra = if (is.null(band)) {
+    sprintf("filled: adjusted p < %s", format(opts$alpha))
+  } else {
+    c("filled: deviation detected; square: within the margin", margin_note(band))
+  })
   default_title <- sprintf("%s \u00b7 %s interaction", opts$response, opts$estimand)
   for (pg in pages) {
     y_row <- rep(NA_real_, nrow(d))
@@ -1117,7 +1197,10 @@ plot_models <- function(x, opts) {
     x_class <- from_left(-0.25)
     graphics::text(c(x_model, if (show_class) x_class), 0.65, c("Model", if (show_class) "Class"),
                    xpd = NA, cex = cex * 0.9, font = 2, col = pal$ink)
-    for (band in bands) graphics::segments(0, band[[1L]], 0, band[[2L]], col = pal$faint, lty = 2)
+    for (b in bands) {
+      if (!is.null(band)) draw_margin_band(band, pal, b[[1L]], b[[2L]])
+      graphics::segments(0, b[[1L]], 0, b[[2L]], col = pal$faint, lty = 2)
+    }
     for (h in heads) {
       graphics::text(xlim[[1L]], h$y, h$text, adj = c(0, 0.5), cex = cex, font = h$font,
                      col = pal$ink)
@@ -1143,8 +1226,14 @@ plot_models <- function(x, opts) {
         next
       }
       p <- d$p_adjusted[[i]]
-      graphics::points(v, yi, pch = if (is.na(p)) 4 else pal$model_pch[[nm]], col = col,
-                       bg = if (!is.na(p) && p < opts$alpha) col else "white", cex = 1.05)
+      if (!is.na(d$verdict[[i]])) {
+        sym <- verdict_symbol(d$verdict[[i]])
+        graphics::points(v, yi, pch = sym$pch, col = col, bg = if (sym$filled) col else "white",
+                         cex = 1.05)
+      } else {
+        graphics::points(v, yi, pch = if (is.na(p)) 4 else pal$model_pch[[nm]], col = col,
+                         bg = if (!is.na(p) && p < opts$alpha) col else "white", cex = 1.05)
+      }
     }
     graphics::mtext(subtitle, side = 3, line = 0.25, cex = 0.7, col = pal$soft)
     if (show_class) {

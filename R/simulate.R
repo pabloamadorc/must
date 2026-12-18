@@ -164,12 +164,19 @@
 #'     standard error), `detected_positive` and `detected_negative` (detected
 #'     with a positive or a negative estimate), `mean_estimate`, `bias`
 #'     (mean estimate minus the true one), `coverage` (share of the
-#'     confidence intervals that contain the true interaction) and, with a
+#'     confidence intervals that contain the true interaction), `resolution`
+#'     (median half-width of the intervals of the relative deviation: a
+#'     deviation of this size is detected in about half of the experiments),
+#'     `exaggeration` and `wrong_sign` (when the true interaction is not zero:
+#'     the mean of |estimate| / |true interaction| among the interactions
+#'     detected, and the share of them with the sign opposite to the true one,
+#'     the type M and type S errors of Gelman & Carlin 2014) and, with a
 #'     `margin`, `equivalent`, `negligible`, `deviation_verdict` and
 #'     `inconclusive` (shares of each verdict).
 #'   * `experiments`: one row per simulated experiment, null model, set,
 #'     time and estimand, with the estimates of [estimate_interactions()]
-#'     (`estimate`, `lower`, `upper`, `relative`, `p_value`, `p_adjusted`,
+#'     (`estimate`, `lower`, `upper`, `relative`, `relative_lower`,
+#'     `relative_upper`, `resolution`, `p_value`, `p_adjusted`,
 #'     `p_equivalence_adjusted`, `status`), the `family` selected by
 #'     [fit_responses()], whether the interaction was `detected` and its
 #'     `verdict`.
@@ -316,6 +323,10 @@
 #'   assume.
 #'
 #' @references
+#' Gelman, A., & Carlin, J. (2014). Beyond power calculations: Assessing
+#' type S (sign) and type M (magnitude) errors. *Perspectives on
+#' Psychological Science*, 9(6), 641–651. \doi{10.1177/1745691614551642}
+#'
 #' Liess, M., Foit, K., Knillmann, S., Schäfer, R. B., & Liess, H.-D. (2016).
 #' Predicting the synergy of multiple stress effects. *Scientific Reports*,
 #' 6, 32965. \doi{10.1038/srep32965}
@@ -326,7 +337,9 @@
 #' for stressor interactions. *Ecology and Evolution*, 15, e71959.
 #' \doi{10.1002/ece3.71959}
 #'
-#' @seealso [plot.must_simulation()] to draw the rates.
+#' @seealso [plot.must_simulation()] to draw the rates, [plan_units()] to
+#'   compare numbers of units and [design_analysis()] for the same quantities
+#'   from the estimates of an experiment.
 #'
 #' @examples
 #' # A 2 x 2 factorial with five jars per combination
@@ -1901,8 +1914,9 @@ sim_experiment_rows <- function(rows, d, ids, responses, family_of, by, alpha, h
                     stringsAsFactors = FALSE)
   for (col in c("null_model", "context", by, "time", "set_id", "order", "stressors", "levels",
                 "background", "estimand", "estimate", "lower", "upper", "relative",
-                "p_value", "p_adjusted", "p_equivalence_adjusted", "status")) {
-    out[[col]] <- rows[[col]]
+                "relative_lower", "relative_upper", "resolution", "p_value", "p_adjusted",
+                "p_equivalence_adjusted", "status")) {
+    out[[col]] <- if (is.null(rows[[col]])) rep(NA_real_, nrow(rows)) else rows[[col]]
   }
   out$time <- as.character(out$time)
   out$family <- unname(family_of[rows$response])
@@ -1922,6 +1936,7 @@ sim_empty_experiments <- function(by) {
     time = character(), set_id = character(), order = integer(), stressors = character(),
     levels = character(), background = character(), estimand = character(),
     estimate = numeric(), lower = numeric(), upper = numeric(), relative = numeric(),
+    relative_lower = numeric(), relative_upper = numeric(), resolution = numeric(),
     p_value = numeric(), p_adjusted = numeric(), p_equivalence_adjusted = numeric(),
     status = character(), family = character(), detected = logical(), verdict = character(),
     stringsAsFactors = FALSE
@@ -2029,12 +2044,38 @@ sim_rates <- function(e, tv, s, spec, d, nm, truth, est, tt, n_experiments, has_
   } else {
     NA_real_
   }
+  magnitude <- sim_magnitude(tested, true_estimate, null_true)
+  out$resolution <- magnitude$resolution
+  out$exaggeration <- magnitude$exaggeration
+  out$wrong_sign <- magnitude$wrong_sign
   if (has_margin) {
     v <- tested$verdict
     out$equivalent <- share(v %in% "equivalent")
     out$negligible <- share(v %in% "negligible")
     out$deviation_verdict <- share(v %in% "deviation")
     out$inconclusive <- share(v %in% "inconclusive")
+  }
+  out
+}
+
+# Resolution of the experiments (median half-width of the intervals of the
+# relative deviation) and, when the true interaction is not zero, the errors
+# of the interactions detected: the exaggeration ratio, the mean of
+# |estimate| / |true| among them (the expected type M error of Gelman and
+# Carlin 2014), and the share with the sign opposite to the true one (type S).
+# Detections without an estimate (combinations with only zeros) are left out.
+sim_magnitude <- function(tested, true_estimate, null_true) {
+  res <- tested$resolution[is.finite(tested$resolution)]
+  out <- list(resolution = if (length(res) > 0L) stats::median(res) else NA_real_,
+              exaggeration = NA_real_, wrong_sign = NA_real_)
+  if (!isFALSE(null_true) || !is.finite(true_estimate) || true_estimate == 0) {
+    return(out)
+  }
+  detected <- tested$detected %in% TRUE & is.finite(tested$estimate)
+  if (any(detected)) {
+    est <- tested$estimate[detected]
+    out$exaggeration <- mean(abs(est) / abs(true_estimate))
+    out$wrong_sign <- mean(sign(est) != sign(true_estimate))
   }
   out
 }
@@ -2125,6 +2166,12 @@ print.must_simulation <- function(x, n = 12L, ...) {
   show$detected <- ifelse(is.na(res$detected), "-", sprintf("%.3f", res$detected))
   show$mc_se <- ifelse(is.na(res$detected_mc_se), "-", sprintf("%.3f", res$detected_mc_se))
   show$n <- res$n_estimated
+  if (!is.null(res$resolution)) {
+    show$resolution <- ifelse(is.na(res$resolution), "-", format(signif(res$resolution, 2)))
+    show$exaggeration <- ifelse(is.na(res$exaggeration), "-",
+                                sprintf("%.1f", res$exaggeration))
+    show$wrong_sign <- ifelse(is.na(res$wrong_sign), "-", sprintf("%.3f", res$wrong_sign))
+  }
   if (!is.null(s$margin)) {
     show$equivalent <- ifelse(is.na(res$equivalent), "-", sprintf("%.3f", res$equivalent))
   }
@@ -2139,7 +2186,9 @@ print.must_simulation <- function(x, n = 12L, ...) {
                                     compact_levels(sets$levels, spec$control)),
                             collapse = "; "), "\n", sep = "")
   }
-  cat("true: the relative deviation that the true means give under each null model.\n")
+  cat(paste("true: the relative deviation that the true means give under each null model;",
+            "resolution: median half-width of the intervals of the relative deviation;",
+            "exaggeration and wrong_sign: of the detected interactions.\n"))
   invisible(x)
 }
 

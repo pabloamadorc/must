@@ -2,9 +2,15 @@
 % Please edit documentation in R/report.R
 \name{report_interactions}
 \alias{report_interactions}
-\title{Report the methods and the decisions of an analysis}
+\title{Report the methods, results and decisions of an analysis}
 \usage{
-report_interactions(x, classes = NULL, agreement = NULL, justification = NULL)
+report_interactions(
+  x,
+  classes = NULL,
+  agreement = NULL,
+  justification = NULL,
+  max_listed = 6L
+)
 }
 \arguments{
 \item{x}{The output of \code{\link[=estimate_interactions]{estimate_interactions()}}.}
@@ -19,10 +25,16 @@ to describe the agreement among the null models.}
 the choice of null models; it is added to the methods as given. When the
 null models came from \code{\link[=suggest_null_models]{suggest_null_models()}}, the criteria behind them
 are described without it.}
+
+\item{max_listed}{Largest number of net interactions of a response under
+a null model that the results describe one by one; above it, they are
+summarised. Default 6.}
 }
 \value{
 An object of class \code{must_report}, a list with \code{methods} (the
-paragraphs, a character vector), \code{decisions} (a data frame with columns
+paragraphs, a character vector), \code{results} (the paragraphs of the
+results, a character vector), \code{checklist} (a data frame with columns
+\code{item}, \code{status} and \code{detail}), \code{decisions} (a data frame with columns
 \code{step}, \code{decision}, \code{argument}, \code{value}, \code{default} and \code{source}) and
 \code{references} (the works cited, formatted, a character vector). \code{format()}
 gives the whole report as lines of plain text or, with \code{format = "markdown"}, of markdown for an R Markdown or Quarto document (in a chunk
@@ -33,10 +45,12 @@ Writes, from the output of \code{\link[=estimate_interactions]{estimate_interact
 statistical analysis as paragraphs of text and a table with every decision
 behind it: the design, the model of each response, the null models and why
 they were chosen, the inference and, when given, the classification of the
-interactions and the agreement among null models. The text cites the
-methods used and lists their references. Every value comes from the
-settings of the objects, so the description matches the analysis that was
-run.
+interactions and the agreement among null models. It also writes the
+results: every net interaction by its magnitude, with its interval, the
+resolution of the experiment and its conclusion, and a checklist of what a
+report of the experiment should give. The text cites the methods used and
+lists their references. Every value comes from the objects, so the
+description matches the analysis that was run.
 }
 \details{
 The methods have up to five paragraphs: the design (stressors, units,
@@ -52,6 +66,26 @@ They are written in English, in the past tense, for the methods section of
 a manuscript, and are meant to be edited: the description of the
 experiment itself (organisms, exposure, measurements) is left to the
 authors.
+
+The results have a paragraph per response with every net interaction (the
+average over the sampling times, when there is one): its relative
+deviation, (observed - expected) / reference, as a percentage of the
+response of the reference combination, with its interval and the
+resolution of the experiment (the half-width of the interval), its
+conclusion (its verdict, with an equivalence margin) and, when \code{classes}
+is given, its class with its support. A response with more than
+\code{max_listed} interactions under a null model gets a summary of them
+instead. The magnitudes come first because the classes and the counts of
+significant interactions depend on the replication: the deviations that
+reach significance in an experiment with a coarse resolution are
+overestimates (see "Resolution and magnitude" in
+\code{\link[=estimate_interactions]{estimate_interactions()}}).
+
+The checklist (\code{checklist}) says, for each piece of information that a
+report of a multiple-stressor experiment should give (Burgess et al.
+2022), whether these objects give it (\code{"reported"}), whether the analysis
+lacks it (\code{"missing"}, such as an equivalence margin) or whether it is for
+the authors to add (\code{"to add"}, such as the raw data), with the detail.
 
 The table of decisions has one row per decision, with the function
 (\code{step}) and argument that control it, the value used, the default and
@@ -83,11 +117,19 @@ est <- estimate_interactions(fits, null_models = c("AD", "MU"), n_sim = 2000,
   seed = 1)
 report <- report_interactions(est, classes = classify_interactions(est))
 report
+report$checklist
 report$decisions[, c("decision", "value", "source")]
 # Markdown, for an R Markdown document (in a chunk with results = "asis")
 cat(format(report, format = "markdown"), sep = "\n")
 }
+\references{
+Burgess, B. J., Jackson, M. C., & Murrell, D. J. (2022). Are experiment
+sample sizes adequate to detect biologically important interactions
+between multiple stressors? \emph{Ecology and Evolution}, 12(9), e9289.
+\doi{10.1002/ece3.9289}
+}
 \seealso{
 \code{\link[=estimate_interactions]{estimate_interactions()}}, \code{\link[=suggest_null_models]{suggest_null_models()}},
-\code{\link[=classify_interactions]{classify_interactions()}}, \code{\link[=compare_null_models]{compare_null_models()}}.
+\code{\link[=classify_interactions]{classify_interactions()}}, \code{\link[=compare_null_models]{compare_null_models()}}, \code{\link[=effect_sizes]{effect_sizes()}},
+\code{\link[=design_analysis]{design_analysis()}}.
 }

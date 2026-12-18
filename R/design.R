@@ -344,21 +344,24 @@ reserved_names <- function() {
     "confounded", "context", "control_mean", "covered", "coverage", "critical",
     "curve_identifiable", "detected", "detected_mc_se", "detected_negative",
     "detected_positive", "deviation", "df", "direction", "equivalence", "estimand",
-    "estimate", "excluded", "expected", "expected_from", "experiment", "false_detected",
+    "estimate", "exaggeration", "excluded", "expected", "expected_from", "experiment",
+    "false_detected",
     "family", "inference", "level", "levels", "lower", "lower_pointwise", "max_estimate",
-    "mc_se", "mean", "mean_estimate", "meaning", "min_units", "missing_for_net",
+    "mc_se", "mean", "mean_estimate", "meaning", "min_margin", "min_units", "missing_for_net",
     "missing_for_pure", "n_deviating", "n_equivalent", "n_estimated", "n_experiments",
     "n_obs", "n_points", "n_stressed", "n_taxa", "n_tested", "n_times", "n_units",
     "net_identifiable", "note", "null_model", "observed", "order", "p_adjusted",
     "p_equivalence", "p_equivalence_adjusted", "p_global", "p_simultaneous", "p_value",
-    "pattern", "pure_identifiable", "quantity", "ray", "reason", "relative",
-    "relative_lower", "relative_upper", "rescaled", "rescaled_class", "response", "scale",
+    "pattern", "plausible", "power", "pure_identifiable", "quantity", "ray", "reason",
+    "relative", "relative_lower", "relative_se", "relative_upper", "rescaled",
+    "rescaled_class", "resolution", "response", "scale",
     "se", "set_id", "share_AD", "share_deviation", "share_detected", "share_equivalent",
     "share_inconclusive", "share_minusA", "share_minusS", "share_negligible",
     "share_plusA", "share_plusS", "shared", "single_a", "single_b", "single_codes",
     "slope_a", "slope_b", "statistic", "status", "stressor", "stressor_a", "stressor_b",
     "stressors", "taxon", "time", "true", "true_estimate", "true_max", "true_relative",
-    "true_relative_max", "truth", "upper", "upper_pointwise", "verdict", "weight")
+    "true_relative_max", "truth", "upper", "upper_pointwise", "verdict", "vi", "weight",
+    "wrong_sign", "yi")
 }
 
 # Columns chosen by the user cannot have the names of the internal columns of

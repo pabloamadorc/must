@@ -64,9 +64,15 @@ test_that("the documented workflow runs end to end on polazzo_zooplankton", {
   expect_identical(report$decisions$value[report$decisions$argument == "null_models" &
                                             report$decisions$step == "estimate_interactions()"],
                    "AD, MU, DO")
+  expect_true(length(report$results) >= 2L)
+  expect_named(report$checklist, c("item", "status", "detail"))
+  es <- effect_sizes(est)
+  expect_equal(nrow(es), sum(est$estimates$component == "interaction"))
+  expect_equal(es$vi, es$relative_se^2)
   sm <- summary(est)
   expect_s3_class(sm, "summary.must_interactions")
   expect_output(print(sm), "Classes of the net deviations")
+  expect_output(print(sm), "Net interactions, in the order of the design")
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_invisible(plot(est, response = "total_density", null_model = "MU"))

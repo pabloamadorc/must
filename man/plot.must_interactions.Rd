@@ -127,8 +127,10 @@ Invisibly, a data frame with one row per estimate drawn and
 columns \code{response}, \code{context}, \code{time}, \code{set_id}, \code{null_model},
 \code{estimand}, \code{component} (\code{"single"}, \code{"expected"}, \code{"combined"} or
 \code{"interaction"}), \code{stressor}, \code{estimate}, \code{lower}, \code{upper} (the values
-drawn: relative deviations for \code{type = "models"} and \code{scale = "relative"}), \code{p_adjusted}, \code{status}, \code{class_code} (for interactions)
-and \code{page}.
+drawn: relative deviations for \code{type = "models"} and \code{scale = "relative"}), \code{p_adjusted}, \code{status}, \code{class_code} (for interactions),
+\code{verdict} (for the interactions of \code{type = "interactions"} and
+\code{"models"} with an equivalence margin, see \code{\link[=classify_interactions]{classify_interactions()}};
+\code{NA} otherwise) and \code{page}.
 }
 \description{
 Draws the interactions estimated by \code{\link[=estimate_interactions]{estimate_interactions()}} in one of
@@ -159,6 +161,19 @@ time (bottom).
 Filled points are estimates whose adjusted p-value is below \code{alpha}, open
 points the rest; a diamond (\code{type = "effects"} and \code{"interactions"}) or a
 cross (\code{type = "models"} and \code{"time"}) marks an estimate without p-value.
+When \code{\link[=estimate_interactions]{estimate_interactions()}} was given an equivalence \code{margin}, the
+points of the interactions show their verdict instead (types
+\code{"interactions"} and \code{"models"}): filled when a deviation is detected and
+square when the deviation is shown to lie within the margin, so that a
+filled circle is a deviation, a filled square a negligible deviation, an
+open square an equivalent interaction and an open circle an inconclusive
+one; in \code{type = "models"} the null models are then told apart by their
+colour and the column on the left. On the relative scale (\code{type = "models"}, and \code{type = "interactions"} with \code{scale = "relative"}) the
+margin is drawn as a shaded band around zero: an interval inside the band
+shows a deviation too small to matter, one that straddles its edge does
+not tell. These plots of the relative deviations are the ones to report:
+every interaction with its interval, on a scale shared by all null models,
+next to the deviation that matters.
 Interactions or effects tested from a treatment combination with only
 zeros (\code{status = "boundary"}) have no interval and are drawn as
 triangles in \code{type = "effects"} and \code{"interactions"}; infinite estimates

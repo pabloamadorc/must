@@ -59,7 +59,13 @@ missing values light grey (\code{grey92}).
 To use another palette in every plot of a session, set the option:
 \code{options(must.palette = "viridis")}. Another palette replaces all the
 tones: the null models and classes take colours from it in order, and
-the ramps run through it.
+the ramps run through it. With a vector of colours (or a function), the
+stressors alone take its first five colours and the interaction the
+sixth, or, with fewer colours, the stressors take all but the last and the
+interaction the last, so that the interaction never shares the colour of a
+stressor alone. A vector that starts with black, such as
+\code{grDevices::palette.colors(palette = "Okabe-Ito")}, gives the first
+stressor the colour of the observed combination: leave black out.
 }
 \examples{
 must_palette()

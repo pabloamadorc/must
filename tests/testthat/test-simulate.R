@@ -279,6 +279,20 @@ test_that("simulate_design() returns rates, experiments and the truth", {
   # The detection is that of the adjusted p-values
   e <- sim$experiments
   expect_equal(e$detected, e$p_adjusted < 0.05)
+  # Resolution of each experiment and its median; errors of the detections.
+  expect_equal(e$resolution, (e$relative_upper - e$relative_lower) / 2)
+  first <- e$deviation == 0 & e$null_model == "AD"
+  expect_equal(res$resolution[[1L]], stats::median(e$resolution[first]))
+  # No exaggeration without a true interaction (MU at deviation 0 has one).
+  expect_true(all(is.na(res$exaggeration[res$quantity == "type I error"])))
+  expect_true(is.finite(res$exaggeration[res$deviation == 0 & res$null_model == "MU"]) ||
+                res$detected[res$deviation == 0 & res$null_model == "MU"] == 0)
+  strong <- e[e$deviation == -0.3 & e$null_model == "AD" & e$detected, ]
+  expect_equal(res$exaggeration[res$deviation == -0.3 & res$null_model == "AD"],
+               mean(abs(strong$estimate) / abs(res$true_estimate[[3L]])))
+  expect_equal(res$wrong_sign[res$deviation == -0.3 & res$null_model == "AD"],
+               mean(sign(strong$estimate) != sign(res$true_estimate[[3L]])))
+  expect_output(print(sim), "exaggeration")
 
   # The same seed gives the same experiments
   again <- simulate_design(jars, design, control_mean = 100, effects = jars_effects(),
@@ -508,7 +522,11 @@ test_that("responses whose increase means sensitivity are simulated and analysed
                seed = 7, quiet = TRUE)
   dead <- do.call(simulate_design, c(args, list(sensitivity = TRUE)))
   alive <- do.call(simulate_design, args)
-  expect_equal(dead$results, alive$results)
+  same <- setdiff(names(dead$results), "resolution")
+  expect_equal(dead$results[same], alive$results[same])
+  # The intervals come from the draws of the model of the complement, which
+  # are not the mirror image of those of the survivors: close, not equal.
+  expect_equal(dead$results$resolution, alive$results$resolution, tolerance = 0.02)
   expect_equal(dead$experiments$estimate, alive$experiments$estimate)
   expect_equal(dead$results$true_relative, c(0, 0.0370370370, -0.15, -0.1129629630),
                tolerance = 1e-8)

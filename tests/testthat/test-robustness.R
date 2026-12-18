@@ -54,6 +54,37 @@ test_that("the pre-registered rule applied to the installed results gives the de
   expect_identical(best, eval(formals(estimate_interactions.default)$null_models))
 })
 
+# The figures of the comparison of the two settings of `correction` quoted in
+# ?estimate_interactions, the vignettes, the README and NEWS.
+test_that("the installed comparison of the corrections gives the quoted figures", {
+  path <- system.file("simulations", "small_sample_correction.csv", package = "must")
+  skip_if(!nzchar(path), "comparison of the corrections not installed")
+  results <- utils::read.csv(path, stringsAsFactors = FALSE)
+  expect_true(all(results$n_experiments == 400L))
+  expect_setequal(unique(results$method), c("small_sample", "none"))
+  span <- function(x) round(100 * range(x))
+  null <- results[results$deviation == 0, ]
+  expect_equal(span(null$detected[null$method == "small_sample"]), c(1, 7))
+  three <- null[null$units == 3, ]
+  expect_equal(span(three$detected[three$method == "none"]), c(9, 17))
+  expect_equal(round(mean(three$detected[three$method == "none"]) / 0.05, 1), 2.6)
+  # At equal type I error, the same power within the Monte Carlo error.
+  alt <- results[results$deviation > 0, ]
+  paired <- merge(alt[alt$method == "small_sample", ], alt[alt$method == "none", ],
+                  by = c("response", "units", "null_model", "deviation"))
+  gap <- paired$detected_equal_error.x - paired$detected_equal_error.y
+  expect_lt(abs(mean(gap)), 0.01)
+  expect_lt(max(abs(gap)), 0.05)
+  # Resolution and exaggeration with three units and the correction.
+  small3 <- results[results$method == "small_sample" & results$units == 3, ]
+  dense <- small3[small3$deviation == 0 & small3$response != "sparse_counts", ]
+  expect_equal(round(100 * range(dense$resolution)), c(47, 102))
+  exaggeration <- function(dv) round(mean(small3$exaggeration[small3$deviation == dv]), 1)
+  expect_equal(c(exaggeration(0.15), exaggeration(0.3)), c(5.3, 3))
+  expect_equal(round(100 * mean(small3$wrong_sign[small3$deviation == 0.15])), 12)
+  expect_true(all(is.na(results$exaggeration[results$deviation == 0])))
+})
+
 # The figures of the simulation of the whole workflow quoted in
 # ?estimate_interactions, the vignette, the README and NEWS.
 calibration_results <- function() {

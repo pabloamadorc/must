@@ -16,6 +16,11 @@ articles:
   contents:
   - mesocosms
   - articles/case-studies
+- title: Methods
+  navbar: ~
+  contents:
+  - reporting
+  - small-sample
 
 reference:
 - title: Workflow
@@ -23,7 +28,8 @@ reference:
     The steps of an analysis, in order: describe the design, fit the
     responses, choose the null models, estimate and classify the
     interactions (of each response, or on the properties of a community),
-    compare the null models and report the methods.
+    compare the null models, analyse the design, export the estimates and
+    report the methods and results.
   contents:
   - describe_design
   - fit_responses
@@ -36,6 +42,8 @@ reference:
   - autoplot.must_interactions
   - classify_interactions
   - compare_null_models
+  - design_analysis
+  - effect_sizes
   - report_interactions
 - title: Gradients and response surfaces
   desc: >
@@ -49,10 +57,13 @@ reference:
   - autoplot.must_surfaces
 - title: Planning an experiment
   desc: >
-    Power and type I error of a planned design, from simulated experiments
-    analysed with the same workflow, for factorial and for gradient designs.
+    Resolution, power, type I error and exaggeration of a planned design,
+    from simulated experiments analysed with the same workflow, for
+    factorial and for gradient designs, and the number of units it needs.
   contents:
   - simulate_design
+  - plan_units
+  - plot.must_plan
   - plot.must_simulation
   - simulate_surfaces
   - plot.must_surface_simulation

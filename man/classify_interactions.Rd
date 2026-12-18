@@ -28,6 +28,9 @@ Details; \code{NA} for class AD, for rows not classified, with
 must), \code{meaning}, \code{relative}, \code{relative_lower} and \code{relative_upper}
 (the magnitude of the net deviation, (observed - expected) /
 reference, and its interval, from \code{\link[=estimate_interactions]{estimate_interactions()}}),
+\code{resolution} and \code{min_margin} (the half-width of that interval and the
+narrowest margin within which the deviation would be equivalent, from
+\code{\link[=estimate_interactions]{estimate_interactions()}}),
 \code{verdict} (with an equivalence \code{margin} in \code{\link[=estimate_interactions]{estimate_interactions()}}:
 \code{"deviation"}, \code{"negligible"}, \code{"equivalent"} or \code{"inconclusive"}; \code{NA}
 otherwise), \code{conclusion} (see Details), \code{borderline} (some adjusted

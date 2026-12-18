@@ -18,7 +18,7 @@ test_that("the report describes the design, the model and the inference that wer
   est <- report_fixture()
   r <- report_interactions(est)
   expect_s3_class(r, "must_report")
-  expect_named(r, c("methods", "decisions", "references"))
+  expect_named(r, c("methods", "results", "checklist", "decisions", "references"))
   expect_named(r$decisions, c("step", "decision", "argument", "value", "default", "source"))
   text <- methods_text(r)
   expect_match(text, "2 stressors, a (0 and 1, with 0 as control)", fixed = TRUE)
@@ -282,6 +282,59 @@ test_that("interactions estimated by earlier versions of must are still reported
   expect_match(text, paste(chosen, "for count"), fixed = TRUE)
   expect_identical(decision(r, "seed", "source"), "recorded")
   expect_false("fit_responses()" %in% r$decisions$step)
+})
+
+test_that("the results give every interaction by its magnitude, and the checklist what is missing", {
+  est <- report_fixture()
+  r <- report_interactions(est, classes = classify_interactions(est))
+  int <- est$estimates[est$estimates$component == "interaction", ]
+  expect_length(r$results, 2L)
+  expect_match(r$results[[1L]],
+               "Under AD, the relative deviation of the net interaction of a=1 + b=1 in count was",
+               fixed = TRUE)
+  expect_match(r$results[[1L]], "Under MU,", fixed = TRUE)
+  ad <- int[int$null_model == "AD", ]
+  expect_match(r$results[[1L]], sprintf("was %s of the reference response",
+                                        results_percent(ad$relative)), fixed = TRUE)
+  expect_match(r$results[[1L]], sprintf("resolution +/-%s",
+                                        results_percent(ad$resolution, sign = FALSE)),
+               fixed = TRUE)
+  expect_match(r$results[[2L]], "standard error in the", fixed = TRUE)
+  expect_named(r$checklist, c("item", "status", "detail"))
+  status <- stats::setNames(r$checklist$status, r$checklist$item)
+  expect_identical(status[["Smallest deviation that matters (equivalence margin)"]], "missing")
+  expect_identical(status[["Power and exaggeration for the deviation that matters"]], "missing")
+  expect_identical(status[["Replication"]], "reported")
+  expect_match(r$checklist$detail[r$checklist$item == "Replication"], "5 units per", fixed = TRUE)
+  # With a margin: the verdicts in the results and the power in the checklist.
+  with_margin <- report_fixture(margin = 0.3)
+  rm <- report_interactions(with_margin, justification = "Both mechanisms are plausible.")
+  expect_match(rm$results[[1L]], "equivalence margin of +/-30%", fixed = TRUE)
+  status <- stats::setNames(rm$checklist$status, rm$checklist$item)
+  expect_identical(status[["Smallest deviation that matters (equivalence margin)"]], "reported")
+  expect_identical(status[["Power and exaggeration for the deviation that matters"]], "reported")
+  expect_identical(status[["Null models and the hypothesis behind them"]], "reported")
+  # Above max_listed, a summary per null model.
+  d <- three_way_gaussian()
+  design <- describe_design(d, c("n", "s", "f"), control = c(n = "0", s = "0", f = "0"),
+                            unit = "id")
+  fit <- fit_responses(d, "y", design, families = list(gaussian = stats::gaussian()),
+                       residual_checks = FALSE, seed = 1, quiet = TRUE)
+  three <- estimate_interactions(fit, n_sim = 500, seed = 2)
+  summarised <- report_interactions(three, max_listed = 2)
+  expect_match(summarised$results[[1L]], "net interactions tested in y deviated", fixed = TRUE)
+  expect_match(summarised$results[[1L]], " of the 4 net interactions", fixed = TRUE)
+  listed <- report_interactions(three)
+  expect_equal(lengths(regmatches(listed$results[[1L]], gregexpr("Under AD,",
+                                                                  listed$results[[1L]]))), 4L)
+  # Both formats carry them.
+  text <- format(r)
+  expect_true(all(c("Results", "Reporting checklist") %in% text))
+  md <- format(r, format = "markdown")
+  expect_true(all(c("**Results**", "**Reporting checklist**") %in% md))
+  expect_true(any(startsWith(md, "- [ ] **Smallest deviation that matters")))
+  expect_error(report_interactions(est, max_listed = 0), class = "must_error_input")
+  expect_error(report_interactions(est, max_listed = 1.5), class = "must_error_input")
 })
 
 test_that("report_interactions() checks its inputs", {

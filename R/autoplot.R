@@ -97,6 +97,38 @@ gg_test_shapes <- function(alpha) {
                     "only zeros: no interval"))
 }
 
+# Kind of point of each interaction: its verdict when an equivalence margin
+# was declared (as in plot.must_interactions(): filled when a deviation is
+# detected, square when it lies within the margin), the test otherwise.
+gg_point_kind <- function(rows, alpha) {
+  test <- gg_test(rows$p_adjusted, rows$status, alpha)
+  verdict <- if (is.null(rows$verdict)) rep(NA_character_, nrow(rows)) else rows$verdict
+  has <- !is.na(verdict) & !rows$status %in% "boundary"
+  out <- as.character(test)
+  out[has] <- unname(verdict_labels[verdict[has]])
+  factor(out, levels = c(unname(verdict_labels), levels(test)))
+}
+
+gg_kind_shapes <- function(alpha) {
+  c(stats::setNames(c(16, 15, 0, 1), unname(verdict_labels)), gg_test_shapes(alpha))
+}
+
+# The equivalence margin as a shaded band behind the points of a plot on the
+# relative scale.
+gg_margin_band <- function(margin, pal) {
+  if (is.null(margin)) {
+    return(NULL)
+  }
+  ggplot2::annotate("rect", xmin = -margin, xmax = margin, ymin = -Inf, ymax = Inf,
+                    fill = pal$faint, alpha = 0.18)
+}
+
+# Subtitle: the intervals and, with a band, the margin.
+gg_subtitle <- function(opts, band) {
+  paste(c(plot_interval_note(opts$level), if (!is.null(band)) margin_note(band)),
+        collapse = " \u00b7 ")
+}
+
 # Interactions ------------------------------------------------------------------
 
 #' Plot estimated interactions with ggplot2
@@ -127,7 +159,11 @@ gg_test_shapes <- function(alpha) {
 #' @details
 #' The points are filled when the adjusted p-value is below `alpha` and
 #' open otherwise; diamonds have no p-value, and triangles come from a
-#' treatment combination with only zeros (no interval). In `type =
+#' treatment combination with only zeros (no interval). With an equivalence
+#' margin, the interactions of `type = "interactions"` and `"models"` show
+#' their verdict instead (filled when a deviation is detected, square when
+#' it lies within the margin), and the plots on the relative scale draw the
+#' margin as a shaded band, as in [plot.must_interactions()]. In `type =
 #' "effects"` the effects of the stressors alone are blue, the expected
 #' combined effect grey, the observed one black and the interaction orange,
 #' with the palette of the package (see [must_palette()]); in
@@ -344,7 +380,7 @@ gg_interactions <- function(object, options, pal, several, ncol) {
   }
   axis <- gg_row_axis(rows)
   rows <- axis$rows
-  rows$test <- gg_test(rows$p_adjusted, rows$status, opts$alpha)
+  rows$test <- gg_point_kind(rows, opts$alpha)
   class_names <- c("S+" = "Positive synergism (S+)", "A-" = "Negative antagonism (A-)",
                    "n.d." = "No deviation detected", "A+" = "Positive antagonism (A+)",
                    "S-" = "Negative synergism (S-)", "n/a" = "Not applicable",
@@ -360,7 +396,9 @@ gg_interactions <- function(object, options, pal, several, ncol) {
     names(colours) <- unname(class_names)
   }
   relative <- opts$scale == "relative"
+  band <- if (relative) opts$margin else NULL
   p <- ggplot2::ggplot(rows, gg_aes(x = "estimate", y = "row", colour = "class")) +
+    gg_margin_band(band, pal) +
     ggplot2::geom_vline(xintercept = 0, linetype = 2, colour = pal$faint, linewidth = 0.4) +
     ggplot2::geom_linerange(gg_aes(xmin = "lower", xmax = "upper"), linewidth = 0.7,
                             na.rm = TRUE) +
@@ -369,7 +407,7 @@ gg_interactions <- function(object, options, pal, several, ncol) {
                      several && !relative, pal) +
     axis$scale +
     ggplot2::scale_colour_manual(values = colours, name = NULL, drop = TRUE) +
-    ggplot2::scale_shape_manual(values = gg_test_shapes(opts$alpha), name = NULL,
+    ggplot2::scale_shape_manual(values = gg_kind_shapes(opts$alpha), name = NULL,
                                 drop = TRUE) +
     ggplot2::labs(x = if (relative) {
       "Relative deviation: (observed - expected) / reference"
@@ -378,7 +416,7 @@ gg_interactions <- function(object, options, pal, several, ncol) {
     }, y = NULL,
     title = sprintf("%s \u00b7 %s interaction", paste(unique(rows$response), collapse = ", "),
                     opts$estimand),
-    subtitle = plot_interval_note(opts$level)) +
+    subtitle = gg_subtitle(opts, band)) +
     gg_legend_order() +
     theme_must()
   if (several) {
@@ -392,6 +430,7 @@ gg_models <- function(object, options, pal, several, ncol) {
   rows <- gg_bind(options, function(opts) {
     d <- plot_interaction_rows(object, opts)
     d$class_code <- plot_class_codes(object, d, opts$alpha)
+    d$verdict <- plot_verdicts(object, d, opts$alpha)
     d$set_label <- plot_set_labels(d, opts)
     d$context_label <- ifelse(nzchar(d$context), plot_context_labels(d$context), "")
     d$time_label <- if (length(unique(d$time)) > 1L) plot_time_labels(d$time, opts) else ""
@@ -411,8 +450,10 @@ gg_models <- function(object, options, pal, several, ncol) {
   }
   axis <- gg_row_axis(rows)
   rows <- axis$rows
-  rows$test <- gg_test(rows$p_adjusted, rows$status, opts$alpha)
+  rows$test <- gg_point_kind(rows, opts$alpha)
+  band <- opts$margin
   ggplot2::ggplot(rows, gg_aes(x = "relative", y = "row", colour = "model")) +
+    gg_margin_band(band, pal) +
     ggplot2::geom_vline(xintercept = 0, linetype = 2, colour = pal$faint, linewidth = 0.4) +
     ggplot2::geom_linerange(gg_aes(xmin = "relative_lower", xmax = "relative_upper"),
                             linewidth = 0.7, na.rm = TRUE) +
@@ -422,14 +463,14 @@ gg_models <- function(object, options, pal, several, ncol) {
     axis$scale +
     ggplot2::scale_x_continuous(labels = function(v) paste0(format(100 * v, trim = TRUE), "%")) +
     ggplot2::scale_colour_manual(values = pal$models[models], name = "Null model") +
-    ggplot2::scale_shape_manual(values = gg_test_shapes(opts$alpha), name = NULL,
+    ggplot2::scale_shape_manual(values = gg_kind_shapes(opts$alpha), name = NULL,
                                 drop = TRUE) +
     gg_facet_wrap("panel", scales = "free_y", ncol = ncol) +
     ggplot2::labs(x = "Deviation from the null model (% of the reference)", y = NULL,
                   title = sprintf("%s \u00b7 %s interaction",
                                   paste(unique(rows$response), collapse = ", "),
                                   opts$estimand),
-                  subtitle = plot_interval_note(opts$level)) +
+                  subtitle = gg_subtitle(opts, band)) +
     gg_legend_order() +
     theme_must()
 }
@@ -463,13 +504,16 @@ gg_time <- function(object, options, pal, several, ncol) {
                          lines$series, FUN = sum)
   lines$estimate[n_points < 2] <- NA_real_
   missing <- rows[rows$part == "Net interaction" & is.na(rows$estimate), , drop = FALSE]
+  # The name of the upper panels on two lines, so that it fits beside them
+  # in short figures as well.
+  part_labels <- ggplot2::labeller(part = ggplot2::label_wrap_gen(width = 18))
   facets <- if (several) {
     # Responses have their own units: each panel its own vertical axis.
     ggplot2::facet_wrap(~ panel + part, scales = "free_y", nrow = 2L, dir = "v",
-                        axes = "all", axis.labels = "margins")
+                        axes = "all", axis.labels = "margins", labeller = part_labels)
   } else {
     ggplot2::facet_grid(part ~ panel, scales = "free_y", switch = "y", axes = "all",
-                        axis.labels = "margins")
+                        axis.labels = "margins", labeller = part_labels)
   }
   p <- ggplot2::ggplot(rows, gg_aes(x = "time_value", y = "estimate", colour = "series",
                                     group = "series")) +

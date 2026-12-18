@@ -68,8 +68,9 @@ An object of class \code{must_community}, which inherits from
 \code{expected}, \code{combined} and \code{interaction}, estimand \code{"net"}). For the
 interactions, \code{observed} and \code{expected} are the property in the
 combination and the property expected there by the null model, and
-\code{relative} (with \code{relative_lower} and \code{relative_upper}) repeats the
-interaction, which is already relative to the reference; \code{df} is the
+\code{relative} (with \code{relative_se}, \code{relative_lower}, \code{relative_upper},
+\code{resolution} and \code{min_margin}) repeats the interaction, which is
+already relative to the reference; \code{df} is the
 smallest number of degrees of freedom among the taxa. Draws that are
 not finite (note \code{"nonfinite_draws_dropped"}) are left out up to 5\%
 of them; with more, the row is \code{"not_estimable"}.

@@ -1,4 +1,64 @@
-# must (development version)
+# must 0.5.0
+
+* Magnitude first. With few replicates, only large deviations are detected,
+  and the deviations detected overestimate the true ones (the type M and
+  type S errors of Gelman & Carlin 2014; Burgess et al. 2022). The outputs
+  of must now lead with the magnitude of every interaction, and the
+  workflow starts with the planning of the experiment:
+  * `estimate_interactions()` gives, for every interaction, the standard
+    error of its relative deviation (`relative_se`), the resolution of the
+    experiment (`resolution`, the half-width of the interval: a deviation
+    that large is detected in about half of the experiments like this one)
+    and the narrowest equivalence margin that the interaction would meet
+    (`min_margin`, the bound of the 1 - 2 alpha interval farthest from zero),
+    as does `estimate_community()`. `classify_interactions()` carries
+    `resolution` and `min_margin` too.
+  * `summary()` lists every net interaction tested, in the order of the
+    design, by its relative deviation and interval, resolution, conclusion
+    and class, before the counts; it no longer lists the largest detected
+    deviations first. `print()` adds the resolution of each net deviation.
+  * `plot()` and `autoplot()`: with an equivalence margin, the interactions
+    of `type = "interactions"` and `"models"` show their verdict (filled
+    when a deviation is detected, square when it lies within the margin),
+    and the plots on the relative scale draw the margin as a band.
+  * New `design_analysis()`: the power, the expected exaggeration and the
+    share of detections with the wrong sign of each interaction, for a
+    plausible true deviation (by default the margin).
+  * New `effect_sizes()`: every interaction, detected or not, with its
+    relative deviation and sampling variance (`yi`, `vi`) for
+    meta-analysis, and intervals of the detected interactions adjusted for
+    their selection (false coverage-statement rate, Benjamini & Yekutieli
+    2005).
+  * New `plan_units()`: `simulate_design()` for several numbers of units per
+    treatment combination, with the fewest units that reach a target
+    resolution. `simulate_design()` gives the median `resolution` and, among
+    the interactions detected, their `exaggeration` and `wrong_sign`.
+  * `report_interactions()` also writes the results, every net interaction
+    by its magnitude (`results`, summarised above `max_listed` interactions
+    per response and null model), and a checklist of what the report of the
+    experiment should give (`checklist`).
+  * `small_sample_correction.R` adds the resolution and the magnitude of the
+    detected interactions: with three units per combination and the
+    correction, an interaction had to be 47–102% of the control mean to be
+    detected in half of the experiments (Gaussian, gamma and negative
+    binomial responses with a control mean of 50), and detected interactions
+    of 15% and 30% of the control were on average 5.3 and 3.0 times too
+    large.
+  * New `vignette("reporting")`, from the planning of an experiment to the
+    report of its interactions by their magnitude. The README now gives the
+    workflow only, and the table of null models and the record of the checks
+    moved to `vignette("must")`.
+
+* New vignette, `vignette("small-sample")`, on the small-sample correction.
+  On simulated 2 x 2 factorials with 3 to 10 units per combination, it
+  compares the default `correction = "small_sample"` with the asymptotic
+  inference of Madge Pimentel et al. (2025), `correction = "none"`, on the
+  same experiments: type I error, power, power at equal type I error,
+  coverage and width of the intervals. With three units the asymptotic tests
+  rejected a true null model in 9–17% of the experiments and the corrected
+  ones in 1–7%, and at equal type I error both detected the same
+  interactions. Its script, `small_sample_correction.R`, and the results are
+  installed in `system.file("simulations", package = "must")`.
 
 * The package is now titled *Multiple Stressor Testing in R*, which its name
   abbreviates (*MUltiple Stressor Testing*).
@@ -15,8 +75,8 @@
   (Burgess et al. 2022). `estimate_interactions()` and
   `estimate_community()` keep the joint signs of the draws for this in
   `diagnostics$class_draws`. `print()` now lists every net deviation with
-  its class, support, magnitude and conclusion, `summary()` the largest
-  detected ones (in `$deviations`), and `report_interactions()` describes
+  its class, support, magnitude and conclusion, `summary()` every one tested
+  (in `$deviations`), and `report_interactions()` describes
   them in the methods, with the adaptations of the classes to null models
   other than simple addition.
 
@@ -268,6 +328,17 @@
 
 * The curves are fitted once for all the contrast sets that share them, so
   CA is much faster in designs with many mixtures.
+
+* `plot()` and `autoplot()` with a vector of colours (or a function) in
+  `palette`: the interaction took the colour of the second stressor alone,
+  so that both looked alike in `type = "time"`. The interaction now takes
+  the sixth colour of the vector (the last one, if there are fewer) and the
+  stressors alone the colours before it; palettes of `hcl.colors()` keep
+  their colours.
+
+* `autoplot(type = "time")`: the name of the upper panels, "Effects relative
+  to the reference", is drawn on two lines, so that it is no longer cut in
+  figures less than about 5.5 inches tall.
 
 # must 0.4.0
 

@@ -25,6 +25,9 @@
 #'   must), `meaning`, `relative`, `relative_lower` and `relative_upper`
 #'   (the magnitude of the net deviation, (observed - expected) /
 #'   reference, and its interval, from [estimate_interactions()]),
+#'   `resolution` and `min_margin` (the half-width of that interval and the
+#'   narrowest margin within which the deviation would be equivalent, from
+#'   [estimate_interactions()]),
 #'   `verdict` (with an equivalence `margin` in [estimate_interactions()]:
 #'   `"deviation"`, `"negligible"`, `"equivalent"` or `"inconclusive"`; `NA`
 #'   otherwise), `conclusion` (see Details), `borderline` (some adjusted
@@ -220,7 +223,8 @@ classification_template <- function(by) {
     code_b = character(), single_codes = character(), code_combined = character(),
     code_interaction = character(), pattern = character(), class = character(),
     class_support = numeric(), meaning = character(), relative = numeric(),
-    relative_lower = numeric(), relative_upper = numeric(), verdict = character(),
+    relative_lower = numeric(), relative_upper = numeric(), resolution = numeric(),
+    min_margin = numeric(), verdict = character(),
     conclusion = character(), borderline = logical(), shared = logical(),
     confounded = logical(), min_units = integer(), status = character(),
     reason = character(), stringsAsFactors = FALSE
@@ -249,6 +253,8 @@ classify_group <- function(g, part, alpha, sets, has_margin = FALSE, patterns = 
   base$relative <- if (tested) net$relative else NA_real_
   base$relative_lower <- if (tested) net$relative_lower else NA_real_
   base$relative_upper <- if (tested) net$relative_upper else NA_real_
+  base$resolution <- if (tested && "resolution" %in% names(net)) net$resolution else NA_real_
+  base$min_margin <- if (tested && "min_margin" %in% names(net)) net$min_margin else NA_real_
   base$verdict <- if (nrow(net) == 1L) {
     interaction_verdict(net$p_adjusted, net$p_equivalence_adjusted, net$status, alpha,
                         has_margin)

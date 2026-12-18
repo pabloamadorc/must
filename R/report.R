@@ -4,17 +4,19 @@
 # the text describes the analysis that was run (roadmap, line 4: the paragraph
 # must agree with the table of decisions and with `settings`).
 
-#' Report the methods and the decisions of an analysis
+#' Report the methods, results and decisions of an analysis
 #'
 #' @description
 #' Writes, from the output of [estimate_interactions()], the methods of the
 #' statistical analysis as paragraphs of text and a table with every decision
 #' behind it: the design, the model of each response, the null models and why
 #' they were chosen, the inference and, when given, the classification of the
-#' interactions and the agreement among null models. The text cites the
-#' methods used and lists their references. Every value comes from the
-#' settings of the objects, so the description matches the analysis that was
-#' run.
+#' interactions and the agreement among null models. It also writes the
+#' results: every net interaction by its magnitude, with its interval, the
+#' resolution of the experiment and its conclusion, and a checklist of what a
+#' report of the experiment should give. The text cites the methods used and
+#' lists their references. Every value comes from the objects, so the
+#' description matches the analysis that was run.
 #'
 #' @param x The output of [estimate_interactions()].
 #' @param classes Optional: the output of [classify_interactions()] for `x`,
@@ -25,6 +27,9 @@
 #'   the choice of null models; it is added to the methods as given. When the
 #'   null models came from [suggest_null_models()], the criteria behind them
 #'   are described without it.
+#' @param max_listed Largest number of net interactions of a response under
+#'   a null model that the results describe one by one; above it, they are
+#'   summarised. Default 6.
 #'
 #' @details
 #' The methods have up to five paragraphs: the design (stressors, units,
@@ -41,6 +46,26 @@
 #' experiment itself (organisms, exposure, measurements) is left to the
 #' authors.
 #'
+#' The results have a paragraph per response with every net interaction (the
+#' average over the sampling times, when there is one): its relative
+#' deviation, (observed - expected) / reference, as a percentage of the
+#' response of the reference combination, with its interval and the
+#' resolution of the experiment (the half-width of the interval), its
+#' conclusion (its verdict, with an equivalence margin) and, when `classes`
+#' is given, its class with its support. A response with more than
+#' `max_listed` interactions under a null model gets a summary of them
+#' instead. The magnitudes come first because the classes and the counts of
+#' significant interactions depend on the replication: the deviations that
+#' reach significance in an experiment with a coarse resolution are
+#' overestimates (see "Resolution and magnitude" in
+#' [estimate_interactions()]).
+#'
+#' The checklist (`checklist`) says, for each piece of information that a
+#' report of a multiple-stressor experiment should give (Burgess et al.
+#' 2022), whether these objects give it (`"reported"`), whether the analysis
+#' lacks it (`"missing"`, such as an equivalence margin) or whether it is for
+#' the authors to add (`"to add"`, such as the raw data), with the detail.
+#'
 #' The table of decisions has one row per decision, with the function
 #' (`step`) and argument that control it, the value used, the default and
 #' its `source`: `"default"`, `"set"` (given by the user), `"chosen"` (by
@@ -53,15 +78,24 @@
 #' the models, and the report then says less.
 #'
 #' @return An object of class `must_report`, a list with `methods` (the
-#'   paragraphs, a character vector), `decisions` (a data frame with columns
+#'   paragraphs, a character vector), `results` (the paragraphs of the
+#'   results, a character vector), `checklist` (a data frame with columns
+#'   `item`, `status` and `detail`), `decisions` (a data frame with columns
 #'   `step`, `decision`, `argument`, `value`, `default` and `source`) and
 #'   `references` (the works cited, formatted, a character vector). `format()`
 #'   gives the whole report as lines of plain text or, with `format =
 #'   "markdown"`, of markdown for an R Markdown or Quarto document (in a chunk
 #'   with `results = "asis"`); `print()` shows the plain text.
 #'
+#' @references
+#' Burgess, B. J., Jackson, M. C., & Murrell, D. J. (2022). Are experiment
+#' sample sizes adequate to detect biologically important interactions
+#' between multiple stressors? *Ecology and Evolution*, 12(9), e9289.
+#' \doi{10.1002/ece3.9289}
+#'
 #' @seealso [estimate_interactions()], [suggest_null_models()],
-#'   [classify_interactions()], [compare_null_models()].
+#'   [classify_interactions()], [compare_null_models()], [effect_sizes()],
+#'   [design_analysis()].
 #'
 #' @examples
 #' jars <- expand.grid(
@@ -82,11 +116,13 @@
 #'   seed = 1)
 #' report <- report_interactions(est, classes = classify_interactions(est))
 #' report
+#' report$checklist
 #' report$decisions[, c("decision", "value", "source")]
 #' # Markdown, for an R Markdown document (in a chunk with results = "asis")
 #' cat(format(report, format = "markdown"), sep = "\n")
 #' @export
-report_interactions <- function(x, classes = NULL, agreement = NULL, justification = NULL) {
+report_interactions <- function(x, classes = NULL, agreement = NULL, justification = NULL,
+                                max_listed = 6L) {
   if (!inherits(x, "must_interactions")) {
     abort_input(sprintf(
       "`x` must be the output of estimate_interactions(), not %s.", describe_value(x)
@@ -124,6 +160,8 @@ report_interactions <- function(x, classes = NULL, agreement = NULL, justificati
     }
     justification <- paste(trimws(justification), collapse = " ")
   }
+  check_number(max_listed, lower = 1)
+  if (max_listed != round(max_listed)) abort_input("`max_listed` must be a whole number.")
   refs <- new_citations()
   null_models <- report_null_models(x, justification, refs)
   estimation <- report_estimation(x, refs)
@@ -140,9 +178,14 @@ report_interactions <- function(x, classes = NULL, agreement = NULL, justificati
     tested,
     report_classes(x, classes, agreement, refs)
   )
+  alpha <- if (!is.null(classes) && !is.null(attr(classes, "alpha"))) attr(classes, "alpha") else 0.05
+  results <- report_results(x, classes, alpha, max_listed)
+  checklist <- report_checklist(x, justification, alpha, refs)
   structure(
     list(
       methods = methods[nzchar(methods)],
+      results = results,
+      checklist = checklist,
       decisions = report_decisions(x, classes, agreement, justification),
       references = refs$formatted()
     ),
@@ -166,8 +209,11 @@ format.must_report <- function(x, format = "text", width = 80L, ...) {
               ifelse(nzchar(d$argument), paste0("`", cell(d$argument), "`"), ""),
               cell(d$value), cell(d$default), cell(d$source))
     )
+    checks <- report_checklist_lines(x$checklist, markdown = TRUE)
     return(c(
       unlist(lapply(x$methods, function(p) c(p, ""))),
+      if (length(x$results) > 0L) c("**Results**", "", unlist(lapply(x$results, function(p) c(p, "")))),
+      if (length(checks) > 0L) c("**Reporting checklist**", "", checks, ""),
       table, "",
       "**References**", "",
       unlist(lapply(x$references, function(r) c(r, "")))
@@ -183,9 +229,15 @@ format.must_report <- function(x, format = "text", width = 80L, ...) {
               width = width, indent = 2L, exdent = 4L)
     })), "")
   }))
+  checks <- report_checklist_lines(x$checklist, markdown = FALSE)
   c(
     "Methods", "",
     unlist(lapply(x$methods, function(p) c(wrap(p), ""))),
+    if (length(x$results) > 0L) c("Results", "", unlist(lapply(x$results, function(p) c(wrap(p), "")))),
+    if (length(checks) > 0L) {
+      c("Reporting checklist", "",
+        unlist(lapply(checks, function(l) strwrap(l, width = width, exdent = 4L))), "")
+    },
     "Decisions", "",
     decisions,
     "References", "",
@@ -1707,6 +1759,282 @@ report_classes <- function(x, classes, agreement, refs) {
     }
   }
   paste(parts, collapse = " ")
+}
+
+# Results and checklist ---------------------------------------------------------------
+
+# Paragraphs of the results: for each response, every net interaction by its
+# magnitude (the average over the times when there is one), with its
+# interval, resolution, conclusion and, with `classes`, its class; or a
+# summary of them when a null model has more than `max_listed`.
+report_results <- function(x, classes, alpha, max_listed) {
+  est <- x$estimates
+  int <- est[est$component == "interaction" & est$estimand %in% "net", , drop = FALSE]
+  if (nrow(int) == 0L) {
+    return(character())
+  }
+  averaged <- "overall" %in% int$time
+  if (averaged) {
+    int <- int[int$time %in% "overall", , drop = FALSE]
+  }
+  has_margin <- !is.null(x$settings$margin)
+  level <- format(100 * x$settings$level)
+  verdict <- interaction_verdict(int$p_adjusted, int$p_equivalence_adjusted, int$status, alpha,
+                                 has_margin)
+  int$conclusion <- vapply(seq_len(nrow(int)), function(i) {
+    interaction_conclusion(int$p_adjusted[[i]], verdict[[i]], alpha, has_margin)
+  }, character(1))
+  int$class <- NA_character_
+  int$class_support <- NA_real_
+  if (!is.null(classes) && nrow(classes) > 0L) {
+    at <- match(paste_key(int$response, int$context, int$time, int$set_id, int$null_model),
+                paste_key(classes$response, classes$context, classes$time, classes$set_id,
+                          classes$null_model))
+    int$class <- classes$class[at]
+    if ("class_support" %in% names(classes)) int$class_support <- classes$class_support[at]
+  }
+  int$combination <- set_combination(int$levels, int$stressors)
+  int$where <- paste(ifelse(is.na(int$context) | !nzchar(int$context), int$combination,
+                            paste0(int$combination, " (", int$context, ")")),
+                     "in", int$response)
+  paragraphs <- vapply(unique(int$response), function(r) {
+    part <- int[int$response == r, , drop = FALSE]
+    sentences <- unlist(lapply(unique(part$null_model), function(nm) {
+      rows <- part[part$null_model == nm, , drop = FALSE]
+      if (nrow(rows) > max_listed) {
+        results_summary(rows, nm, alpha, has_margin, x$settings$margin)
+      } else {
+        vapply(seq_len(nrow(rows)), function(i) {
+          results_sentence(rows[i, , drop = FALSE], nm, level, x$settings$margin)
+        }, character(1))
+      }
+    }))
+    paste(sentences, collapse = " ")
+  }, character(1))
+  closing <- if (averaged) {
+    paste("The deviations are averages over the sampling times. Every interaction, detected",
+          "or not, is given with its standard error in the table of estimates, for each",
+          "sampling time and for their average (supplementary material).")
+  } else {
+    paste("Every interaction, detected or not, is given with its standard error in the",
+          "table of estimates (supplementary material).")
+  }
+  unname(c(paragraphs, closing))
+}
+
+# Percentages of the reference to two significant digits, with sign.
+results_percent <- function(v, sign = TRUE) {
+  out <- format(signif(100 * v, 2), trim = TRUE, scientific = FALSE)
+  paste0(if (sign) ifelse(v > 0, "+", "") else "", out, "%")
+}
+
+# One net interaction under one null model.
+results_sentence <- function(row, nm, level, margin) {
+  status <- row$status
+  if (!status %in% c("ok", "boundary") || !is.finite(row$relative)) {
+    return(sprintf("Under %s, the net interaction of %s could not be estimated (%s).", nm,
+                   row$where, if (is.na(row$reason) || !nzchar(row$reason)) status else row$reason))
+  }
+  interval <- if (is.finite(row$relative_lower) && is.finite(row$relative_upper)) {
+    sprintf("%s%% interval %s to %s", level, results_percent(row$relative_lower),
+            results_percent(row$relative_upper))
+  } else {
+    "no interval: only zeros in a combination"
+  }
+  resolution <- if (!is.null(row$resolution) && is.finite(row$resolution)) {
+    sprintf("; resolution +/-%s", results_percent(row$resolution, sign = FALSE))
+  } else {
+    ""
+  }
+  conclusion <- results_conclusion(row$conclusion, margin, row$min_margin)
+  class <- results_class(row$class, row$class_support)
+  sprintf("Under %s, the relative deviation of the net interaction of %s was %s of the reference response (%s%s): %s%s.",
+          nm, row$where, results_percent(row$relative), interval, resolution, conclusion, class)
+}
+
+results_conclusion <- function(conclusion, margin, min_margin) {
+  if (is.na(conclusion)) {
+    return("not tested")
+  }
+  m <- if (is.null(margin)) "" else results_percent(margin, sign = FALSE)
+  switch(
+    conclusion,
+    "deviation" = sprintf("a deviation not shown to lie within the equivalence margin of +/-%s", m),
+    "negligible deviation" = sprintf("a deviation detected but within the equivalence margin of +/-%s (negligible)", m),
+    "equivalent" = sprintf("no deviation detected and within the equivalence margin of +/-%s (equivalent)", m),
+    "inconclusive" = if (!is.null(margin)) {
+      sprintf("inconclusive, with neither a deviation nor equivalence within +/-%s shown", m)
+    } else if (!is.null(min_margin) && is.finite(min_margin)) {
+      sprintf(paste("inconclusive: no deviation was detected, but the data could show",
+                    "equivalence only within a margin of +/-%s or wider"),
+              results_percent(min_margin, sign = FALSE))
+    } else {
+      "inconclusive: no deviation was detected"
+    },
+    "deviation (relevance not assessed)" = "a detected deviation whose relevance was not assessed (no equivalence margin)",
+    conclusion
+  )
+}
+
+results_class <- function(class, support) {
+  names <- c("+S" = "a positive synergism", "-S" = "a negative synergism",
+             "+A" = "a positive antagonism", "-A" = "a negative antagonism")
+  if (is.na(class) || !class %in% names(names)) {
+    return("")
+  }
+  sprintf(", classed as %s%s", names[[class]],
+          if (!is.na(support)) sprintf(" (support %.2f)", support) else "")
+}
+
+# Summary of the net interactions of a response under a null model.
+results_summary <- function(rows, nm, alpha, has_margin, margin) {
+  tested <- rows$status %in% c("ok", "boundary") & is.finite(rows$p_adjusted)
+  detected <- tested & rows$p_adjusted < alpha
+  rel <- rows$relative[tested & is.finite(rows$relative)]
+  res <- if (is.null(rows$resolution)) numeric() else rows$resolution[tested & is.finite(rows$resolution)]
+  text <- sprintf(
+    "Under %s, %d of the %d net interactions tested in %s deviated from the null model (%d positive, %d negative)",
+    nm, sum(detected), sum(tested), rows$response[[1L]],
+    sum(detected & rows$estimate > 0, na.rm = TRUE),
+    sum(detected & rows$estimate < 0, na.rm = TRUE)
+  )
+  if (length(rel) > 0L) {
+    text <- paste0(text, sprintf("; the deviations ranged from %s to %s of the reference response",
+                                 results_percent(min(rel)), results_percent(max(rel))))
+  }
+  if (length(res) > 0L) {
+    text <- paste0(text, sprintf(" and the resolution from +/-%s to +/-%s (median +/-%s)",
+                                 results_percent(min(res), sign = FALSE),
+                                 results_percent(max(res), sign = FALSE),
+                                 results_percent(stats::median(res), sign = FALSE)))
+  }
+  text <- paste0(text, ".")
+  counts <- table(factor(rows$conclusion[tested],
+                         levels = c("deviation", "negligible deviation", "equivalent",
+                                    "inconclusive", "deviation (relevance not assessed)")))
+  if (has_margin) {
+    text <- paste(text, sprintf(
+      "With the equivalence margin of +/-%s, %d were deviations, %d negligible deviations, %d equivalent and %d inconclusive.",
+      results_percent(margin, sign = FALSE), counts[["deviation"]],
+      counts[["negligible deviation"]], counts[["equivalent"]], counts[["inconclusive"]]
+    ))
+  } else if (counts[["inconclusive"]] > 0L) {
+    text <- paste(text, sprintf(
+      "Without an equivalence margin, the %d without a detected deviation were inconclusive.",
+      counts[["inconclusive"]]
+    ))
+  }
+  not_tested <- sum(!tested)
+  if (not_tested > 0L) {
+    text <- paste(text, sprintf("%d could not be tested.", not_tested))
+  }
+  text
+}
+
+# What a report of the experiment should give (Burgess et al. 2022), and
+# whether the analysis gives it.
+report_checklist <- function(x, justification, alpha, refs) {
+  est <- x$estimates
+  int <- est[est$component == "interaction" & est$estimand %in% "net" &
+               est$status %in% c("ok", "boundary"), , drop = FALSE]
+  margin <- x$settings$margin
+  rows <- list()
+  add <- function(item, status, detail) {
+    rows[[length(rows) + 1L]] <<- data.frame(item = item, status = status, detail = detail,
+                                             stringsAsFactors = FALSE)
+  }
+  add("Smallest deviation that matters (equivalence margin)",
+      if (is.null(margin)) "missing" else "reported",
+      if (is.null(margin)) {
+        paste("Not declared: the relevance of the deviations was not assessed, and",
+              "inconclusive interactions cannot be told from equivalent ones. Declare it",
+              "before the analysis (`margin` in estimate_interactions()).")
+      } else {
+        sprintf("+/-%s of the response of the reference combination.",
+                results_percent(margin, sign = FALSE))
+      })
+  units <- x$design$cells$n_units
+  add("Replication", if (length(units) > 0L) "reported" else "missing",
+      if (length(units) > 0L) {
+        sprintf("%s units per treatment combination.", range_text(format_range(units)))
+      } else {
+        "The number of units per treatment combination is not known."
+      })
+  res <- if (is.null(int$resolution)) numeric() else int$resolution[is.finite(int$resolution)]
+  add("Resolution of the experiment (critical effect size)",
+      if (length(res) > 0L) "reported" else "missing",
+      if (length(res) > 0L) {
+        sprintf(paste("Median +/-%s of the reference (%s to %s): the half-width of the",
+                      "intervals, about the smallest deviation that an experiment like this",
+                      "one detects half of the time."),
+                results_percent(stats::median(res), sign = FALSE),
+                results_percent(min(res), sign = FALSE), results_percent(max(res), sign = FALSE))
+      } else {
+        "Not available: the estimates have no intervals."
+      })
+  add("Magnitude and interval of every interaction, detected or not", "reported",
+      sprintf(paste("%d net %s with their relative deviations, intervals and standard",
+                    "errors; export them as a supplementary table with effect_sizes()."),
+              nrow(int), plural(nrow(int), "interaction", "interactions")))
+  if (!is.null(margin) && nrow(int) > 0L) {
+    da <- design_analysis(x, alpha = alpha)
+    da <- da[is.finite(da$power), , drop = FALSE]
+  } else {
+    da <- NULL
+  }
+  add("Power and exaggeration for the deviation that matters",
+      if (!is.null(da) && nrow(da) > 0L) "reported" else "missing",
+      if (!is.null(da) && nrow(da) > 0L) {
+        sprintf(paste("For a true deviation of +/-%s: power %s; the deviations detected",
+                      "would overestimate it by a factor of %s on average (design_analysis())."),
+                results_percent(margin, sign = FALSE),
+                range_of(da$power, "%.2f"), range_of(da$exaggeration, "%.1f"))
+      } else {
+        paste("Give it with design_analysis(x, plausible = ...) for a deviation from outside",
+              "these data (earlier studies or the smallest deviation that matters).")
+      })
+  add("Null models and the hypothesis behind them",
+      if (!is.null(justification) || !is.null(x$settings$null_model_choice)) "reported" else "to add",
+      if (!is.null(justification) || !is.null(x$settings$null_model_choice)) {
+        sprintf("%s, justified in the methods.", and_list(x$settings$null_models))
+      } else {
+        sprintf(paste("%s, without a stated hypothesis: say what each null model assumes",
+                      "about how the stressors act (`justification`, or suggest_null_models())."),
+                and_list(x$settings$null_models))
+      })
+  add("Means, standard deviations and units of every treatment combination, or the raw data",
+      "to add",
+      sprintf(paste("Deposit them with the article, so that later syntheses can re-estimate the",
+                    "interactions under other null models (%s)."), refs$cite("burgess2022")))
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
+}
+
+# "0.52" or "0.41 to 0.62": the range of finite values, formatted.
+range_of <- function(v, fmt) {
+  v <- v[is.finite(v)]
+  if (length(v) == 0L) {
+    return("not available")
+  }
+  lo <- sprintf(fmt, min(v))
+  hi <- sprintf(fmt, max(v))
+  if (identical(lo, hi)) lo else paste(lo, "to", hi)
+}
+
+# Lines of the checklist, as text or as a markdown list.
+report_checklist_lines <- function(checklist, markdown) {
+  if (is.null(checklist) || nrow(checklist) == 0L) {
+    return(character())
+  }
+  mark <- c(reported = "[x]", missing = "[ ]", "to add" = "[ ]")
+  if (markdown) {
+    sprintf("- %s **%s** (%s). %s", mark[checklist$status], checklist$item, checklist$status,
+            gsub("|", "\\|", checklist$detail, fixed = TRUE))
+  } else {
+    sprintf("%s %s (%s). %s", mark[checklist$status], checklist$item, checklist$status,
+            strip_markup(gsub("`", "", checklist$detail, fixed = TRUE)))
+  }
 }
 
 # The table of decisions ----------------------------------------------------------------

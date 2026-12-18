@@ -48,7 +48,13 @@
 #' To use another palette in every plot of a session, set the option:
 #' `options(must.palette = "viridis")`. Another palette replaces all the
 #' tones: the null models and classes take colours from it in order, and
-#' the ramps run through it.
+#' the ramps run through it. With a vector of colours (or a function), the
+#' stressors alone take its first five colours and the interaction the
+#' sixth, or, with fewer colours, the stressors take all but the last and the
+#' interaction the last, so that the interaction never shares the colour of a
+#' stressor alone. A vector that starts with black, such as
+#' `grDevices::palette.colors(palette = "Okabe-Ito")`, gives the first
+#' stressor the colour of the observed combination: leave black out.
 #'
 #' @seealso [theme_must()] for the theme of the ggplot2 versions of the
 #'   plots.
@@ -151,6 +157,27 @@ palette_colours <- function(palette, n, categorical = FALSE) {
   grDevices::colorRampPalette(palette)(n)
 }
 
+# Colours of the stressors alone (up to five, by their place among the
+# stressors), of the single effects in general and of the interaction, from a
+# palette other than "must". The interaction never takes the colour of a
+# stressor: with a palette of hcl.colors(), it is the second of two colours of
+# the palette and the stressors take five; with a vector of colours, or the
+# colours of a function, it takes the sixth colour (the last, if there are
+# fewer) and the stressors the colours before it. Taking the first two and
+# the first five would give it the colour of the second stressor.
+palette_roles <- function(palette) {
+  if (is.character(palette) && length(palette) == 1L &&
+      palette_name(palette) %in% palette_name(grDevices::hcl.pals())) {
+    pair <- palette_colours(palette, 2L, categorical = TRUE)
+    return(list(single = pair[[1L]], interaction = pair[[2L]],
+                singles = palette_colours(palette, 5L, categorical = TRUE)))
+  }
+  colours <- if (is.function(palette)) palette_colours(palette, 6L, categorical = TRUE) else palette
+  last <- min(length(colours), 6L)
+  singles <- if (last > 1L) rep_len(colours[seq_len(last - 1L)], 5L) else rep_len(colours, 5L)
+  list(single = singles[[1L]], interaction = colours[[last]], singles = singles)
+}
+
 # Colours of every element of the plots, from the palette in use.
 plot_palette <- function(palette = NULL) {
   palette <- resolve_palette(palette, call = sys.call(-1))
@@ -178,11 +205,11 @@ plot_palette <- function(palette = NULL) {
     five <- ramp(5L)
     classes <- c("-S" = five[[1L]], "+A" = five[[2L]], "AD" = five[[3L]], "-A" = five[[4L]],
                  "+S" = five[[5L]])
-    pair <- palette_colours(palette, 2L, categorical = TRUE)
-    base$single <- pair[[1L]]
-    base$interaction <- pair[[2L]]
+    roles <- palette_roles(palette)
+    base$single <- roles$single
+    base$interaction <- roles$interaction
     base$reference <- base$ink
-    base$singles <- palette_colours(palette, 5L, categorical = TRUE)
+    base$singles <- roles$singles
     base$diverging <- ramp
     base$sequential <- ramp
   }

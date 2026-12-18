@@ -167,8 +167,9 @@
 #'     `expected`, `combined` and `interaction`, estimand `"net"`). For the
 #'     interactions, `observed` and `expected` are the property in the
 #'     combination and the property expected there by the null model, and
-#'     `relative` (with `relative_lower` and `relative_upper`) repeats the
-#'     interaction, which is already relative to the reference; `df` is the
+#'     `relative` (with `relative_se`, `relative_lower`, `relative_upper`,
+#'     `resolution` and `min_margin`) repeats the interaction, which is
+#'     already relative to the reference; `df` is the
 #'     smallest number of degrees of freedom among the taxa. Draws that are
 #'     not finite (note `"nonfinite_draws_dropped"`) are left out up to 5%
 #'     of them; with more, the row is `"not_estimable"`.
@@ -1024,8 +1025,10 @@ community_summary <- function(estimate, draws, normal, sp, level, df, n_sim,
     upper = s$upper, level = level, df = df, p_value = p,
     mc_se = mc_error(p, sum(ok)), observed = observed, expected = expected,
     relative = if (interaction) estimate else NA_real_,
+    relative_se = if (interaction) stats::sd(normal[is.finite(normal)]) else NA_real_,
     relative_lower = if (interaction) s$lower else NA_real_,
     relative_upper = if (interaction) s$upper else NA_real_,
+    min_margin = if (interaction) interval_margin(estimate, NA_real_, draws[ok], level, df) else NA_real_,
     p_equivalence = NA_real_, rescaled = NA_real_, rescaled_class = NA_character_,
     inference = inference, status = "ok", reason = "", note = note,
     draws = draws, normal_draws = normal

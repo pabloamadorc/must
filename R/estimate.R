@@ -42,7 +42,7 @@
 #'   `df`. `"none"` uses the normal distribution (and, for a
 #'   `must_fit`, the maximum-likelihood covariance), as in Madge Pimentel et
 #'   al. (2025); with few replicates its tests reject a true null model too
-#'   often.
+#'   often (`vignette("small-sample")`).
 #' @param n_sim Number of draws for `inference = "simulation"`, and for the
 #'   tests of combinations with only zeros with either inference. Default
 #'   10000.
@@ -141,10 +141,28 @@
 #'     combined effect is not tested: its p-values are `NA`.
 #'   * `observed` and `expected` (interactions only, response scale): the
 #'     fitted mean of the combination and the value the null model predicts.
-#'   * `relative`, `relative_lower` and `relative_upper` (interactions only):
-#'     the relative deviation (observed - expected) / reference, the same
-#'     quantity for every null model, and its interval at `level` (see
-#'     "Equivalence").
+#'   * `relative`, `relative_se`, `relative_lower` and `relative_upper`
+#'     (interactions only): the relative deviation (observed - expected) /
+#'     reference, the same quantity for every null model, with its standard
+#'     error (from the normal draws, like `se`) and its interval at `level`
+#'     (see "Equivalence").
+#'   * `resolution` (interactions only): the half-width of that interval,
+#'     (relative_upper - relative_lower) / 2. An estimate is significant when
+#'     its interval excludes zero, so a deviation of this size is detected in
+#'     about half of the experiments like this one: the resolution of the
+#'     experiment for this interaction, the minimum detectable difference of
+#'     mesocosm studies (Brock et al. 2015) applied to the deviation (see
+#'     "Resolution and magnitude").
+#'   * `min_margin` (interactions only): the narrowest equivalence margin that
+#'     this interaction would meet: the bound of the 1 - 2 alpha interval of
+#'     the relative deviation farthest from zero, with alpha = 1 - `level`
+#'     (the 90% interval at the default level), the margin within which two
+#'     one-sided tests at level alpha would both reject, before any
+#'     adjustment for multiple tests (Lakens et al. 2018). The data are
+#'     compatible with equivalence to the null model within +/-`min_margin`,
+#'     and no narrower. It does not depend on `margin`; the test of
+#'     equivalence of `p_equivalence`, on a scale that stabilizes the
+#'     variance, can differ from it slightly.
 #'   * `p_equivalence` and `p_equivalence_adjusted` (interactions, with a
 #'     `margin` only): p-value of the test of equivalence, raw and adjusted
 #'     like `p_adjusted`.
@@ -237,9 +255,12 @@
 #'
 #' **Small-sample correction.** With few replicates, a normal distribution
 #' with the maximum-likelihood covariance understates the uncertainty: in
-#' simulated 2 x 2 Gaussian experiments with three replicates the AD test then
-#' rejected a true null model in about 13% of the experiments instead of 5%.
-#' With
+#' simulated 2 x 2 factorials with three units per combination (Gaussian,
+#' gamma and negative binomial responses, AD and MU), the tests then rejected
+#' a true null model in 9–17% of the experiments instead of 5%, and those
+#' with the correction in 1–7%; at equal type I error both detected the same
+#' interactions (`vignette("small-sample")`, from `small_sample_correction.R`
+#' in `system.file("simulations", package = "must")`). With
 #' `correction = "small_sample"` the covariance comes from the REML refit and
 #' the draws come from a multivariate t (normal draws scaled by
 #' \eqn{\sqrt{\nu / \chi^2_\nu}}{sqrt(df / chisq(df))}), whose degrees of
@@ -526,6 +547,36 @@
 #' to three quarters (survival) of the experiments that followed the null
 #' model exactly, but rarely (under 10%) with overdispersed counts.
 #'
+#' @section Resolution and magnitude:
+#' With the few replicates of most multiple-stressor experiments, the
+#' uncertainty of an interaction is large compared with the deviations that
+#' matter, and two consequences follow whatever the inference. First, a
+#' deviation smaller than about `resolution` is detected in fewer than half
+#' of the experiments: an interaction without a detected deviation is
+#' inconclusive, not additive, and how inconclusive is given by `resolution`
+#' and `min_margin`. Second, the deviations that reach significance are
+#' those that happened to overestimate the true one: when the resolution is
+#' coarse compared with the true deviation, detected deviations exaggerate
+#' it, often several times, and some have the wrong sign (the type M and
+#' type S errors of Gelman & Carlin 2014; Burgess et al. 2022). In simulated
+#' 2 x 2 experiments with three units per combination, an interaction had to
+#' be 47–102% of the control mean to be detected in half of the experiments
+#' (Gaussian, gamma and negative binomial responses with a control mean of
+#' 50; more for sparse counts), and detected interactions of 15% and 30% of
+#' the control were on average about five and three times too large, with
+#' the wrong sign in about one in eight detections of the smaller one (see
+#' `vignette("small-sample", package = "must")`).
+#'
+#' Report each interaction by its magnitude: the relative deviation with its
+#' interval, the resolution and, with an equivalence `margin` declared before
+#' the analysis, its verdict; the class of [classify_interactions()] is a
+#' summary of these, not a substitute. [design_analysis()] gives, for a
+#' plausible true deviation, the power, the expected exaggeration and the
+#' share of detections with the wrong sign; [effect_sizes()] exports every
+#' interaction, detected or not, with its standard error, for syntheses; and
+#' [simulate_design()] and [plan_units()] give the resolution, power and
+#' exaggeration of a design before the experiment is run.
+#'
 #' @section Default null model:
 #' When there is a hypothesis about how the stressors act, name the null model
 #' that represents it in `null_models` (Madge Pimentel et al. 2025), or let
@@ -715,10 +766,21 @@
 #' negative-binomial data. *Biometrika*, 35(3–4), 246–254.
 #' \doi{10.1093/biomet/35.3-4.246}
 #'
+#' Brock, T. C. M., Hammers-Wirtz, M., Hommen, U., Preuss, T. G., Ratte,
+#' H.-T., Roessink, I., Strauss, T., & Van den Brink, P. J. (2015). The
+#' minimum detectable difference (MDD) and the interpretation of
+#' treatment-related effects of pesticides in experimental ecosystems.
+#' *Environmental Science and Pollution Research*, 22(2), 1160–1174.
+#' \doi{10.1007/s11356-014-3398-2}
+#'
 #' Burgess, B. J., Jackson, M. C., & Murrell, D. J. (2022). Are experiment
 #' sample sizes adequate to detect biologically important interactions
 #' between multiple stressors? *Ecology and Evolution*, 12(9), e9289.
 #' \doi{10.1002/ece3.9289}
+#'
+#' Gelman, A., & Carlin, J. (2014). Beyond power calculations: Assessing
+#' type S (sign) and type M (magnitude) errors. *Perspectives on
+#' Psychological Science*, 9(6), 641–651. \doi{10.1177/1745691614551642}
 #'
 #' Hauschke, D., Kieser, M., & Hothorn, L. A. (1999). Proof of safety in
 #' toxicology based on the ratio of two means for normally distributed data.
@@ -1039,8 +1101,9 @@ empty_estimates <- function(design) {
     estimate = numeric(),
     se = numeric(), lower = numeric(), upper = numeric(), level = numeric(),
     df = numeric(), p_value = numeric(), mc_se = numeric(), observed = numeric(),
-    expected = numeric(), relative = numeric(), relative_lower = numeric(),
-    relative_upper = numeric(), p_equivalence = numeric(), rescaled = numeric(),
+    expected = numeric(), relative = numeric(), relative_se = numeric(),
+    relative_lower = numeric(), relative_upper = numeric(), resolution = numeric(),
+    min_margin = numeric(), p_equivalence = numeric(), rescaled = numeric(),
     rescaled_class = character(), inference = character(), status = character(),
     reason = character(), note = character(), stringsAsFactors = FALSE
   ))
@@ -1172,17 +1235,39 @@ estimate_row <- function(s, f, design, time_value, null_model, sp, values,
     upper = values$upper, level = values$level, df = values$df,
     p_value = values$p_value, mc_se = values$mc_se, observed = values$observed,
     expected = values$expected, relative = values$relative,
+    relative_se = value_or_na(values$relative_se),
     relative_lower = values$relative_lower, relative_upper = values$relative_upper,
+    resolution = half_width(values$relative_lower, values$relative_upper),
+    min_margin = value_or_na(values$min_margin),
     p_equivalence = values$p_equivalence, rescaled = values$rescaled,
     rescaled_class = values$rescaled_class, inference = values$inference, status = values$status,
     reason = values$reason, note = values$note, stringsAsFactors = FALSE
   ))
 }
 
+# A numeric field of the values of a row, NA when it is missing (the rows of
+# estimate_community() do not test equivalence).
+value_or_na <- function(x) {
+  if (is.null(x) || length(x) != 1L) NA_real_ else as.numeric(x)
+}
+
+# Resolution of an interaction: the half-width of the interval of its relative
+# deviation, the smallest deviation that an experiment like this one detects
+# about half of the time (the minimum detectable difference of ecotoxicology,
+# Brock et al. 2015, for the interaction).
+half_width <- function(lower, upper) {
+  if (is.null(lower) || is.null(upper) || length(lower) != 1L || length(upper) != 1L ||
+      !is.finite(lower) || !is.finite(upper)) {
+    return(NA_real_)
+  }
+  (upper - lower) / 2
+}
+
 empty_values <- function(status, reason, level, inference) {
   list(estimate = NA_real_, se = NA_real_, lower = NA_real_, upper = NA_real_,
        level = level, df = NA_real_, p_value = NA_real_, mc_se = NA_real_,
        observed = NA_real_, expected = NA_real_, relative = NA_real_,
+       relative_se = NA_real_, min_margin = NA_real_,
        relative_lower = NA_real_, relative_upper = NA_real_, p_equivalence = NA_real_,
        rescaled = NA_real_, rescaled_class = NA_character_, inference = inference,
        status = status, reason = reason, note = "", draws = NULL, grad = NULL)
@@ -1671,10 +1756,11 @@ compute_component <- function(null_model, sp, idx, m, pred, inference, level, f,
   }
   rel <- if (identical(sp$component, "interaction")) {
     relative_deviation(null_model, sp, m, use, fun, mu, draws, inference, level, df, pred,
-                       cols, margin)
+                       cols, margin, normal = normal)
   } else {
-    list(relative = NA_real_, relative_lower = NA_real_, relative_upper = NA_real_,
-         p_equivalence = NA_real_, note = "")
+    list(relative = NA_real_, relative_se = NA_real_, relative_lower = NA_real_,
+         relative_upper = NA_real_, min_margin = NA_real_, p_equivalence = NA_real_,
+         note = "")
   }
   if (nzchar(rel$note)) {
     note <- add_note(note, rel$note)
@@ -1688,12 +1774,14 @@ compute_component <- function(null_model, sp, idx, m, pred, inference, level, f,
     upper = stats_list$upper, level = level, df = df, p_value = stats_list$p_value,
     mc_se = if (identical(inference, "simulation")) mc_error(stats_list$p_value, pred$n_sim) else NA_real_,
     observed = observed, expected = expected, relative = rel$relative,
-    relative_lower = rel$relative_lower, relative_upper = rel$relative_upper,
+    relative_se = rel$relative_se, relative_lower = rel$relative_lower,
+    relative_upper = rel$relative_upper, min_margin = rel$min_margin,
     p_equivalence = rel$p_equivalence, rescaled = rescaled,
     rescaled_class = bliss_class(rescaled), inference = inference, status = "ok",
     reason = "", note = note, draws = component_draws, normal_draws = normal_draws,
     grad = grad, cols = cols, fun = fun, null_model = null_model,
-    rel_draws = rel$rel_draws, rel_grad = rel$rel_grad, rel_fun = rel$rel_fun
+    rel_draws = rel$rel_draws, rel_normal = rel$rel_normal, rel_grad = rel$rel_grad,
+    rel_fun = rel$rel_fun
   )
 }
 
@@ -1702,14 +1790,17 @@ compute_component <- function(null_model, sp, idx, m, pred, inference, level, f,
 # cell, on the same scale for every null model. Under BL, SAM and CA it is
 # the interaction itself; under AD and DO, the interaction divided by the
 # reference; under MU, the observed minus the multiplicative expectation,
-# divided by the reference. Returns it with its interval (from the draws or
-# the gradient, like the interaction) and, with a `margin`, the p-value of
-# the equivalence test (see equivalence_p_signed()), and what is needed to
-# average it over times.
+# divided by the reference. Returns it with its standard error (from the
+# normal draws, as for the interaction, or the gradient) and interval, the
+# narrowest margin within which it would be equivalent (see
+# interval_margin()) and, with a `margin`, the p-value of the equivalence
+# test (see equivalence_p_signed()), and what is needed to average it over
+# times.
 relative_deviation <- function(null_model, sp, m, use, fun, mu, draws, inference, level, df,
-                               pred, cols, margin) {
-  out <- list(relative = NA_real_, relative_lower = NA_real_, relative_upper = NA_real_,
-              p_equivalence = NA_real_, rel_draws = NULL, rel_grad = NULL, rel_fun = NULL,
+                               pred, cols, margin, normal = NULL) {
+  out <- list(relative = NA_real_, relative_se = NA_real_, relative_lower = NA_real_,
+              relative_upper = NA_real_, min_margin = NA_real_, p_equivalence = NA_real_,
+              rel_draws = NULL, rel_normal = NULL, rel_grad = NULL, rel_fun = NULL,
               note = "")
   # The reference is the first cell of every contrast (see compute_component()).
   if (!is.finite(mu[[1L]]) || mu[[1L]] <= 0 || (!is.null(draws) && any(draws[, 1L] <= 0))) {
@@ -1723,6 +1814,9 @@ relative_deviation <- function(null_model, sp, m, use, fun, mu, draws, inference
     d <- rel_fun(draws)
     s <- summarise_draws(d, level)
     out$rel_draws <- d
+    # The standard error from the normal draws, as for the interaction.
+    out$rel_normal <- if (is.null(normal)) d else rel_fun(normal)
+    out$relative_se <- draw_sd(out$rel_normal)
   } else {
     g <- numeric_gradient(rel_fun, mu) * pred$dmu[cols]
     se <- sqrt(max(drop(t(g) %*% pred$V_eta[cols, cols, drop = FALSE] %*% g), 0))
@@ -1730,6 +1824,7 @@ relative_deviation <- function(null_model, sp, m, use, fun, mu, draws, inference
     grad <- numeric(length(pred$mu))
     grad[cols] <- g
     out$rel_grad <- grad
+    out$relative_se <- se
   }
   if (!is.null(margin)) {
     out$p_equivalence <- equivalence_p_signed(rel_fun, pred, cols, df, margin)
@@ -1739,7 +1834,36 @@ relative_deviation <- function(null_model, sp, m, use, fun, mu, draws, inference
   }
   out$relative_lower <- s$lower
   out$relative_upper <- s$upper
+  out$min_margin <- interval_margin(out$relative, out$relative_se, out$rel_draws, level, df)
   out
+}
+
+# Narrowest equivalence margin that these data would meet: the bound of the
+# 1 - 2 alpha interval of the relative deviation (alpha = 1 - level) farthest
+# from zero, the margin within which two one-sided tests at level alpha
+# would both reject (the interval form of the test of equivalence; Lakens et
+# al. 2018). From the quantiles alpha and 1 - alpha of the draws, as the
+# intervals of the simulation, or from the standard error and the t
+# distribution, as those of the delta method. NA without an interval.
+interval_margin <- function(relative, se, draws, level, df) {
+  alpha <- 1 - level
+  if (!is.null(draws)) {
+    draws <- draws[!is.nan(draws)]
+    if (length(draws) == 0L) {
+      return(NA_real_)
+    }
+    q <- stats::quantile(draws, probs = c(alpha, 1 - alpha), names = FALSE, type = 7)
+  } else {
+    if (!is.finite(relative) || !is.finite(se)) {
+      return(NA_real_)
+    }
+    crit <- if (is.finite(df)) stats::qt(1 - alpha, df) else stats::qnorm(1 - alpha)
+    q <- relative + c(-1, 1) * crit * se
+  }
+  if (!all(is.finite(q))) {
+    return(NA_real_)
+  }
+  max(abs(q))
 }
 
 # Function from the means of the cells of a contrast (one row per evaluation)
@@ -2155,7 +2279,8 @@ combine_over_times <- function(parts, pred, inference, level, margin = NULL) {
   list(estimate = estimate, se = stats_list$se, lower = stats_list$lower,
        upper = stats_list$upper, level = level, df = df, p_value = stats_list$p_value,
        mc_se = mc, observed = NA_real_, expected = NA_real_, relative = rel$relative,
-       relative_lower = rel$relative_lower, relative_upper = rel$relative_upper,
+       relative_se = rel$relative_se, relative_lower = rel$relative_lower,
+       relative_upper = rel$relative_upper, min_margin = rel$min_margin,
        p_equivalence = rel$p_equivalence, rescaled = NA_real_,
        rescaled_class = NA_character_, inference = inference,
        status = "ok", reason = "", note = rel$note, draws = NULL, grad = NULL)
@@ -2165,8 +2290,9 @@ combine_over_times <- function(parts, pred, inference, level, margin = NULL) {
 # interval from the same draws (or gradients) as the interaction itself, and
 # its equivalence test on the means of the cells of every time.
 combine_relative_over_times <- function(parts, pred, inference, level, df, dfs, margin) {
-  out <- list(relative = NA_real_, relative_lower = NA_real_, relative_upper = NA_real_,
-              p_equivalence = NA_real_, note = "")
+  out <- list(relative = NA_real_, relative_se = NA_real_, relative_lower = NA_real_,
+              relative_upper = NA_real_, min_margin = NA_real_, p_equivalence = NA_real_,
+              note = "")
   funs <- lapply(parts, `[[`, "rel_fun")
   if (any(vapply(funs, is.null, logical(1)))) {
     if (any(vapply(parts, function(p) isTRUE(grepl("reference_not_positive", p$note,
@@ -2184,20 +2310,29 @@ combine_relative_over_times <- function(parts, pred, inference, level, df, dfs, 
     }
     d <- rowMeans(do.call(cbind, by_time))
     s <- summarise_draws(d, level)
+    out$min_margin <- interval_margin(out$relative, NA_real_, d, level, df)
+    normals <- lapply(parts, `[[`, "rel_normal")
+    out$relative_se <- if (any(vapply(normals, is.null, logical(1)))) {
+      draw_sd(d)
+    } else {
+      draw_sd(rowMeans(do.call(cbind, normals)))
+    }
   } else {
     g <- Reduce(`+`, lapply(parts, `[[`, "rel_grad")) / length(parts)
     se <- sqrt(max(drop(t(g) %*% pred$V_eta %*% g), 0))
     s <- summarise_wald(out$relative, se, df, level)
+    out$relative_se <- se
+    out$min_margin <- interval_margin(out$relative, se, NULL, level, df)
+  }
+  cols <- sort(unique(unlist(lapply(parts, `[[`, "cols"))))
+  pos <- lapply(parts, function(p) match(p$cols, cols))
+  average <- function(M) {
+    M <- matrix(M, ncol = length(cols))
+    Reduce(`+`, lapply(seq_along(parts), function(k) {
+      funs[[k]](M[, pos[[k]], drop = FALSE])
+    })) / length(parts)
   }
   if (!is.null(margin)) {
-    cols <- sort(unique(unlist(lapply(parts, `[[`, "cols"))))
-    pos <- lapply(parts, function(p) match(p$cols, cols))
-    average <- function(M) {
-      M <- matrix(M, ncol = length(cols))
-      Reduce(`+`, lapply(seq_along(parts), function(k) {
-        funs[[k]](M[, pos[[k]], drop = FALSE])
-      })) / length(parts)
-    }
     out$p_equivalence <- equivalence_p_signed(average, pred, cols, df, margin)
     if (is.na(out$p_equivalence)) {
       out$note <- "equivalence_not_tested"

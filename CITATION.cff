@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use must, please cite it as below."
 type: software
 title: "must: Multiple Stressor Testing in R"
-version: 0.4.0
+version: 0.5.0
 authors:
   - family-names: Amador Crespo
     given-names: Pablo
@@ -23,7 +23,10 @@ abstract: >-
   addition model and concentration addition. For three or more stressors
   the net deviation from the single-stressor effects is distinguished from
   the pure highest-order interaction, and interactions can be classified
-  with the directional scheme of Piggott et al. (2015).
+  with the directional scheme of Piggott et al. (2015). Every interaction is
+  reported by its magnitude, with its interval, the resolution of the
+  experiment and its verdict against an equivalence margin, and designs can
+  be planned by the resolution they reach.
 keywords:
   - multiple stressors
   - stressor interactions

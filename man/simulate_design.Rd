@@ -207,12 +207,19 @@ adjusted p-value below \code{alpha}), \code{detected_mc_se} (its Monte Carlo
 standard error), \code{detected_positive} and \code{detected_negative} (detected
 with a positive or a negative estimate), \code{mean_estimate}, \code{bias}
 (mean estimate minus the true one), \code{coverage} (share of the
-confidence intervals that contain the true interaction) and, with a
+confidence intervals that contain the true interaction), \code{resolution}
+(median half-width of the intervals of the relative deviation: a
+deviation of this size is detected in about half of the experiments),
+\code{exaggeration} and \code{wrong_sign} (when the true interaction is not zero:
+the mean of |estimate| / |true interaction| among the interactions
+detected, and the share of them with the sign opposite to the true one,
+the type M and type S errors of Gelman & Carlin 2014) and, with a
 \code{margin}, \code{equivalent}, \code{negligible}, \code{deviation_verdict} and
 \code{inconclusive} (shares of each verdict).
 \item \code{experiments}: one row per simulated experiment, null model, set,
 time and estimand, with the estimates of \code{\link[=estimate_interactions]{estimate_interactions()}}
-(\code{estimate}, \code{lower}, \code{upper}, \code{relative}, \code{p_value}, \code{p_adjusted},
+(\code{estimate}, \code{lower}, \code{upper}, \code{relative}, \code{relative_lower},
+\code{relative_upper}, \code{resolution}, \code{p_value}, \code{p_adjusted},
 \code{p_equivalence_adjusted}, \code{status}), the \code{family} selected by
 \code{\link[=fit_responses]{fit_responses()}}, whether the interaction was \code{detected} and its
 \code{verdict}.
@@ -433,6 +440,10 @@ sim$results[, c("time", "true_relative", "detected")]
 }
 }
 \references{
+Gelman, A., & Carlin, J. (2014). Beyond power calculations: Assessing
+type S (sign) and type M (magnitude) errors. \emph{Perspectives on
+Psychological Science}, 9(6), 641–651. \doi{10.1177/1745691614551642}
+
 Liess, M., Foit, K., Knillmann, S., Schäfer, R. B., & Liess, H.-D. (2016).
 Predicting the synergy of multiple stress effects. \emph{Scientific Reports},
 6, 32965. \doi{10.1038/srep32965}
@@ -444,5 +455,7 @@ for stressor interactions. \emph{Ecology and Evolution}, 15, e71959.
 \doi{10.1002/ece3.71959}
 }
 \seealso{
-\code{\link[=plot.must_simulation]{plot.must_simulation()}} to draw the rates.
+\code{\link[=plot.must_simulation]{plot.must_simulation()}} to draw the rates, \code{\link[=plan_units]{plan_units()}} to
+compare numbers of units and \code{\link[=design_analysis]{design_analysis()}} for the same quantities
+from the estimates of an experiment.
 }

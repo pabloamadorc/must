@@ -81,7 +81,7 @@ emmeans (residual ones for a glm with an estimated dispersion) or by
 \code{df}. \code{"none"} uses the normal distribution (and, for a
 \code{must_fit}, the maximum-likelihood covariance), as in Madge Pimentel et
 al. (2025); with few replicates its tests reject a true null model too
-often.}
+often (\code{vignette("small-sample")}).}
 
 \item{n_sim}{Number of draws for \code{inference = "simulation"}, and for the
 tests of combinations with only zeros with either inference. Default
@@ -196,10 +196,28 @@ distribution; \code{Inf} for the normal), \code{p_value}, \code{p_adjusted}, \co
 combined effect is not tested: its p-values are \code{NA}.
 \item \code{observed} and \code{expected} (interactions only, response scale): the
 fitted mean of the combination and the value the null model predicts.
-\item \code{relative}, \code{relative_lower} and \code{relative_upper} (interactions only):
-the relative deviation (observed - expected) / reference, the same
-quantity for every null model, and its interval at \code{level} (see
-"Equivalence").
+\item \code{relative}, \code{relative_se}, \code{relative_lower} and \code{relative_upper}
+(interactions only): the relative deviation (observed - expected) /
+reference, the same quantity for every null model, with its standard
+error (from the normal draws, like \code{se}) and its interval at \code{level}
+(see "Equivalence").
+\item \code{resolution} (interactions only): the half-width of that interval,
+(relative_upper - relative_lower) / 2. An estimate is significant when
+its interval excludes zero, so a deviation of this size is detected in
+about half of the experiments like this one: the resolution of the
+experiment for this interaction, the minimum detectable difference of
+mesocosm studies (Brock et al. 2015) applied to the deviation (see
+"Resolution and magnitude").
+\item \code{min_margin} (interactions only): the narrowest equivalence margin that
+this interaction would meet: the bound of the 1 - 2 alpha interval of
+the relative deviation farthest from zero, with alpha = 1 - \code{level}
+(the 90\% interval at the default level), the margin within which two
+one-sided tests at level alpha would both reject, before any
+adjustment for multiple tests (Lakens et al. 2018). The data are
+compatible with equivalence to the null model within +/-\code{min_margin},
+and no narrower. It does not depend on \code{margin}; the test of
+equivalence of \code{p_equivalence}, on a scale that stabilizes the
+variance, can differ from it slightly.
 \item \code{p_equivalence} and \code{p_equivalence_adjusted} (interactions, with a
 \code{margin} only): p-value of the test of equivalence, raw and adjusted
 like \code{p_adjusted}.
@@ -305,9 +323,12 @@ distribution is not included.
 
 \strong{Small-sample correction.} With few replicates, a normal distribution
 with the maximum-likelihood covariance understates the uncertainty: in
-simulated 2 x 2 Gaussian experiments with three replicates the AD test then
-rejected a true null model in about 13\% of the experiments instead of 5\%.
-With
+simulated 2 x 2 factorials with three units per combination (Gaussian,
+gamma and negative binomial responses, AD and MU), the tests then rejected
+a true null model in 9–17\% of the experiments instead of 5\%, and those
+with the correction in 1–7\%; at equal type I error both detected the same
+interactions (\code{vignette("small-sample")}, from \code{small_sample_correction.R}
+in \code{system.file("simulations", package = "must")}). With
 \code{correction = "small_sample"} the covariance comes from the REML refit and
 the draws come from a multivariate t (normal draws scaled by
 \eqn{\sqrt{\nu / \chi^2_\nu}}{sqrt(df / chisq(df))}), whose degrees of
@@ -601,6 +622,38 @@ to three quarters (survival) of the experiments that followed the null
 model exactly, but rarely (under 10\%) with overdispersed counts.
 }
 
+\section{Resolution and magnitude}{
+
+With the few replicates of most multiple-stressor experiments, the
+uncertainty of an interaction is large compared with the deviations that
+matter, and two consequences follow whatever the inference. First, a
+deviation smaller than about \code{resolution} is detected in fewer than half
+of the experiments: an interaction without a detected deviation is
+inconclusive, not additive, and how inconclusive is given by \code{resolution}
+and \code{min_margin}. Second, the deviations that reach significance are
+those that happened to overestimate the true one: when the resolution is
+coarse compared with the true deviation, detected deviations exaggerate
+it, often several times, and some have the wrong sign (the type M and
+type S errors of Gelman & Carlin 2014; Burgess et al. 2022). In simulated
+2 x 2 experiments with three units per combination, an interaction had to
+be 47–102\% of the control mean to be detected in half of the experiments
+(Gaussian, gamma and negative binomial responses with a control mean of
+50; more for sparse counts), and detected interactions of 15\% and 30\% of
+the control were on average about five and three times too large, with
+the wrong sign in about one in eight detections of the smaller one (see
+\code{vignette("small-sample", package = "must")}).
+
+Report each interaction by its magnitude: the relative deviation with its
+interval, the resolution and, with an equivalence \code{margin} declared before
+the analysis, its verdict; the class of \code{\link[=classify_interactions]{classify_interactions()}} is a
+summary of these, not a substitute. \code{\link[=design_analysis]{design_analysis()}} gives, for a
+plausible true deviation, the power, the expected exaggeration and the
+share of detections with the wrong sign; \code{\link[=effect_sizes]{effect_sizes()}} exports every
+interaction, detected or not, with its standard error, for syntheses; and
+\code{\link[=simulate_design]{simulate_design()}} and \code{\link[=plan_units]{plan_units()}} give the resolution, power and
+exaggeration of a design before the experiment is run.
+}
+
 \section{Default null model}{
 
 When there is a hypothesis about how the stressors act, name the null model
@@ -847,10 +900,21 @@ Anscombe, F. J. (1948). The transformation of Poisson, binomial and
 negative-binomial data. \emph{Biometrika}, 35(3–4), 246–254.
 \doi{10.1093/biomet/35.3-4.246}
 
+Brock, T. C. M., Hammers-Wirtz, M., Hommen, U., Preuss, T. G., Ratte,
+H.-T., Roessink, I., Strauss, T., & Van den Brink, P. J. (2015). The
+minimum detectable difference (MDD) and the interpretation of
+treatment-related effects of pesticides in experimental ecosystems.
+\emph{Environmental Science and Pollution Research}, 22(2), 1160–1174.
+\doi{10.1007/s11356-014-3398-2}
+
 Burgess, B. J., Jackson, M. C., & Murrell, D. J. (2022). Are experiment
 sample sizes adequate to detect biologically important interactions
 between multiple stressors? \emph{Ecology and Evolution}, 12(9), e9289.
 \doi{10.1002/ece3.9289}
+
+Gelman, A., & Carlin, J. (2014). Beyond power calculations: Assessing
+type S (sign) and type M (magnitude) errors. \emph{Perspectives on
+Psychological Science}, 9(6), 641–651. \doi{10.1177/1745691614551642}
 
 Hauschke, D., Kieser, M., & Hothorn, L. A. (1999). Proof of safety in
 toxicology based on the ratio of two means for normally distributed data.
