@@ -11,7 +11,7 @@ points on white, and diverging around white) and a ramp between them."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,6 +25,8 @@ points on white, and diverging around white) and a ramp between them."><meta pro
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/mesocosms.html">Two mesocosm experiments</a></li>
     <li><a class="dropdown-item" href="../articles/case-studies.html">Case studies: reanalysis of published experiments</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting interactions by their magnitude</a></li>
+    <li><a class="dropdown-item" href="../articles/small-sample.html">Few replicates: the small-sample correction</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -110,7 +112,13 @@ missing values light grey (<code>grey92</code>).</p>
 <p>To use another palette in every plot of a session, set the option:
 <code>options(must.palette = "viridis")</code>. Another palette replaces all the
 tones: the null models and classes take colours from it in order, and
-the ramps run through it.</p>
+the ramps run through it. With a vector of colours (or a function), the
+stressors alone take its first five colours and the interaction the
+sixth, or, with fewer colours, the stressors take all but the last and the
+interaction the last, so that the interaction never shares the colour of a
+stressor alone. A vector that starts with black, such as
+<code>grDevices::palette.colors(palette = "Okabe-Ito")</code>, gives the first
+stressor the colour of the observed combination: leave black out.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

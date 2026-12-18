@@ -41,6 +41,9 @@ made by earlier versions of must), `meaning`, `relative`,
 `relative_lower` and `relative_upper` (the magnitude of the net
 deviation, (observed - expected) / reference, and its interval, from
 [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)),
+`resolution` and `min_margin` (the half-width of that interval and the
+narrowest margin within which the deviation would be equivalent, from
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)),
 `verdict` (with an equivalence `margin` in
 [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md):
 `"deviation"`, `"negligible"`, `"equivalent"` or `"inconclusive"`; `NA`
@@ -213,8 +216,10 @@ classify_interactions(est)
 #> 1                + a - | b - | i +    -A         0.992
 #>                                                            meaning  relative
 #> 1 Combined effect less negative than the sum of the single effects 0.2462311
-#>   relative_lower relative_upper verdict                         conclusion
-#> 1      0.0403576      0.4220527    <NA> deviation (relevance not assessed)
-#>   borderline shared confounded min_units status reason
-#> 1      FALSE  FALSE      FALSE         5     ok       
+#>   relative_lower relative_upper resolution min_margin verdict
+#> 1      0.0403576      0.4220527  0.1908475  0.3919453    <NA>
+#>                           conclusion borderline shared confounded min_units
+#> 1 deviation (relevance not assessed)      FALSE  FALSE      FALSE         5
+#>   status reason
+#> 1     ok       
 ```

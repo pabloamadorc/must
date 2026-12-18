@@ -112,6 +112,47 @@ alba_fit
 alba_est <- estimate_interactions(alba_fit, null_models = suggest(alba_fit), seed = 2026)
 summary(alba_est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (30, first 12 shown): (observed
+#> - expected) / reference [95% interval], resolution (half-width of the
+#> interval), conclusion and class (Piggott et al. 2015):
+#>  response time                        combination model              relative
+#>     total    1 drought=drought + invasion=invaded    AD    -0.29 [-1.3, 0.34]
+#>     total    1 drought=drought + invasion=invaded    MU    -0.24 [-1.4, 0.26]
+#>     total    1 drought=drought + invasion=invaded    DO    -0.09 [-0.5, 0.27]
+#>     total    2 drought=drought + invasion=invaded    AD    0.27 [-0.41, 0.75]
+#>     total    2 drought=drought + invasion=invaded    MU     0.2 [-0.41, 0.59]
+#>     total    2 drought=drought + invasion=invaded    DO   0.016 [-0.26, 0.39]
+#>     total    3 drought=drought + invasion=invaded    AD    0.23 [-0.33, 0.56]
+#>     total    3 drought=drought + invasion=invaded    MU   0.042 [-0.032, 0.1]
+#>     total    3 drought=drought + invasion=invaded    DO 0.027 [-0.028, 0.091]
+#>     total    4 drought=drought + invasion=invaded    AD   -0.9 [-2.3, -0.068]
+#>     total    4 drought=drought + invasion=invaded    MU   -0.58 [-2.1, 0.015]
+#>     total    4 drought=drought + invasion=invaded    DO  -0.076 [-0.44, 0.25]
+#>  resolution   conclusion class
+#>         0.8 inconclusive    AD
+#>        0.82 inconclusive    AD
+#>        0.38 inconclusive      
+#>        0.58 inconclusive    AD
+#>         0.5 inconclusive    AD
+#>        0.32 inconclusive      
+#>        0.45 inconclusive    AD
+#>       0.066 inconclusive    AD
+#>        0.06 inconclusive      
+#>         1.1 inconclusive    AD
+#>         1.1 inconclusive    AD
+#>        0.34 inconclusive      
+#> 
+#> Resolution: the intervals spanned +/-0.06 to 1.2 of the reference cell
+#> (median 0.48); deviations smaller than this are detected in fewer than half
+#> of the experiments like this one, and those detected are likely to be
+#> overestimated (see design_analysis()).
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 30 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()); these data could show equivalence only within
+#> margins of +/-0.62 or wider (median of `min_margin`).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>  response model estimand   1   2   3   4 overall
 #>     total    AD      net 0/1 0/1 0/1 0/1     0/1
@@ -127,10 +168,6 @@ summary(alba_est)
 #>     total    MU 1 AD 1 AD 1 AD 1 AD    1 AD
 #>     flies    AD 1 AD 1 AD 1 AD 1 AD    1 AD
 #>     flies    MU 1 AD 1 AD 1 AD 1 AD    1 AD
-#> 
-#> No equivalence margin: the relevance of the deviations was not assessed, and
-#> 30 interaction(s) without a detected deviation are inconclusive (set `margin`
-#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>  response estimand       1       2       3       4 overall
@@ -339,6 +376,48 @@ giesler_est <- estimate_interactions(giesler_fit, null_models = suggest(giesler_
                                      seed = 2023)
 summary(giesler_est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (61, first 12 shown): (observed
+#> - expected) / reference [95% interval], resolution (half-width of the
+#> interval), conclusion and class (Piggott et al. 2015) with the share of the
+#> draws that give it (support):
+#>     response                         combination model               relative
+#>  growth_rate  photoperiod=4 + microbiome=removed    AD   -0.25 [-0.31, -0.19]
+#>  growth_rate  photoperiod=4 + microbiome=removed    MU   -0.22 [-0.26, -0.19]
+#>  growth_rate  photoperiod=4 + microbiome=removed    DO    -0.2 [-0.23, -0.18]
+#>  growth_rate photoperiod=24 + microbiome=removed    AD -0.093 [-0.16, -0.032]
+#>  growth_rate photoperiod=24 + microbiome=removed    MU -0.094 [-0.16, -0.032]
+#>  growth_rate photoperiod=24 + microbiome=removed    DO  -0.051 [-0.08, -0.02]
+#>  growth_rate  temperature=9 + microbiome=removed    AD   -0.62 [-0.72, -0.52]
+#>  growth_rate  temperature=9 + microbiome=removed    MU   -0.64 [-0.78, -0.52]
+#>  growth_rate  temperature=9 + microbiome=removed    DO  -0.042 [-0.1, 0.0052]
+#>  growth_rate       temperature=9 + photoperiod=4    AD -0.098 [-0.16, -0.043]
+#>  growth_rate       temperature=9 + photoperiod=4    MU       0.26 [0.23, 0.3]
+#>  growth_rate       temperature=9 + photoperiod=4    DO      0.51 [0.49, 0.54]
+#>  resolution                         conclusion class support
+#>       0.063 deviation (relevance not assessed)    -S    1.00
+#>       0.035 deviation (relevance not assessed)    -S    1.00
+#>       0.021 deviation (relevance not assessed)              
+#>       0.062 deviation (relevance not assessed)    -S    1.00
+#>       0.065 deviation (relevance not assessed)    -S    1.00
+#>        0.03 deviation (relevance not assessed)              
+#>       0.099 deviation (relevance not assessed)    -S    0.57
+#>        0.13 deviation (relevance not assessed)    -S    0.57
+#>       0.053                       inconclusive              
+#>       0.056 deviation (relevance not assessed)    +A    1.00
+#>       0.033 deviation (relevance not assessed)    -A    1.00
+#>        0.03 deviation (relevance not assessed)              
+#> 
+#> Resolution: the intervals spanned +/-0.018 to 0.2 of the reference cell
+#> (median 0.056); deviations smaller than this are detected in fewer than half
+#> of the experiments like this one, and those detected are likely to be
+#> overestimated (see design_analysis()).
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 3 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()); these data could show equivalence only within
+#> margins of +/-0.091 or wider (median of `min_margin`).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>     response model estimand   all
 #>  growth_rate    AD      net 23/24
@@ -351,36 +430,6 @@ summary(giesler_est)
 #>     response model                    all
 #>  growth_rate    AD 1 AD, 8 -S, 7 +A, 8 -A
 #>  growth_rate    MU 2 +S, 7 -S, 3 +A, 9 -A
-#> 
-#> Net deviations detected, largest first (58, first 10 shown): class, share of
-#> the draws with that class (support), (observed - expected) / reference [95%
-#> interval] and conclusion:
-#>     response                                            combination model class
-#>  growth_rate     temperature=9 + photoperiod=4 + microbiome=removed    AD    -S
-#>  growth_rate  temperature=13.5 + photoperiod=4 + microbiome=removed    AD    -S
-#>  growth_rate                  temperature=13.5 + microbiome=removed    MU    -A
-#>  growth_rate                         temperature=9 + photoperiod=24    MU    -A
-#>  growth_rate                  temperature=13.5 + microbiome=removed    MU    -S
-#>  growth_rate                  temperature=13.5 + microbiome=removed    AD    -S
-#>  growth_rate temperature=13.5 + photoperiod=24 + microbiome=removed    MU    +S
-#>  growth_rate                         temperature=9 + photoperiod=24    DO      
-#>  growth_rate                      temperature=13.5 + photoperiod=24    MU    -S
-#>  growth_rate                      temperature=13.5 + photoperiod=24    AD    -S
-#>  support             relative                         conclusion
-#>     1.00     -1 [-1.1, -0.88] deviation (relevance not assessed)
-#>     1.00  -0.96 [-1.1, -0.84] deviation (relevance not assessed)
-#>     1.00    0.94 [0.89, 0.99] deviation (relevance not assessed)
-#>     1.00    0.94 [0.89, 0.99] deviation (relevance not assessed)
-#>     1.00    -0.88 [-1, -0.77] deviation (relevance not assessed)
-#>     1.00 -0.86 [-0.96, -0.77] deviation (relevance not assessed)
-#>     1.00    0.82 [0.77, 0.87] deviation (relevance not assessed)
-#>             0.74 [0.72, 0.76] deviation (relevance not assessed)
-#>     1.00 -0.67 [-0.78, -0.58] deviation (relevance not assessed)
-#>     1.00 -0.66 [-0.75, -0.58] deviation (relevance not assessed)
-#> 
-#> No equivalence margin: the relevance of the deviations was not assessed, and
-#> 3 interaction(s) without a detected deviation are inconclusive (set `margin`
-#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>     response estimand      all
@@ -534,6 +583,48 @@ vasquez_est <- estimate_interactions(vasquez_fit, null_models = suggest(vasquez_
                                      seed = 2017)
 summary(vasquez_est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (45, first 12 shown): (observed
+#> - expected) / reference [95% interval], resolution (half-width of the
+#> interval), conclusion and class (Piggott et al. 2015) with the share of the
+#> draws that give it (support):
+#>   response                combination model             relative resolution
+#>  developed     salinity=15 + oxygen=5    AD    0.13 [-0.14, 0.4]       0.27
+#>  developed     salinity=15 + oxygen=5    MU   0.13 [-0.17, 0.38]       0.28
+#>  developed     salinity=15 + oxygen=5    DO   0.04 [-0.16, 0.25]       0.21
+#>  developed    salinity=15 + oxygen=13    AD   0.14 [-0.14, 0.41]       0.27
+#>  developed    salinity=15 + oxygen=13    MU   0.14 [-0.16, 0.39]       0.28
+#>  developed    salinity=15 + oxygen=13    DO  0.073 [-0.15, 0.27]       0.21
+#>  developed  temperature=20 + oxygen=5    AD -0.044 [-0.37, 0.22]       0.29
+#>  developed  temperature=20 + oxygen=5    MU -0.042 [-0.41, 0.21]       0.31
+#>  developed  temperature=20 + oxygen=5    DO  0.011 [-0.23, 0.19]       0.21
+#>  developed temperature=20 + oxygen=13    AD  0.058 [-0.25, 0.32]       0.28
+#>  developed temperature=20 + oxygen=13    MU  0.062 [-0.28, 0.31]        0.3
+#>  developed temperature=20 + oxygen=13    DO  0.073 [-0.18, 0.26]       0.22
+#>    conclusion class support
+#>  inconclusive    AD        
+#>  inconclusive    AD        
+#>  inconclusive              
+#>  inconclusive    AD        
+#>  inconclusive    AD        
+#>  inconclusive              
+#>  inconclusive    AD        
+#>  inconclusive    AD        
+#>  inconclusive              
+#>  inconclusive    AD        
+#>  inconclusive    AD        
+#>  inconclusive              
+#> 
+#> Resolution: the intervals spanned +/-0.2 to 0.49 of the reference cell
+#> (median 0.29); deviations smaller than this are detected in fewer than half
+#> of the experiments like this one, and those detected are likely to be
+#> overestimated (see design_analysis()).
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 39 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()); these data could show equivalence only within
+#> margins of +/-0.34 or wider (median of `min_margin`).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>   response model estimand  all
 #>  developed    AD      net 2/17
@@ -546,28 +637,6 @@ summary(vasquez_est)
 #>   response model         all
 #>  developed    AD 15 AD, 2 -S
 #>  developed    MU 15 AD, 2 -S
-#> 
-#> Net deviations detected, largest first (6): class, share of the draws with
-#> that class (support), (observed - expected) / reference [95% interval] and
-#> conclusion:
-#>   response                  combination model class support            relative
-#>  developed    temperature=35 + oxygen=5    DO                             -0.87
-#>  developed    temperature=35 + oxygen=5    MU    -S                       -0.84
-#>  developed    temperature=35 + oxygen=5    AD    -S                       -0.83
-#>  developed temperature=35 + salinity=15    DO                 -0.82 [-1, -0.56]
-#>  developed temperature=35 + salinity=15    MU    -S    1.00 -0.81 [-1.2, -0.51]
-#>  developed temperature=35 + salinity=15    AD    -S    1.00 -0.81 [-1.2, -0.48]
-#>                          conclusion
-#>  deviation (relevance not assessed)
-#>  deviation (relevance not assessed)
-#>  deviation (relevance not assessed)
-#>  deviation (relevance not assessed)
-#>  deviation (relevance not assessed)
-#>  deviation (relevance not assessed)
-#> 
-#> No equivalence margin: the relevance of the deviations was not assessed, and
-#> 39 interaction(s) without a detected deviation are inconclusive (set `margin`
-#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>   response estimand      all
@@ -681,6 +750,47 @@ hunn_fit
 hunn_est <- estimate_interactions(hunn_fit, null_models = suggest(hunn_fit), seed = 2024)
 summary(hunn_est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (56, first 12 shown): (observed
+#> - expected) / reference [95% interval], resolution (half-width of the
+#> interval), conclusion and class (Piggott et al. 2015):
+#>  response                           combination model             relative
+#>  copepoda        sediment=added + flow=variable    AD  -0.034 [-1.3, 0.65]
+#>  copepoda        sediment=added + flow=variable    MU  -0.024 [-1.3, 0.49]
+#>  copepoda        sediment=added + flow=variable    DO -0.009 [-0.51, 0.42]
+#>  copepoda          co2=enriched + flow=variable    AD    -0.48 [-6.2, 2.4]
+#>  copepoda          co2=enriched + flow=variable    MU     -0.51 [-16, 2.3]
+#>  copepoda          co2=enriched + flow=variable    DO  -0.025 [-1.8, 0.62]
+#>  copepoda         co2=enriched + sediment=added    AD      -1.4 [-8, 0.41]
+#>  copepoda         co2=enriched + sediment=added    MU    -0.88 [-11, 0.27]
+#>  copepoda         co2=enriched + sediment=added    DO  -0.079 [-1.2, 0.53]
+#>  copepoda temperature=heatwaves + flow=variable    AD     -0.051 [-4.3, 2]
+#>  copepoda temperature=heatwaves + flow=variable    MU   -0.061 [-8.8, 1.9]
+#>  copepoda temperature=heatwaves + flow=variable    DO  -0.025 [-1.5, 0.58]
+#>  resolution   conclusion class
+#>        0.98 inconclusive    AD
+#>        0.92 inconclusive    AD
+#>        0.46 inconclusive      
+#>         4.3 inconclusive    AD
+#>         8.9 inconclusive    AD
+#>         1.2 inconclusive      
+#>         4.2 inconclusive    AD
+#>         5.6 inconclusive    AD
+#>        0.87 inconclusive      
+#>         3.2 inconclusive    AD
+#>         5.3 inconclusive    AD
+#>         1.1 inconclusive      
+#> 
+#> Resolution: the intervals spanned +/-0.22 to 53 of the reference cell (median
+#> 0.94); deviations smaller than this are detected in fewer than half of the
+#> experiments like this one, and those detected are likely to be overestimated
+#> (see design_analysis()).
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 56 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()); these data could show equivalence only within
+#> margins of +/-0.96 or wider (median of `min_margin`).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>         response model estimand  all
 #>         copepoda    AD      net 0/11
@@ -700,10 +810,6 @@ summary(hunn_est)
 #>         copepoda    MU 11 AD
 #>  total_abundance    AD 11 AD
 #>  total_abundance    MU 11 AD
-#> 
-#> No equivalence margin: the relevance of the deviations was not assessed, and
-#> 56 interaction(s) without a detected deviation are inconclusive (set `margin`
-#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>         response estimand      all
@@ -876,6 +982,47 @@ niboyet_est <- estimate_interactions(niboyet_fit, null_models = suggest(niboyet_
                                      seed = 2025)
 summary(niboyet_est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (372, first 12 shown): (observed
+#> - expected) / reference [95% interval], resolution (half-width of the
+#> interval), conclusion and class (Piggott et al. 2015):
+#>         response time                     combination model
+#>  denitrification    0 nitrogen=elevated + fire=burned    AD
+#>  denitrification    0 nitrogen=elevated + fire=burned    MU
+#>  denitrification    0 nitrogen=elevated + fire=burned    DO
+#>  denitrification    5 nitrogen=elevated + fire=burned    AD
+#>  denitrification    5 nitrogen=elevated + fire=burned    MU
+#>  denitrification    5 nitrogen=elevated + fire=burned    DO
+#>  denitrification    9 nitrogen=elevated + fire=burned    AD
+#>  denitrification    9 nitrogen=elevated + fire=burned    MU
+#>  denitrification    9 nitrogen=elevated + fire=burned    DO
+#>  denitrification   21 nitrogen=elevated + fire=burned    AD
+#>  denitrification   21 nitrogen=elevated + fire=burned    MU
+#>  denitrification   21 nitrogen=elevated + fire=burned    DO
+#>              relative resolution   conclusion class
+#>    -0.29 [-1.6, 0.77]        1.2 inconclusive    AD
+#>    -0.58 [-3.2, 0.65]        1.9 inconclusive    AD
+#>    -0.29 [-1.1, 0.25]       0.69 inconclusive      
+#>   -0.13 [-0.86, 0.36]       0.61 inconclusive    AD
+#>    -0.1 [-0.88, 0.28]       0.58 inconclusive    AD
+#>  -0.037 [-0.39, 0.27]       0.33 inconclusive      
+#>    0.14 [-0.65, 0.77]       0.71 inconclusive    AD
+#>    0.19 [-0.72, 0.76]       0.74 inconclusive    AD
+#>    0.22 [-0.31, 0.46]       0.39 inconclusive      
+#>     0.24 [-0.88, 1.3]        1.1 inconclusive    AD
+#>      0.12 [-1.8, 1.2]        1.5 inconclusive    AD
+#>    -0.15 [-0.9, 0.33]       0.61 inconclusive      
+#> 
+#> Resolution: the intervals spanned +/-0.19 to 12 of the reference cell (median
+#> 0.87); deviations smaller than this are detected in fewer than half of the
+#> experiments like this one, and those detected are likely to be overestimated
+#> (see design_analysis()).
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 372 interaction(s) without a detected deviation are inconclusive (set
+#> `margin` in estimate_interactions()); these data could show equivalence only
+#> within margins of +/-0.98 or wider (median of `min_margin`).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>         response model estimand    0    5    9   21   33 overall
 #>  denitrification    AD      net 0/26 0/26 0/26 0/26 0/26    0/26
@@ -888,10 +1035,6 @@ summary(niboyet_est)
 #>         response model     0     5     9    21    33 overall
 #>  denitrification    AD 26 AD 26 AD 26 AD 26 AD 26 AD   26 AD
 #>  denitrification    MU 26 AD 26 AD 26 AD 26 AD 26 AD   26 AD
-#> 
-#> No equivalence margin: the relevance of the deviations was not assessed, and
-#> 372 interaction(s) without a detected deviation are inconclusive (set
-#> `margin` in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>         response estimand        0        5        9       21       33  overall

@@ -9,7 +9,7 @@ four ways, chosen with type:"><meta property="og:image" content="https://pabloam
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,8 @@ four ways, chosen with type:"><meta property="og:image" content="https://pabloam
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/mesocosms.html">Two mesocosm experiments</a></li>
     <li><a class="dropdown-item" href="../articles/case-studies.html">Case studies: reanalysis of published experiments</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting interactions by their magnitude</a></li>
+    <li><a class="dropdown-item" href="../articles/small-sample.html">Few replicates: the small-sample correction</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -216,8 +218,10 @@ of colours or a function of the number of colours (see
 columns <code>response</code>, <code>context</code>, <code>time</code>, <code>set_id</code>, <code>null_model</code>,
 <code>estimand</code>, <code>component</code> (<code>"single"</code>, <code>"expected"</code>, <code>"combined"</code> or
 <code>"interaction"</code>), <code>stressor</code>, <code>estimate</code>, <code>lower</code>, <code>upper</code> (the values
-drawn: relative deviations for <code>type = "models"</code> and <code>scale = "relative"</code>), <code>p_adjusted</code>, <code>status</code>, <code>class_code</code> (for interactions)
-and <code>page</code>.</p>
+drawn: relative deviations for <code>type = "models"</code> and <code>scale = "relative"</code>), <code>p_adjusted</code>, <code>status</code>, <code>class_code</code> (for interactions),
+<code>verdict</code> (for the interactions of <code>type = "interactions"</code> and
+<code>"models"</code> with an equivalence margin, see <code><a href="classify_interactions.html">classify_interactions()</a></code>;
+<code>NA</code> otherwise) and <code>page</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -243,6 +247,19 @@ time (bottom).</p></li>
 </ul><p>Filled points are estimates whose adjusted p-value is below <code>alpha</code>, open
 points the rest; a diamond (<code>type = "effects"</code> and <code>"interactions"</code>) or a
 cross (<code>type = "models"</code> and <code>"time"</code>) marks an estimate without p-value.
+When <code><a href="estimate_interactions.html">estimate_interactions()</a></code> was given an equivalence <code>margin</code>, the
+points of the interactions show their verdict instead (types
+<code>"interactions"</code> and <code>"models"</code>): filled when a deviation is detected and
+square when the deviation is shown to lie within the margin, so that a
+filled circle is a deviation, a filled square a negligible deviation, an
+open square an equivalent interaction and an open circle an inconclusive
+one; in <code>type = "models"</code> the null models are then told apart by their
+colour and the column on the left. On the relative scale (<code>type = "models"</code>, and <code>type = "interactions"</code> with <code>scale = "relative"</code>) the
+margin is drawn as a shaded band around zero: an interval inside the band
+shows a deviation too small to matter, one that straddles its edge does
+not tell. These plots of the relative deviations are the ones to report:
+every interaction with its interval, on a scale shared by all null models,
+next to the deviation that matters.
 Interactions or effects tested from a treatment combination with only
 zeros (<code>status = "boundary"</code>) have no interval and are drawn as
 triangles in <code>type = "effects"</code> and <code>"interactions"</code>; infinite estimates

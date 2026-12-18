@@ -25,7 +25,7 @@ addition (see &quot;Default null model&quot;)."><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,8 @@ addition (see &quot;Default null model&quot;)."><meta property="og:image" conten
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/mesocosms.html">Two mesocosm experiments</a></li>
     <li><a class="dropdown-item" href="../articles/case-studies.html">Case studies: reanalysis of published experiments</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting interactions by their magnitude</a></li>
+    <li><a class="dropdown-item" href="../articles/small-sample.html">Few replicates: the small-sample correction</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -161,7 +163,7 @@ emmeans (residual ones for a glm with an estimated dispersion) or by
 <code>df</code>. <code>"none"</code> uses the normal distribution (and, for a
 <code>must_fit</code>, the maximum-likelihood covariance), as in Madge Pimentel et
 al. (2025); with few replicates its tests reject a true null model too
-often.</p></dd>
+often (<code><a href="../articles/small-sample.html">vignette("small-sample")</a></code>).</p></dd>
 
 
 <dt id="arg-n-sim">n_sim<a class="anchor" aria-label="anchor" href="#arg-n-sim"></a></dt>
@@ -302,10 +304,28 @@ distribution; <code>Inf</code> for the normal), <code>p_value</code>, <code>p_ad
 combined effect is not tested: its p-values are <code>NA</code>.</p></li>
 <li><p><code>observed</code> and <code>expected</code> (interactions only, response scale): the
 fitted mean of the combination and the value the null model predicts.</p></li>
-<li><p><code>relative</code>, <code>relative_lower</code> and <code>relative_upper</code> (interactions only):
-the relative deviation (observed - expected) / reference, the same
-quantity for every null model, and its interval at <code>level</code> (see
-"Equivalence").</p></li>
+<li><p><code>relative</code>, <code>relative_se</code>, <code>relative_lower</code> and <code>relative_upper</code>
+(interactions only): the relative deviation (observed - expected) /
+reference, the same quantity for every null model, with its standard
+error (from the normal draws, like <code>se</code>) and its interval at <code>level</code>
+(see "Equivalence").</p></li>
+<li><p><code>resolution</code> (interactions only): the half-width of that interval,
+(relative_upper - relative_lower) / 2. An estimate is significant when
+its interval excludes zero, so a deviation of this size is detected in
+about half of the experiments like this one: the resolution of the
+experiment for this interaction, the minimum detectable difference of
+mesocosm studies (Brock et al. 2015) applied to the deviation (see
+"Resolution and magnitude").</p></li>
+<li><p><code>min_margin</code> (interactions only): the narrowest equivalence margin that
+this interaction would meet: the bound of the 1 - 2 alpha interval of
+the relative deviation farthest from zero, with alpha = 1 - <code>level</code>
+(the 90% interval at the default level), the margin within which two
+one-sided tests at level alpha would both reject, before any
+adjustment for multiple tests (Lakens et al. 2018). The data are
+compatible with equivalence to the null model within +/-<code>min_margin</code>,
+and no narrower. It does not depend on <code>margin</code>; the test of
+equivalence of <code>p_equivalence</code>, on a scale that stabilizes the
+variance, can differ from it slightly.</p></li>
 <li><p><code>p_equivalence</code> and <code>p_equivalence_adjusted</code> (interactions, with a
 <code>margin</code> only): p-value of the test of equivalence, raw and adjusted
 like <code>p_adjusted</code>.</p></li>
@@ -390,9 +410,12 @@ ranking of the means changes. Uncertainty from the selection of the error
 distribution is not included.</p>
 <p><strong>Small-sample correction.</strong> With few replicates, a normal distribution
 with the maximum-likelihood covariance understates the uncertainty: in
-simulated 2 x 2 Gaussian experiments with three replicates the AD test then
-rejected a true null model in about 13% of the experiments instead of 5%.
-With
+simulated 2 x 2 factorials with three units per combination (Gaussian,
+gamma and negative binomial responses, AD and MU), the tests then rejected
+a true null model in 9–17% of the experiments instead of 5%, and those
+with the correction in 1–7%; at equal type I error both detected the same
+interactions (<code><a href="../articles/small-sample.html">vignette("small-sample")</a></code>, from <code>small_sample_correction.R</code>
+in <code>system.file("simulations", package = "must")</code>). With
 <code>correction = "small_sample"</code> the covariance comes from the REML refit and
 the draws come from a multivariate t (normal draws scaled by
 \(\sqrt{\nu / \chi^2_\nu}\)), whose degrees of
@@ -678,6 +701,38 @@ to three quarters (survival) of the experiments that followed the null
 model exactly, but rarely (under 10%) with overdispersed counts.</p>
     </div>
     <div class="section level2">
+    <h2 id="resolution-and-magnitude">Resolution and magnitude<a class="anchor" aria-label="anchor" href="#resolution-and-magnitude"></a></h2>
+
+
+<p>With the few replicates of most multiple-stressor experiments, the
+uncertainty of an interaction is large compared with the deviations that
+matter, and two consequences follow whatever the inference. First, a
+deviation smaller than about <code>resolution</code> is detected in fewer than half
+of the experiments: an interaction without a detected deviation is
+inconclusive, not additive, and how inconclusive is given by <code>resolution</code>
+and <code>min_margin</code>. Second, the deviations that reach significance are
+those that happened to overestimate the true one: when the resolution is
+coarse compared with the true deviation, detected deviations exaggerate
+it, often several times, and some have the wrong sign (the type M and
+type S errors of Gelman &amp; Carlin 2014; Burgess et al. 2022). In simulated
+2 x 2 experiments with three units per combination, an interaction had to
+be 47–102% of the control mean to be detected in half of the experiments
+(Gaussian, gamma and negative binomial responses with a control mean of
+50; more for sparse counts), and detected interactions of 15% and 30% of
+the control were on average about five and three times too large, with
+the wrong sign in about one in eight detections of the smaller one (see
+<code><a href="../articles/small-sample.html">vignette("small-sample", package = "must")</a></code>).</p>
+<p>Report each interaction by its magnitude: the relative deviation with its
+interval, the resolution and, with an equivalence <code>margin</code> declared before
+the analysis, its verdict; the class of <code><a href="classify_interactions.html">classify_interactions()</a></code> is a
+summary of these, not a substitute. <code><a href="design_analysis.html">design_analysis()</a></code> gives, for a
+plausible true deviation, the power, the expected exaggeration and the
+share of detections with the wrong sign; <code><a href="effect_sizes.html">effect_sizes()</a></code> exports every
+interaction, detected or not, with its standard error, for syntheses; and
+<code><a href="simulate_design.html">simulate_design()</a></code> and <code><a href="plan_units.html">plan_units()</a></code> give the resolution, power and
+exaggeration of a design before the experiment is run.</p>
+    </div>
+    <div class="section level2">
     <h2 id="default-null-model">Default null model<a class="anchor" aria-label="anchor" href="#default-null-model"></a></h2>
 
 
@@ -868,10 +923,19 @@ for stressor interactions. <em>Ecology and Evolution</em>, 15, e71959.
 <p>Anscombe, F. J. (1948). The transformation of Poisson, binomial and
 negative-binomial data. <em>Biometrika</em>, 35(3–4), 246–254.
 <a href="https://doi.org/10.1093/biomet/35.3-4.246" class="external-link">doi:10.1093/biomet/35.3-4.246</a></p>
+<p>Brock, T. C. M., Hammers-Wirtz, M., Hommen, U., Preuss, T. G., Ratte,
+H.-T., Roessink, I., Strauss, T., &amp; Van den Brink, P. J. (2015). The
+minimum detectable difference (MDD) and the interpretation of
+treatment-related effects of pesticides in experimental ecosystems.
+<em>Environmental Science and Pollution Research</em>, 22(2), 1160–1174.
+<a href="https://doi.org/10.1007/s11356-014-3398-2" class="external-link">doi:10.1007/s11356-014-3398-2</a></p>
 <p>Burgess, B. J., Jackson, M. C., &amp; Murrell, D. J. (2022). Are experiment
 sample sizes adequate to detect biologically important interactions
 between multiple stressors? <em>Ecology and Evolution</em>, 12(9), e9289.
 <a href="https://doi.org/10.1002/ece3.9289" class="external-link">doi:10.1002/ece3.9289</a></p>
+<p>Gelman, A., &amp; Carlin, J. (2014). Beyond power calculations: Assessing
+type S (sign) and type M (magnitude) errors. <em>Perspectives on
+Psychological Science</em>, 9(6), 641–651. <a href="https://doi.org/10.1177/1745691614551642" class="external-link">doi:10.1177/1745691614551642</a></p>
 <p>Hauschke, D., Kieser, M., &amp; Hothorn, L. A. (1999). Proof of safety in
 toxicology based on the ratio of two means for normally distributed data.
 <em>Biometrical Journal</em>, 41(3), 295–304.
@@ -940,11 +1004,12 @@ with discrete, multivariate responses. <em>PLoS ONE</em>, 12(7), e0181790.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Net deviations (1 rows): class at alpha = 0.05 (classify_interactions()),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> share of the draws with that class (support), relative deviation (observed -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> expected) / reference [95% interval] and conclusion:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> expected) / reference [95% interval], resolution (half-width of the interval)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> and conclusion:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  response                 combination model class support          relative</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     algae salinity=high + warming=yes    AD    -A    0.99 0.25 [0.04, 0.42]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                          conclusion</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  deviation (relevance not assessed)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  resolution                         conclusion</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        0.19 deviation (relevance not assessed)</span>
 <span class="r-in"><span><span class="va">est</span><span class="op">$</span><span class="va">estimates</span><span class="op">[</span><span class="va">est</span><span class="op">$</span><span class="va">estimates</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"interaction"</span>,</span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"null_model"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"df"</span>, <span class="st">"p_adjusted"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   null_model estimate    lower    upper  df p_adjusted</span>
@@ -968,15 +1033,16 @@ with discrete, multivariate responses. <em>PLoS ONE</em>, 12(7), e0181790.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Net deviations (3 rows): class at alpha = 0.05 (classify_interactions()),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> share of the draws with that class (support), relative deviation (observed -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> expected) / reference [95% interval] and conclusion:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> expected) / reference [95% interval], resolution (half-width of the interval)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> and conclusion:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  response                 combination model class support</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     algae salinity=high + warming=yes    AD    -A    0.99</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     algae salinity=high + warming=yes    MU    AD        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     algae salinity=high + warming=yes    DO              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                relative                         conclusion</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       0.25 [0.04, 0.42] deviation (relevance not assessed)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.0013 [-0.11, 0.097]                       inconclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    -0.25 [-0.33, -0.12] deviation (relevance not assessed)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                relative resolution                         conclusion</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       0.25 [0.04, 0.42]       0.19 deviation (relevance not assessed)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.0013 [-0.11, 0.097]       0.11                       inconclusive</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    -0.25 [-0.33, -0.12]       0.11 deviation (relevance not assessed)</span>
 <span class="r-in"><span><span class="co"># Additive, or only not detected? An equivalence margin of 10% of the control</span></span></span>
 <span class="r-in"><span><span class="va">eq</span> <span class="op">&lt;-</span> <span class="fu">estimate_interactions</span><span class="op">(</span><span class="va">fits</span>, null_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AD"</span>, <span class="st">"MU"</span><span class="op">)</span>, n_sim <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>  margin <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></span>
@@ -1023,15 +1089,16 @@ with discrete, multivariate responses. <em>PLoS ONE</em>, 12(7), e0181790.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Net deviations (3 rows): class at alpha = 0.05 (classify_interactions()),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> share of the draws with that class (support), relative deviation (observed -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> expected) / reference [95% interval] and conclusion:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> expected) / reference [95% interval], resolution (half-width of the interval)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> and conclusion:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  response                 combination model class support</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     algae salinity=high + warming=yes    AD    -A    0.99</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     algae salinity=high + warming=yes    MU    AD        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     algae salinity=high + warming=yes    BL    AD        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                relative                         conclusion</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       0.25 [0.04, 0.42] deviation (relevance not assessed)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.0013 [-0.11, 0.097]                       inconclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.0013 [-0.11, 0.097]                       inconclusive</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                relative resolution                         conclusion</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       0.25 [0.04, 0.42]       0.19 deviation (relevance not assessed)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.0013 [-0.11, 0.097]       0.11                       inconclusive</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.0013 [-0.11, 0.097]       0.11                       inconclusive</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

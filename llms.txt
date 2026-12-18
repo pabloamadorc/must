@@ -597,7 +597,8 @@ MIT © Pablo Amador Crespo and Andreu Rico
 The steps of an analysis, in order: describe the design, fit the
 responses, choose the null models, estimate and classify the
 interactions (of each response, or on the properties of a community),
-compare the null models and report the methods.
+compare the null models, analyse the design, export the estimates and
+report the methods and results.
 
 - [`describe_design()`](https://pabloamadorc.github.io/must/reference/describe_design.md)
   : Describe what a multiple-stressor design can identify
@@ -621,8 +622,12 @@ compare the null models and report the methods.
   : Classify interactions (Piggott et al. 2015)
 - [`compare_null_models()`](https://pabloamadorc.github.io/must/reference/compare_null_models.md)
   : Agreement between null models on each interaction
+- [`design_analysis()`](https://pabloamadorc.github.io/must/reference/design_analysis.md)
+  : Design analysis of estimated interactions
+- [`effect_sizes()`](https://pabloamadorc.github.io/must/reference/effect_sizes.md)
+  : Interaction estimates for synthesis
 - [`report_interactions()`](https://pabloamadorc.github.io/must/reference/report_interactions.md)
-  : Report the methods and the decisions of an analysis
+  : Report the methods, results and decisions of an analysis
 
 ## Gradients and response surfaces
 
@@ -641,11 +646,16 @@ point, with simultaneous bands and classes.
 
 ## Planning an experiment
 
-Power and type I error of a planned design, from simulated experiments
-analysed with the same workflow, for factorial and for gradient designs.
+Resolution, power, type I error and exaggeration of a planned design,
+from simulated experiments analysed with the same workflow, for
+factorial and for gradient designs, and the number of units it needs.
 
 - [`simulate_design()`](https://pabloamadorc.github.io/must/reference/simulate_design.md)
   : Simulate experiments to estimate power and type I error
+- [`plan_units()`](https://pabloamadorc.github.io/must/reference/plan_units.md)
+  : Plan the number of units of an experiment
+- [`plot(`*`<must_plan>`*`)`](https://pabloamadorc.github.io/must/reference/plot.must_plan.md)
+  : Plot the planning of the number of units
 - [`plot(`*`<must_simulation>`*`)`](https://pabloamadorc.github.io/must/reference/plot.must_simulation.md)
   : Plot the rates of a simulated design
 - [`simulate_surfaces()`](https://pabloamadorc.github.io/must/reference/simulate_surfaces.md)
@@ -732,3 +742,10 @@ studies.
   experiments](https://pabloamadorc.github.io/must/articles/mesocosms.md):
 - [Case studies: reanalysis of published
   experiments](https://pabloamadorc.github.io/must/articles/case-studies.md):
+
+### Methods
+
+- [Reporting interactions by their
+  magnitude](https://pabloamadorc.github.io/must/articles/reporting.md):
+- [Few replicates: the small-sample
+  correction](https://pabloamadorc.github.io/must/articles/small-sample.md):

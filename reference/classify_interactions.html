@@ -15,7 +15,7 @@ addition (SAM) and concentration addition (CA) null models."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,6 +29,8 @@ addition (SAM) and concentration addition (CA) null models."><meta property="og:
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/mesocosms.html">Two mesocosm experiments</a></li>
     <li><a class="dropdown-item" href="../articles/case-studies.html">Case studies: reanalysis of published experiments</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting interactions by their magnitude</a></li>
+    <li><a class="dropdown-item" href="../articles/small-sample.html">Few replicates: the small-sample correction</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -89,6 +91,9 @@ Details; <code>NA</code> for class AD, for rows not classified, with
 must), <code>meaning</code>, <code>relative</code>, <code>relative_lower</code> and <code>relative_upper</code>
 (the magnitude of the net deviation, (observed - expected) /
 reference, and its interval, from <code><a href="estimate_interactions.html">estimate_interactions()</a></code>),
+<code>resolution</code> and <code>min_margin</code> (the half-width of that interval and the
+narrowest margin within which the deviation would be equivalent, from
+<code><a href="estimate_interactions.html">estimate_interactions()</a></code>),
 <code>verdict</code> (with an equivalence <code>margin</code> in <code><a href="estimate_interactions.html">estimate_interactions()</a></code>:
 <code>"deviation"</code>, <code>"negligible"</code>, <code>"equivalent"</code> or <code>"inconclusive"</code>; <code>NA</code>
 otherwise), <code>conclusion</code> (see Details), <code>borderline</code> (some adjusted
@@ -227,10 +232,12 @@ Reconceptualizing synergism and antagonism among multiple stressors.
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1                + a - | b - | i +    -A         0.992</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                            meaning  relative</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 Combined effect less negative than the sum of the single effects 0.2462311</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   relative_lower relative_upper verdict                         conclusion</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      0.0403576      0.4220527    &lt;NA&gt; deviation (relevance not assessed)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   borderline shared confounded min_units status reason</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      FALSE  FALSE      FALSE         5     ok       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   relative_lower relative_upper resolution min_margin verdict</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      0.0403576      0.4220527  0.1908475  0.3919453    &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                           conclusion borderline shared confounded min_units</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 deviation (relevance not assessed)      FALSE  FALSE      FALSE         5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   status reason</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     ok       </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -108,12 +108,12 @@ An object of class `must_community`, which inherits from
   null model and component (`single`, `expected`, `combined` and
   `interaction`, estimand `"net"`). For the interactions, `observed` and
   `expected` are the property in the combination and the property
-  expected there by the null model, and `relative` (with
-  `relative_lower` and `relative_upper`) repeats the interaction, which
-  is already relative to the reference; `df` is the smallest number of
-  degrees of freedom among the taxa. Draws that are not finite (note
-  `"nonfinite_draws_dropped"`) are left out up to 5% of them; with more,
-  the row is `"not_estimable"`.
+  expected there by the null model, and `relative` (with `relative_se`,
+  `relative_lower`, `relative_upper`, `resolution` and `min_margin`)
+  repeats the interaction, which is already relative to the reference;
+  `df` is the smallest number of degrees of freedom among the taxa.
+  Draws that are not finite (note `"nonfinite_draws_dropped"`) are left
+  out up to 5% of them; with more, the row is `"not_estimable"`.
 
 - `design`: the design of `fit`.
 
@@ -334,8 +334,8 @@ community
 #> 
 #> Net deviations (22 rows, first 12 shown): class at alpha = 0.05
 #> (classify_interactions()), share of the draws with that class (support),
-#> relative deviation (observed - expected) / reference [95% interval] and
-#> conclusion:
+#> relative deviation (observed - expected) / reference [95% interval],
+#> resolution (half-width of the interval) and conclusion:
 #>   property    time                                combination   model class
 #>  abundance       7 insecticide=chlorpyrifos + nutrients=added AD_taxa    AD
 #>  abundance       7 insecticide=chlorpyrifos + nutrients=added MU_taxa    AD
@@ -349,19 +349,19 @@ community
 #>  abundance overall insecticide=chlorpyrifos + nutrients=added MU_taxa    AD
 #>  abundance overall insecticide=chlorpyrifos + nutrients=added      AD    AD
 #>  abundance overall insecticide=chlorpyrifos + nutrients=added      MU    AD
-#>  support           relative   conclusion
-#>           -2.5 [-11, 0.023] inconclusive
-#>            -1.6 [-19, 0.16] inconclusive
-#>            -2.5 [-11, 0.11] inconclusive
-#>            -1.9 [-20, 0.18] inconclusive
-#>           -1.2 [-6.8, 0.34] inconclusive
-#>           -0.32 [-5.6, 0.8] inconclusive
-#>           -1.2 [-6.8, 0.41] inconclusive
-#>           -0.96 [-11, 0.48] inconclusive
-#>          -1.9 [-8.2, 0.011] inconclusive
-#>           -0.97 [-12, 0.26] inconclusive
-#>           -1.9 [-8.2, 0.14] inconclusive
-#>            -1.4 [-14, 0.19] inconclusive
+#>  support           relative resolution   conclusion
+#>           -2.5 [-11, 0.023]        5.6 inconclusive
+#>            -1.6 [-19, 0.16]        9.7 inconclusive
+#>            -2.5 [-11, 0.11]        5.7 inconclusive
+#>            -1.9 [-20, 0.18]         10 inconclusive
+#>           -1.2 [-6.8, 0.34]        3.5 inconclusive
+#>           -0.32 [-5.6, 0.8]        3.2 inconclusive
+#>           -1.2 [-6.8, 0.41]        3.6 inconclusive
+#>           -0.96 [-11, 0.48]        5.5 inconclusive
+#>          -1.9 [-8.2, 0.011]        4.1 inconclusive
+#>           -0.97 [-12, 0.26]        6.3 inconclusive
+#>           -1.9 [-8.2, 0.14]        4.2 inconclusive
+#>            -1.4 [-14, 0.19]        7.2 inconclusive
 classify_interactions(community)[, c("response", "time", "null_model", "class")]
 #>     response    time null_model class
 #> 1  abundance       7    AD_taxa    AD

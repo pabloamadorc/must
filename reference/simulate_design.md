@@ -285,14 +285,21 @@ An object of class `must_simulation`, a list with:
   Carlo standard error), `detected_positive` and `detected_negative`
   (detected with a positive or a negative estimate), `mean_estimate`,
   `bias` (mean estimate minus the true one), `coverage` (share of the
-  confidence intervals that contain the true interaction) and, with a
-  `margin`, `equivalent`, `negligible`, `deviation_verdict` and
-  `inconclusive` (shares of each verdict).
+  confidence intervals that contain the true interaction), `resolution`
+  (median half-width of the intervals of the relative deviation: a
+  deviation of this size is detected in about half of the experiments),
+  `exaggeration` and `wrong_sign` (when the true interaction is not
+  zero: the mean of \|estimate\| / \|true interaction\| among the
+  interactions detected, and the share of them with the sign opposite to
+  the true one, the type M and type S errors of Gelman & Carlin 2014)
+  and, with a `margin`, `equivalent`, `negligible`, `deviation_verdict`
+  and `inconclusive` (shares of each verdict).
 
 - `experiments`: one row per simulated experiment, null model, set, time
   and estimand, with the estimates of
   [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
-  (`estimate`, `lower`, `upper`, `relative`, `p_value`, `p_adjusted`,
+  (`estimate`, `lower`, `upper`, `relative`, `relative_lower`,
+  `relative_upper`, `resolution`, `p_value`, `p_adjusted`,
   `p_equivalence_adjusted`, `status`), the `family` selected by
   [`fit_responses()`](https://pabloamadorc.github.io/must/reference/fit_responses.md),
   whether the interaction was `detected` and its `verdict`.
@@ -468,6 +475,11 @@ smaller `n_sim` in `estimate_args` shortens the default simulation, and
 
 ## References
 
+Gelman, A., & Carlin, J. (2014). Beyond power calculations: Assessing
+type S (sign) and type M (magnitude) errors. *Perspectives on
+Psychological Science*, 9(6), 641–651.
+[doi:10.1177/1745691614551642](https://doi.org/10.1177/1745691614551642)
+
 Liess, M., Foit, K., Knillmann, S., Schäfer, R. B., & Liess, H.-D.
 (2016). Predicting the synergy of multiple stress effects. *Scientific
 Reports*, 6, 32965.
@@ -482,7 +494,11 @@ e71959. [doi:10.1002/ece3.71959](https://doi.org/10.1002/ece3.71959)
 ## See also
 
 [`plot.must_simulation()`](https://pabloamadorc.github.io/must/reference/plot.must_simulation.md)
-to draw the rates.
+to draw the rates,
+[`plan_units()`](https://pabloamadorc.github.io/must/reference/plan_units.md)
+to compare numbers of units and
+[`design_analysis()`](https://pabloamadorc.github.io/must/reference/design_analysis.md)
+for the same quantities from the estimates of an experiment.
 
 ## Examples
 
@@ -511,12 +527,15 @@ sim
 #> Deviation of the combinations (share of the control mean): 0, -0.2
 #> Analysis: Gamma; null models MU; detected when the adjusted p < 0.05
 #> 
-#>  deviation null_model set true         rate detected mc_se n
-#>          0         MU S01    0 type I error    0.000 0.000 3
-#>       -0.2         MU S01 -0.2        power    1.000 0.000 3
+#>  deviation null_model set true         rate detected mc_se n resolution
+#>          0         MU S01    0 type I error    0.000 0.000 3       0.17
+#>       -0.2         MU S01 -0.2        power    1.000 0.000 3       0.21
+#>  exaggeration wrong_sign
+#>             -          -
+#>           0.9      0.000
 #> 
 #> Sets: S01 = salinity=high + warming=yes
-#> true: the relative deviation that the true means give under each null model.
+#> true: the relative deviation that the true means give under each null model; resolution: median half-width of the intervals of the relative deviation; exaggeration and wrong_sign: of the detected interactions.
 # \donttest{
 # More experiments, and the additive null model as well
 sim <- simulate_design(jars, design, control_mean = 10,

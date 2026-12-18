@@ -167,6 +167,48 @@ single
 #> 187 overall   nutrients      2.8   0.9   8.3     0.0800
 summary(phyto_est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (44, first 12 shown): (observed
+#> - expected) / reference [95% interval], resolution (half-width of the
+#> interval), conclusion and class (Piggott et al. 2015) with the share of the
+#> draws that give it (support):
+#>       response    time                        combination model
+#>  total_density       7 herbicide=diuron + nutrients=added    AD
+#>  total_density       7 herbicide=diuron + nutrients=added    MU
+#>  total_density       7 herbicide=diuron + nutrients=added    DO
+#>  total_density      15 herbicide=diuron + nutrients=added    AD
+#>  total_density      15 herbicide=diuron + nutrients=added    MU
+#>  total_density      15 herbicide=diuron + nutrients=added    DO
+#>  total_density      50 herbicide=diuron + nutrients=added    AD
+#>  total_density      50 herbicide=diuron + nutrients=added    MU
+#>  total_density      50 herbicide=diuron + nutrients=added    DO
+#>  total_density overall herbicide=diuron + nutrients=added    AD
+#>  total_density overall herbicide=diuron + nutrients=added    MU
+#>  total_density overall herbicide=diuron + nutrients=added    DO
+#>            relative resolution                         conclusion class support
+#>     -8 [-57, -0.17]         29                       inconclusive    AD        
+#>   -20 [-590, -0.13]        290                       inconclusive    AD        
+#>      -2 [-15, 0.23]        7.8                       inconclusive              
+#>   -5.6 [-40, -0.31]         20                       inconclusive    AD        
+#>    -11 [-310, -0.3]        150                       inconclusive    AD        
+#>   -2.8 [-12, -0.23]        5.8                       inconclusive              
+#>    -4.1 [-33, 0.31]         17                       inconclusive    AD        
+#>  -3.3 [-100, 0.069]         52                       inconclusive    AD        
+#>  -0.45 [-4.2, 0.38]        2.3                       inconclusive              
+#>      -5.9 [-34, -2]         16 deviation (relevance not assessed)    -S    0.99
+#>    -11 [-300, -2.1]        150 deviation (relevance not assessed)    -S    1.00
+#>  -1.7 [-7.4, -0.37]        3.5 deviation (relevance not assessed)              
+#> 
+#> Resolution: the intervals spanned +/-2.3 to 8900 of the reference cell
+#> (median 35); deviations smaller than this are detected in fewer than half of
+#> the experiments like this one, and those detected are likely to be
+#> overestimated (see design_analysis()).
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 40 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()); these data could show equivalence only within
+#> margins of +/-42 or wider (median of `min_margin`).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>       response model estimand   7  15  50 overall
 #>  total_density    AD      net 0/4 0/4 0/4     1/4
@@ -179,24 +221,6 @@ summary(phyto_est)
 #>       response model    7   15   50    overall
 #>  total_density    AD 4 AD 4 AD 4 AD 3 AD, 1 -S
 #>  total_density    MU 4 AD 4 AD 4 AD 3 AD, 1 -S
-#> 
-#> Net deviations detected, largest first (4): class, share of the draws with
-#> that class (support), (observed - expected) / reference [95% interval] and
-#> conclusion:
-#>       response    time                                 combination model class
-#>  total_density overall          herbicide=diuron + nutrients=added    MU    -S
-#>  total_density overall          herbicide=diuron + nutrients=added    AD    -S
-#>  total_density overall insecticide=chlorpyrifos + herbicide=diuron    DO      
-#>  total_density overall          herbicide=diuron + nutrients=added    DO      
-#>  support           relative                         conclusion
-#>     1.00   -11 [-300, -2.1] deviation (relevance not assessed)
-#>     0.99     -5.9 [-34, -2] deviation (relevance not assessed)
-#>           -2.5 [-10, -0.44] deviation (relevance not assessed)
-#>          -1.7 [-7.4, -0.37] deviation (relevance not assessed)
-#> 
-#> No equivalence margin: the relevance of the deviations was not assessed, and
-#> 40 interaction(s) without a detected deviation are inconclusive (set `margin`
-#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>       response estimand       7      15      50 overall
@@ -336,6 +360,47 @@ macro_est <- estimate_interactions(macro_fit, null_models = macro_choice, n_sim 
                                    seed = 2021)
 summary(macro_est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (72, first 12 shown): (observed
+#> - expected) / reference [95% interval], resolution (half-width of the
+#> interval), conclusion and class (Piggott et al. 2015):
+#>         response    time                        combination model
+#>  total_abundance      15 herbicide=diuron + nutrients=added    AD
+#>  total_abundance      15 herbicide=diuron + nutrients=added    MU
+#>  total_abundance      15 herbicide=diuron + nutrients=added    DO
+#>  total_abundance      30 herbicide=diuron + nutrients=added    AD
+#>  total_abundance      30 herbicide=diuron + nutrients=added    MU
+#>  total_abundance      30 herbicide=diuron + nutrients=added    DO
+#>  total_abundance      50 herbicide=diuron + nutrients=added    AD
+#>  total_abundance      50 herbicide=diuron + nutrients=added    MU
+#>  total_abundance      50 herbicide=diuron + nutrients=added    DO
+#>  total_abundance overall herbicide=diuron + nutrients=added    AD
+#>  total_abundance overall herbicide=diuron + nutrients=added    MU
+#>  total_abundance overall herbicide=diuron + nutrients=added    DO
+#>            relative resolution   conclusion class
+#>    0.35 [-0.9, 1.4]        1.1 inconclusive    AD
+#>   0.45 [-0.98, 1.3]        1.2 inconclusive    AD
+#>  0.34 [-0.29, 0.63]       0.46 inconclusive      
+#>    0.25 [-1.2, 1.3]        1.2 inconclusive    AD
+#>    0.37 [-1.4, 1.3]        1.4 inconclusive    AD
+#>  0.28 [-0.43, 0.59]       0.51 inconclusive      
+#>   0.69 [-0.84, 2.3]        1.6 inconclusive    AD
+#>    0.79 [-1.3, 2.3]        1.8 inconclusive    AD
+#>  0.17 [-0.63, 0.59]       0.61 inconclusive      
+#>   0.43 [-0.54, 1.3]        0.9 inconclusive    AD
+#>   0.54 [-0.76, 1.3]          1 inconclusive    AD
+#>   0.26 [-0.22, 0.5]       0.36 inconclusive      
+#> 
+#> Resolution: the intervals spanned +/-0.27 to 16 of the reference cell (median
+#> 1.2); deviations smaller than this are detected in fewer than half of the
+#> experiments like this one, and those detected are likely to be overestimated
+#> (see design_analysis()).
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 72 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()); these data could show equivalence only within
+#> margins of +/-1.3 or wider (median of `min_margin`).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>         response model estimand  15  30  50 overall
 #>  total_abundance    AD      net 0/4 0/4 0/4     0/4
@@ -355,10 +420,6 @@ summary(macro_est)
 #>  total_abundance    MU 4 AD 4 AD 4 AD    4 AD
 #>           cloeon    AD 1 AD 4 AD 4 AD    1 AD
 #>           cloeon    MU 1 AD 4 AD 4 AD    1 AD
-#> 
-#> No equivalence margin: the relevance of the deviations was not assessed, and
-#> 72 interaction(s) without a detected deviation are inconclusive (set `margin`
-#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>         response estimand      15      30      50 overall
@@ -884,6 +945,42 @@ adjusted for the twelve sets and times, p-values are.
 
 summary(zoo_est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (42, first 12 shown): (observed
+#> - expected) / reference [95% interval], resolution (half-width of the
+#> interval), conclusion and class (Piggott et al. 2015):
+#>       response time                                 combination model
+#>  total_density   10 imidacloprid=applied + temperature=elevated    AD
+#>  total_density   10 imidacloprid=applied + temperature=elevated    MU
+#>  total_density   10 imidacloprid=applied + temperature=elevated    DO
+#>  total_density   24 imidacloprid=applied + temperature=elevated    AD
+#>  total_density   24 imidacloprid=applied + temperature=elevated    MU
+#>  total_density   24 imidacloprid=applied + temperature=elevated    DO
+#>  total_density   38 imidacloprid=applied + temperature=elevated    AD
+#>  total_density   38 imidacloprid=applied + temperature=elevated    MU
+#>  total_density   38 imidacloprid=applied + temperature=elevated    DO
+#>  total_density   52 imidacloprid=applied + temperature=elevated    AD
+#>  total_density   52 imidacloprid=applied + temperature=elevated    MU
+#>  total_density   52 imidacloprid=applied + temperature=elevated    DO
+#>             relative resolution   conclusion class
+#>    0.58 [-0.24, 1.1]       0.65 inconclusive    AD
+#>   0.27 [-0.16, 0.77]       0.46 inconclusive    AD
+#>   0.12 [-0.19, 0.57]       0.38 inconclusive      
+#>   0.32 [-0.77, 0.87]       0.82 inconclusive    AD
+#>   0.15 [-0.61, 0.55]       0.58 inconclusive    AD
+#>  0.024 [-0.34, 0.44]       0.39 inconclusive      
+#>    0.43 [-0.94, 1.4]        1.2 inconclusive    AD
+#>     0.39 [-1.1, 1.3]        1.2 inconclusive    AD
+#>   0.34 [-0.41, 0.63]       0.52 inconclusive      
+#>     0.14 [-2.2, 1.9]        2.1 inconclusive    AD
+#>         0.25 [-4, 2]          3 inconclusive    AD
+#>      0.14 [-1, 0.62]       0.82 inconclusive      
+#> 
+#> Resolution: the intervals spanned +/-0.28 to 3 of the reference cell (median
+#> 0.78); deviations smaller than this are detected in fewer than half of the
+#> experiments like this one, and those detected are likely to be overestimated
+#> (see design_analysis()).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>       response model estimand  10  24  38  52  66  80 overall
 #>  total_density    AD      net 0/2 0/2 0/2 0/2 0/2 0/2     0/2
@@ -977,6 +1074,47 @@ chiro_est <- estimate_interactions(chiro_fit, null_models = suggest(chiro_fit),
                                    n_sim = 4000, seed = 2024)
 summary(chiro_est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (42, first 12 shown): (observed
+#> - expected) / reference [95% interval], resolution (half-width of the
+#> interval), conclusion and class (Piggott et al. 2015):
+#>      response time                                 combination model
+#>  chironomidae    7 imidacloprid=applied + temperature=elevated    AD
+#>  chironomidae    7 imidacloprid=applied + temperature=elevated    MU
+#>  chironomidae    7 imidacloprid=applied + temperature=elevated    DO
+#>  chironomidae   21 imidacloprid=applied + temperature=elevated    AD
+#>  chironomidae   21 imidacloprid=applied + temperature=elevated    MU
+#>  chironomidae   21 imidacloprid=applied + temperature=elevated    DO
+#>  chironomidae   35 imidacloprid=applied + temperature=elevated    AD
+#>  chironomidae   35 imidacloprid=applied + temperature=elevated    MU
+#>  chironomidae   35 imidacloprid=applied + temperature=elevated    DO
+#>  chironomidae   49 imidacloprid=applied + temperature=elevated    AD
+#>  chironomidae   49 imidacloprid=applied + temperature=elevated    MU
+#>  chironomidae   49 imidacloprid=applied + temperature=elevated    DO
+#>             relative resolution   conclusion class
+#>     0.21 [-2.3, 1.1]        1.7 inconclusive    AD
+#>   0.037 [-2.8, 0.81]        1.8 inconclusive    AD
+#>  -0.19 [-0.87, 0.53]        0.7 inconclusive      
+#>       0.21 [-3.1, 2]        2.6 inconclusive    AD
+#>     0.21 [-5.2, 1.8]        3.5 inconclusive    AD
+#>     0.22 [-1.2, 0.7]       0.96 inconclusive      
+#>     0.82 [-2.1, 3.6]        2.9 inconclusive    AD
+#>       0.79 [-4, 3.4]        3.7 inconclusive    AD
+#>    0.16 [-1.2, 0.76]       0.98 inconclusive      
+#>   0.0028 [-4.2, 2.6]        3.4 inconclusive    AD
+#>    -0.038 [-12, 2.5]          7 inconclusive    AD
+#>   -0.13 [-2.1, 0.65]        1.4 inconclusive      
+#> 
+#> Resolution: the intervals spanned +/-0.59 to 32 of the reference cell (median
+#> 2.6); deviations smaller than this are detected in fewer than half of the
+#> experiments like this one, and those detected are likely to be overestimated
+#> (see design_analysis()).
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 42 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()); these data could show equivalence only within
+#> margins of +/-2.9 or wider (median of `min_margin`).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>      response model estimand   7  21  35  49  63  77 overall
 #>  chironomidae    AD      net 0/2 0/2 0/2 0/2 0/2 0/2     0/2
@@ -987,10 +1125,6 @@ summary(chiro_est)
 #>      response model    7   21   35   49   63   77 overall
 #>  chironomidae    AD 2 AD 2 AD 2 AD 2 AD 2 AD 2 AD    2 AD
 #>  chironomidae    MU 2 AD 2 AD 2 AD 2 AD 2 AD 2 AD    2 AD
-#> 
-#> No equivalence margin: the relevance of the deviations was not assessed, and
-#> 42 interaction(s) without a detected deviation are inconclusive (set `margin`
-#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>      response estimand       7      21      35      49      63      77 overall
@@ -1055,6 +1189,47 @@ litter_est <- estimate_interactions(litter_fit, null_models = litter_choice, n_s
                                     seed = 2024)
 summary(litter_est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (24, first 12 shown): (observed
+#> - expected) / reference [95% interval], resolution (half-width of the
+#> interval), conclusion and class (Piggott et al. 2015):
+#>           response    time                                 combination model
+#>  mass_loss_percent      11 imidacloprid=applied + temperature=elevated    AD
+#>  mass_loss_percent      11 imidacloprid=applied + temperature=elevated    DO
+#>  mass_loss_percent      25 imidacloprid=applied + temperature=elevated    AD
+#>  mass_loss_percent      25 imidacloprid=applied + temperature=elevated    DO
+#>  mass_loss_percent      39 imidacloprid=applied + temperature=elevated    AD
+#>  mass_loss_percent      39 imidacloprid=applied + temperature=elevated    DO
+#>  mass_loss_percent      53 imidacloprid=applied + temperature=elevated    AD
+#>  mass_loss_percent      53 imidacloprid=applied + temperature=elevated    DO
+#>  mass_loss_percent      81 imidacloprid=applied + temperature=elevated    AD
+#>  mass_loss_percent      81 imidacloprid=applied + temperature=elevated    DO
+#>  mass_loss_percent overall imidacloprid=applied + temperature=elevated    AD
+#>  mass_loss_percent overall imidacloprid=applied + temperature=elevated    DO
+#>               relative resolution   conclusion class
+#>     0.15 [-0.87, 0.88]       0.87 inconclusive    AD
+#>   0.0058 [-0.52, 0.39]       0.46 inconclusive      
+#>       0.51 [-1.3, 1.9]        1.6 inconclusive    AD
+#>     -0.25 [-1.5, 0.41]       0.93 inconclusive      
+#>     -0.52 [-1.5, 0.18]       0.84 inconclusive    AD
+#>    0.0058 [-0.6, 0.29]       0.45 inconclusive      
+#>     -0.35 [-0.93, 0.1]       0.52 inconclusive    AD
+#>  -0.39 [-0.62, -0.045]       0.29 inconclusive      
+#>       0.77 [0.22, 1.2]       0.52 inconclusive    AD
+#>    0.29 [-0.091, 0.55]       0.32 inconclusive      
+#>     0.11 [-0.45, 0.55]        0.5 inconclusive    AD
+#>   -0.067 [-0.38, 0.15]       0.27 inconclusive      
+#> 
+#> Resolution: the intervals spanned +/-0.25 to 2.2 of the reference cell
+#> (median 0.52); deviations smaller than this are detected in fewer than half
+#> of the experiments like this one, and those detected are likely to be
+#> overestimated (see design_analysis()).
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 24 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()); these data could show equivalence only within
+#> margins of +/-0.59 or wider (median of `min_margin`).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>           response model estimand  11  25  39  53  81 overall
 #>  mass_loss_percent    AD      net 0/2 0/2 0/2 0/2 0/2     0/2
@@ -1063,10 +1238,6 @@ summary(litter_est)
 #> Classes of the net deviations (Piggott et al. 2015) by sampling time:
 #>           response model   11   25   39   53   81 overall
 #>  mass_loss_percent    AD 2 AD 2 AD 2 AD 2 AD 2 AD    2 AD
-#> 
-#> No equivalence margin: the relevance of the deviations was not assessed, and
-#> 24 interaction(s) without a detected deviation are inconclusive (set `margin`
-#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, DO), robust/model-dependent/conflicting/none:
 #>           response estimand      11      25      39      53      81 overall
@@ -1113,7 +1284,7 @@ zoo_report <- report_interactions(zoo_est, classes = classify_interactions(zoo_e
 cat(zoo_report$methods, sep = "\n\n")
 #> The experiment combined 2 stressors, imidacloprid (absent and applied, with absent as control) and temperature (ambient, elevated and heatwaves, with ambient as control), in a full factorial design (6 treatment combinations), with 4 experimental units (mesocosm) per combination, sampled at 7 times (day -1, 10, 24, 38, 52, 66 and 80). The sampling before the stressors were applied (day -1) was not tested. The design identified 2 contrast sets: 2 pairwise interactions.
 #> 
-#> The analysis was run with the R package must 0.4.0.9000 (Amador Crespo & Rico 2026) in R 4.6.2 (R Core Team 2026). The response (total_density) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of the response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link)): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The model selected was Gamma (log link). For the inference, the selected model was refitted by restricted maximum likelihood (REML).
+#> The analysis was run with the R package must 0.5.0 (Amador Crespo & Rico 2026) in R 4.6.2 (R Core Team 2026). The response (total_density) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of the response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link)): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The model selected was Gamma (log link). For the inference, the selected model was refitted by restricted maximum likelihood (REML).
 #> 
 #> Each interaction was tested against simple addition (AD), the multiplicative model (MU) and dominance (DO). The null models were chosen with the guidelines of Schäfer & Piggott (2018), in which must adds two conditions: concentration addition requires that the stressors alone act in the same direction, and stress addition that none of them increases the response. The authors stated that the stressors do not act similarly, one of them acts specifically on physiology, the effect is not mortality and the stressor-effect relationships are not known. They did not state whether the distribution of sensitivities is known or how the sensitivities are correlated. The criteria that depend on the effects of the stressors alone (whether one effect reaches 90% of the effect limit, whether their sum exceeds the limit, whether a stressor alone increases the response and whether two act in opposite directions) were evaluated from the effects estimated by the models in each contrast set and sampling time, with 95% intervals; a criterion was not known when the interval spanned its threshold. Each criterion that was not known (or that differed among contrast sets) took each of its values, and every null model reached was kept.
 #> 

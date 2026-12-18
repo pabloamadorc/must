@@ -143,8 +143,13 @@ A ggplot object.
 
 The points are filled when the adjusted p-value is below `alpha` and
 open otherwise; diamonds have no p-value, and triangles come from a
-treatment combination with only zeros (no interval). In
-`type = "effects"` the effects of the stressors alone are blue, the
+treatment combination with only zeros (no interval). With an equivalence
+margin, the interactions of `type = "interactions"` and `"models"` show
+their verdict instead (filled when a deviation is detected, square when
+it lies within the margin), and the plots on the relative scale draw the
+margin as a shaded band, as in
+[`plot.must_interactions()`](https://pabloamadorc.github.io/must/reference/plot.must_interactions.md).
+In `type = "effects"` the effects of the stressors alone are blue, the
 expected combined effect grey, the observed one black and the
 interaction orange, with the palette of the package (see
 [`must_palette()`](https://pabloamadorc.github.io/must/reference/must_palette.md));

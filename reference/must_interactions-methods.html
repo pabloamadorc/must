@@ -17,7 +17,7 @@ plot.must_interactions()."><meta property="og:image" content="https://pabloamado
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,8 @@ plot.must_interactions()."><meta property="og:image" content="https://pabloamado
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/mesocosms.html">Two mesocosm experiments</a></li>
     <li><a class="dropdown-item" href="../articles/case-studies.html">Case studies: reanalysis of published experiments</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting interactions by their magnitude</a></li>
+    <li><a class="dropdown-item" href="../articles/small-sample.html">Few replicates: the small-sample correction</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -124,6 +126,28 @@ deviation is, nor whether it matters.</p>
 <span class="r-in"><span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="estimate_interactions.html">estimate_interactions</a></span><span class="op">(</span><span class="va">fits</span>, null_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AD"</span>, <span class="st">"MU"</span><span class="op">)</span>, n_sim <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">est</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Net interactions, in the order of the design (2): (observed - expected) /</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> reference [95% interval], resolution (half-width of the interval), conclusion</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> and class (Piggott et al. 2015) with the share of the draws that give it</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (support):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  response                 combination model               relative resolution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     algae salinity=high + warming=yes    AD      0.25 [0.04, 0.42]       0.19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     algae salinity=high + warming=yes    MU -0.0013 [-0.11, 0.097]       0.11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                          conclusion class support</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  deviation (relevance not assessed)    -A    0.99</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                        inconclusive    AD        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Resolution: the intervals spanned +/-0.11 to 0.19 of the reference cell</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (median 0.15); deviations smaller than this are detected in fewer than half</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> of the experiments like this one, and those detected are likely to be</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> overestimated (see design_analysis()).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> No equivalence margin: the relevance of the deviations was not assessed, and</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 interaction(s) without a detected deviation are inconclusive (set `margin`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> in estimate_interactions()); these data could show equivalence only within</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> margins of +/-0.095 or wider (median of `min_margin`).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Deviating / tested interactions by sampling time:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  response model estimand all</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     algae    AD      net 1/1</span>
@@ -133,18 +157,6 @@ deviation is, nor whether it matters.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  response model  all</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     algae    AD 1 -A</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     algae    MU 1 AD</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Net deviations detected, largest first (1): class, share of the draws with</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> that class (support), (observed - expected) / reference [95% interval] and</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> conclusion:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  response                 combination model class support          relative</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     algae salinity=high + warming=yes    AD    -A    0.99 0.25 [0.04, 0.42]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                          conclusion</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  deviation (relevance not assessed)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> No equivalence margin: the relevance of the deviations was not assessed, and</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 interaction(s) without a detected deviation are inconclusive (set `margin`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> in estimate_interactions()).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Agreement between null models (AD, MU), robust/model-dependent/conflicting/none:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  response estimand     all</span>

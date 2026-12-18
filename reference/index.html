@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,6 +21,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/mesocosms.html">Two mesocosm experiments</a></li>
     <li><a class="dropdown-item" href="../articles/case-studies.html">Case studies: reanalysis of published experiments</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting interactions by their magnitude</a></li>
+    <li><a class="dropdown-item" href="../articles/small-sample.html">Few replicates: the small-sample correction</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -39,7 +41,7 @@
     <div class="section level2">
       <h2 id="workflow">Workflow<a class="anchor" aria-label="anchor" href="#workflow"></a></h2>
 
-      <div class="section-desc"><p>The steps of an analysis, in order: describe the design, fit the responses, choose the null models, estimate and classify the interactions (of each response, or on the properties of a community), compare the null models and report the methods.</p></div>
+      <div class="section-desc"><p>The steps of an analysis, in order: describe the design, fit the responses, choose the null models, estimate and classify the interactions (of each response, or on the properties of a community), compare the null models, analyse the design, export the estimates and report the methods and results.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -125,10 +127,24 @@
 
         <dt>
 
+          <code><a href="design_analysis.html">design_analysis()</a></code>
+
+        </dt>
+        <dd>Design analysis of estimated interactions</dd>
+
+        <dt>
+
+          <code><a href="effect_sizes.html">effect_sizes()</a></code>
+
+        </dt>
+        <dd>Interaction estimates for synthesis</dd>
+
+        <dt>
+
           <code><a href="report_interactions.html">report_interactions()</a></code>
 
         </dt>
-        <dd>Report the methods and the decisions of an analysis</dd>
+        <dd>Report the methods, results and decisions of an analysis</dd>
       </dl></div><div class="section level2">
       <h2 id="gradients-and-response-surfaces">Gradients and response surfaces<a class="anchor" aria-label="anchor" href="#gradients-and-response-surfaces"></a></h2>
 
@@ -169,7 +185,7 @@
       </dl></div><div class="section level2">
       <h2 id="planning-an-experiment">Planning an experiment<a class="anchor" aria-label="anchor" href="#planning-an-experiment"></a></h2>
 
-      <div class="section-desc"><p>Power and type I error of a planned design, from simulated experiments analysed with the same workflow, for factorial and for gradient designs.</p></div>
+      <div class="section-desc"><p>Resolution, power, type I error and exaggeration of a planned design, from simulated experiments analysed with the same workflow, for factorial and for gradient designs, and the number of units it needs.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -182,6 +198,20 @@
 
         </dt>
         <dd>Simulate experiments to estimate power and type I error</dd>
+
+        <dt>
+
+          <code><a href="plan_units.html">plan_units()</a></code>
+
+        </dt>
+        <dd>Plan the number of units of an experiment</dd>
+
+        <dt>
+
+          <code><a href="plot.must_plan.html">plot(<i>&lt;must_plan&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Plot the planning of the number of units</dd>
 
         <dt>
 

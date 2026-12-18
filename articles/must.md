@@ -270,6 +270,18 @@ taxon. `choice$sets` gives the null models reached in each set and day.
 
 ### 4. Null models
 
+Each null model gives “no interaction” its own meaning, and each
+interaction is estimated on the scale of its null model:
+
+| Null model | “No interaction” means | Interaction estimate (two stressors) |
+|----|----|----|
+| AD, simple addition | changes add up on the response scale | yAB − yA − yB + y0 |
+| MU, multiplicative | relative changes multiply | ln yAB − ln yA − ln yB + ln y0 |
+| DO, dominance | the strongest single effect prevails | min(yAB, y0) − min(yA, yB) |
+| BL, Bliss independence | relative responses w = y / y0 multiply | wAB − wA wB |
+| SAM, stress addition | the general stresses of the stressors add up | wAB − wSAM |
+| CA, concentration addition | each stressor acts as a dilution of the others | wAB − wCA |
+
 The guidelines leave the three null models of Madge Pimentel et
 al. (2025).
 [`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
@@ -358,6 +370,47 @@ pairs7
 #> 120  0.5893333
 summary(est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (119, first 12 shown): (observed
+#> - expected) / reference [95% interval], resolution (half-width of the
+#> interval), conclusion and class (Piggott et al. 2015):
+#>       response time                        combination model           relative
+#>  total_density    7 herbicide=diuron + nutrients=added    AD     0.67 [-5, 6.1]
+#>  total_density    7 herbicide=diuron + nutrients=added    MU   0.063 [-20, 5.1]
+#>  total_density    7 herbicide=diuron + nutrients=added    DO -0.41 [-3.1, 0.59]
+#>  total_density   14 herbicide=diuron + nutrients=added    AD      2 [-1.4, 8.3]
+#>  total_density   14 herbicide=diuron + nutrients=added    MU        2 [-5, 7.4]
+#>  total_density   14 herbicide=diuron + nutrients=added    DO -0.12 [-1.8, 0.68]
+#>  total_density   30 herbicide=diuron + nutrients=added    AD   0.57 [-1.7, 2.2]
+#>  total_density   30 herbicide=diuron + nutrients=added    MU   0.64 [-1.5, 2.3]
+#>  total_density   30 herbicide=diuron + nutrients=added    DO   0.6 [-0.33, 0.8]
+#>  total_density   50 herbicide=diuron + nutrients=added    AD   0.0059 [-2.7, 1]
+#>  total_density   50 herbicide=diuron + nutrients=added    MU 0.083 [-2.7, 0.93]
+#>  total_density   50 herbicide=diuron + nutrients=added    DO 0.14 [-0.56, 0.65]
+#>  resolution   conclusion class
+#>         5.6 inconclusive    AD
+#>          13 inconclusive    AD
+#>         1.8 inconclusive      
+#>         4.9 inconclusive    AD
+#>         6.2 inconclusive    AD
+#>         1.3 inconclusive      
+#>           2 inconclusive    AD
+#>         1.9 inconclusive    AD
+#>        0.56 inconclusive      
+#>         1.8 inconclusive    AD
+#>         1.8 inconclusive    AD
+#>         0.6 inconclusive      
+#> 
+#> Resolution: the intervals spanned +/-0.56 to 84000 of the reference cell
+#> (median 5.2); deviations smaller than this are detected in fewer than half of
+#> the experiments like this one, and those detected are likely to be
+#> overestimated (see design_analysis()).
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 119 interaction(s) without a detected deviation are inconclusive (set
+#> `margin` in estimate_interactions()); these data could show equivalence only
+#> within margins of +/-4.9 or wider (median of `min_margin`).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>       response model estimand   7  14  30  50 overall
 #>  total_density    AD      net 0/4 0/4 0/4 0/4     0/4
@@ -384,10 +437,6 @@ summary(est)
 #>     cyclopoida    MU 4 AD 4 AD 4 AD 4 AD    4 AD
 #>        daphnia    AD 1 AD      1 AD 1 AD        
 #>        daphnia    MU 1 AD      1 AD 1 AD        
-#> 
-#> No equivalence margin: the relevance of the deviations was not assessed, and
-#> 119 interaction(s) without a detected deviation are inconclusive (set
-#> `margin` in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU, DO), robust/model-dependent/conflicting/none:
 #>       response estimand       7      14      30      50 overall
@@ -520,7 +569,7 @@ report <- report_interactions(est, classes = cls)
 cat(report$methods, sep = "\n\n")
 #> The experiment combined 3 stressors, insecticide (absent and chlorpyrifos, with absent as control), herbicide (absent and diuron, with absent as control) and nutrients (ambient and added, with ambient as control), in a full factorial design (8 treatment combinations), with 3 experimental units (mesocosm) per combination, sampled at 4 times (day 7, 14, 30 and 50). The design identified 4 contrast sets: 3 pairwise interactions and 1 three-way interaction, with the stressors outside each set at their control.
 #> 
-#> The analysis was run with the R package must 0.4.0.9000 (Amador Crespo & Rico 2026) in R 4.6.2 (R Core Team 2026). Each response (total_density, cyclopoida and daphnia) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of each response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link), for total_density; Gaussian (identity link), Gaussian (log link) and Tweedie (log link), for cyclopoida and daphnia): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The models selected were Gamma (log link) for total_density; Tweedie (log link) for cyclopoida and daphnia. The means of the treatment combinations with only zeros (6 for daphnia) were fixed at the boundary of the link function; a contrast that compares such a combination with its expectation was tested from the probability of observing only zeros under that expectation, and contrasts that need such a combination to compute it were not estimated. For the inference, the selected models were refitted by restricted maximum likelihood (REML).
+#> The analysis was run with the R package must 0.5.0 (Amador Crespo & Rico 2026) in R 4.6.2 (R Core Team 2026). Each response (total_density, cyclopoida and daphnia) was modelled with a generalized linear mixed model with one mean per treatment combination and sampling time (a cell-means model) and a random intercept for each mesocosm, fitted by maximum likelihood with glmmTMB 1.1.15.2 (Brooks et al. 2017). The error distribution was chosen among candidates suited to the values of each response (Gaussian (identity link), Gaussian (log link), Gamma (log link) and lognormal (log link), for total_density; Gaussian (identity link), Gaussian (log link) and Tweedie (log link), for cyclopoida and daphnia): the candidate that converged with a positive-definite Hessian and had the lowest AIC was selected. The models selected were Gamma (log link) for total_density; Tweedie (log link) for cyclopoida and daphnia. The means of the treatment combinations with only zeros (6 for daphnia) were fixed at the boundary of the link function; a contrast that compares such a combination with its expectation was tested from the probability of observing only zeros under that expectation, and contrasts that need such a combination to compute it were not estimated. For the inference, the selected models were refitted by restricted maximum likelihood (REML).
 #> 
 #> Each interaction was tested against simple addition (AD), the multiplicative model (MU) and dominance (DO). The null models were chosen with the guidelines of Schäfer & Piggott (2018), in which must adds two conditions: concentration addition requires that the stressors alone act in the same direction, and stress addition that none of them increases the response. The authors stated that the stressors do not act similarly, one of them acts specifically on physiology, the effect is not mortality and the stressor-effect relationships are not known. They did not state whether the distribution of sensitivities is known or how the sensitivities are correlated. The criteria that depend on the effects of the stressors alone (whether one effect reaches 90% of the effect limit, whether their sum exceeds the limit, whether a stressor alone increases the response and whether two act in opposite directions) were evaluated from the effects estimated by the models in each contrast set and sampling time, with 95% intervals; a criterion was not known when the interval spanned its threshold. Each criterion that was not known (or that differed among contrast sets) took each of its values, and every null model reached was kept.
 #> 
@@ -709,13 +758,16 @@ with their estimated covariance (Krinsky & Robb 1986). With the
 replication of most mesocosm experiments that is too optimistic: the
 variance is estimated by maximum likelihood, which underestimates it
 with few degrees of freedom, and the normal ignores the uncertainty of
-that estimate. In simulated 2 x 2 experiments with three replicates per
-combination, the asymptotic tests rejected a true null model in 10–17%
-of the cases instead of 5%. By default (`correction = "small_sample"`)
-must refits the selected model by REML and draws from a multivariate t
-whose degrees of freedom follow the experimental units (column `df`).
-For a Gaussian model without random effects the AD intervals of the
-delta method are then exactly those of
+that estimate. In simulated 2 x 2 experiments with three units per
+combination, the asymptotic tests rejected a true null model in 9–17% of
+the cases instead of 5%, and the corrected ones in 1–7%; at equal type I
+error both detected the same interactions
+([`vignette("small-sample")`](https://pabloamadorc.github.io/must/articles/small-sample.md)
+compares the two settings in detail). By default
+(`correction = "small_sample"`) must refits the selected model by REML
+and draws from a multivariate t whose degrees of freedom follow the
+experimental units (column `df`). For a Gaussian model without random
+effects the AD intervals of the delta method are then exactly those of
 [`lm()`](https://rdrr.io/r/stats/lm.html), and the simulation
 approximates them:
 
@@ -847,14 +899,19 @@ rates
 #> Deviation of the combinations (share of the control mean): 0, -0.2
 #> Analysis: Gamma; null models MU, AD; detected when the adjusted p < 0.05
 #> 
-#>  deviation null_model set  true         rate detected mc_se  n
-#>          0         MU S01     0 type I error    0.000 0.000 20
-#>          0         AD S01  0.08        power    0.000 0.000 20
-#>       -0.2         MU S01  -0.2        power    0.800 0.089 20
-#>       -0.2         AD S01 -0.12        power    0.050 0.049 20
+#>  deviation null_model set  true         rate detected mc_se  n resolution
+#>          0         MU S01     0 type I error    0.000 0.000 20       0.19
+#>          0         AD S01  0.08        power    0.000 0.000 20       0.30
+#>       -0.2         MU S01  -0.2        power    0.800 0.089 20       0.22
+#>       -0.2         AD S01 -0.12        power    0.050 0.049 20       0.33
+#>  exaggeration wrong_sign
+#>             -          -
+#>             -          -
+#>           1.2      0.000
+#>           3.3      0.000
 #> 
 #> Sets: S01 = salinity=high + warming=yes
-#> true: the relative deviation that the true means give under each null model.
+#> true: the relative deviation that the true means give under each null model; resolution: median half-width of the intervals of the relative deviation; exaggeration and wrong_sign: of the detected interactions.
 ```
 
 Each row is the share of the experiments in which the interaction was
@@ -1830,9 +1887,11 @@ of units:
 ``` r
 
 dir(system.file("simulations", package = "must"))
-#> [1] "null_model_robustness.csv" "null_model_robustness.md" 
-#> [3] "null_model_robustness.R"   "workflow_calibration.csv" 
-#> [5] "workflow_calibration.md"   "workflow_calibration.R"
+#> [1] "null_model_robustness.csv"   "null_model_robustness.md"   
+#> [3] "null_model_robustness.R"     "small_sample_correction.csv"
+#> [5] "small_sample_correction.md"  "small_sample_correction.R"  
+#> [7] "workflow_calibration.csv"    "workflow_calibration.md"    
+#> [9] "workflow_calibration.R"
 ```
 
 `source(system.file("simulations", "null_model_robustness.R", package = "must"))`
@@ -1976,6 +2035,54 @@ increase in the response means tolerance (survival, abundance), and AD
 can predict impossible negative values (flagged as
 `expected_below_zero`), in which case a deviation from it says little
 about the mechanism (Madge Pimentel et al. 2025).
+
+## What has been checked
+
+- Verified against independent results: cell means and delta-method
+  standard errors for Gaussian and Poisson models (hand calculations);
+  with the small-sample correction, the AD intervals of a Gaussian model
+  equal those of [`lm()`](https://rdrr.io/r/stats/lm.html);
+  Welch–Satterthwaite degrees of freedom with one dispersion per
+  combination; the probability of a combination with only zeros (closed
+  forms and numerical integration); the dominance estimate; the identity
+  *net = pure + pairwise interactions* for three stressors; the Bliss
+  net and emergent interactions and their rescaled values (eqs. 2.1–2.4
+  of Beppler et al. 2016); the stress addition model (eqs. 2–5 of Liess
+  et al. 2016); concentration addition (no interaction in data that
+  follow it, log-logistic fits equal to
+  [`nls()`](https://rdrr.io/r/stats/nls.html)); for models fitted
+  outside must, the interaction coefficients and tests of
+  [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html),
+  [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), glmmTMB and
+  lme4 models; the 45 rows of Table 1 of Piggott et al. (2015); and the
+  seven steps of Fig. 3 of Schäfer & Piggott (2018), with the effects of
+  the stressors alone and their intervals.
+- Type I error and power in simulated 2 × 2 experiments (Gaussian,
+  Gamma, negative binomial and Poisson models, with and without repeated
+  measures). With three replicates per combination, the asymptotic tests
+  rejected a true null model in 10–17% of the experiments (Gaussian AD
+  12.8%, Gamma MU 13.5%, negative binomial MU 10.3%, Gaussian DO 16.5%)
+  and the corrected ones in 2–7%; Poisson tests, without a dispersion
+  parameter, are the same either way.
+  [`vignette("small-sample")`](https://pabloamadorc.github.io/must/articles/small-sample.md)
+  repeats the comparison with 3 to 10 units per combination and the same
+  experiments for both settings: with three units the asymptotic tests
+  rejected a true null model in 9–17% of the experiments and the
+  corrected ones in 1–7%, and at equal type I error both detected the
+  same interactions.
+- Tried on 36 published multiple-stressor data sets with different
+  designs (full and partial factorials with two to twelve stressors,
+  gradients, checkerboards, blocks, split plots, repeated measures,
+  pre-treatment samplings, a stressor applied later than the others,
+  controls shared by several groups or orders of application, survival
+  out of a number of animals, counts per unit of effort, sequential
+  exposures): the description of each design matches an independent
+  tabulation of the original files, and the results that do not depend
+  on the model (raw cell means, net deviations as sums of pure
+  interactions) agree; 143 checks, all passed.
+- `R CMD check` runs on Linux, macOS and Windows with GitHub Actions,
+  including the DHARMa residual checks.
 
 ## References
 

@@ -25,7 +25,7 @@ to include and how large an interaction it can detect."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,8 @@ to include and how large an interaction it can detect."><meta property="og:image
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/mesocosms.html">Two mesocosm experiments</a></li>
     <li><a class="dropdown-item" href="../articles/case-studies.html">Case studies: reanalysis of published experiments</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting interactions by their magnitude</a></li>
+    <li><a class="dropdown-item" href="../articles/small-sample.html">Few replicates: the small-sample correction</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -315,12 +317,19 @@ adjusted p-value below <code>alpha</code>), <code>detected_mc_se</code> (its Mon
 standard error), <code>detected_positive</code> and <code>detected_negative</code> (detected
 with a positive or a negative estimate), <code>mean_estimate</code>, <code>bias</code>
 (mean estimate minus the true one), <code>coverage</code> (share of the
-confidence intervals that contain the true interaction) and, with a
+confidence intervals that contain the true interaction), <code>resolution</code>
+(median half-width of the intervals of the relative deviation: a
+deviation of this size is detected in about half of the experiments),
+<code>exaggeration</code> and <code>wrong_sign</code> (when the true interaction is not zero:
+the mean of |estimate| / |true interaction| among the interactions
+detected, and the share of them with the sign opposite to the true one,
+the type M and type S errors of Gelman &amp; Carlin 2014) and, with a
 <code>margin</code>, <code>equivalent</code>, <code>negligible</code>, <code>deviation_verdict</code> and
 <code>inconclusive</code> (shares of each verdict).</p></li>
 <li><p><code>experiments</code>: one row per simulated experiment, null model, set,
 time and estimand, with the estimates of <code><a href="estimate_interactions.html">estimate_interactions()</a></code>
-(<code>estimate</code>, <code>lower</code>, <code>upper</code>, <code>relative</code>, <code>p_value</code>, <code>p_adjusted</code>,
+(<code>estimate</code>, <code>lower</code>, <code>upper</code>, <code>relative</code>, <code>relative_lower</code>,
+<code>relative_upper</code>, <code>resolution</code>, <code>p_value</code>, <code>p_adjusted</code>,
 <code>p_equivalence_adjusted</code>, <code>status</code>), the <code>family</code> selected by
 <code><a href="fit_responses.html">fit_responses()</a></code>, whether the interaction was <code>detected</code> and its
 <code>verdict</code>.</p></li>
@@ -465,7 +474,10 @@ assume.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Liess, M., Foit, K., Knillmann, S., Schäfer, R. B., &amp; Liess, H.-D. (2016).
+    <p>Gelman, A., &amp; Carlin, J. (2014). Beyond power calculations: Assessing
+type S (sign) and type M (magnitude) errors. <em>Perspectives on
+Psychological Science</em>, 9(6), 641–651. <a href="https://doi.org/10.1177/1745691614551642" class="external-link">doi:10.1177/1745691614551642</a></p>
+<p>Liess, M., Foit, K., Knillmann, S., Schäfer, R. B., &amp; Liess, H.-D. (2016).
 Predicting the synergy of multiple stress effects. <em>Scientific Reports</em>,
 6, 32965. <a href="https://doi.org/10.1038/srep32965" class="external-link">doi:10.1038/srep32965</a></p>
 <p>Madge Pimentel, I., Albini, D., Beermann, A. J., Leese, F., Macaulay, S.
@@ -476,7 +488,9 @@ for stressor interactions. <em>Ecology and Evolution</em>, 15, e71959.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="plot.must_simulation.html">plot.must_simulation()</a></code> to draw the rates.</p></div>
+    <div class="dont-index"><p><code><a href="plot.must_simulation.html">plot.must_simulation()</a></code> to draw the rates, <code><a href="plan_units.html">plan_units()</a></code> to
+compare numbers of units and <code><a href="design_analysis.html">design_analysis()</a></code> for the same quantities
+from the estimates of an experiment.</p></div>
     </div>
 
     <div class="section level2">
@@ -505,12 +519,15 @@ for stressor interactions. <em>Ecology and Evolution</em>, 15, e71959.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Deviation of the combinations (share of the control mean): 0, -0.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Analysis: Gamma; null models MU; detected when the adjusted p &lt; 0.05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  deviation null_model set true         rate detected mc_se n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0         MU S01    0 type I error    0.000 0.000 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       -0.2         MU S01 -0.2        power    1.000 0.000 3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  deviation null_model set true         rate detected mc_se n resolution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          0         MU S01    0 type I error    0.000 0.000 3       0.17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       -0.2         MU S01 -0.2        power    1.000 0.000 3       0.21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  exaggeration wrong_sign</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             -          -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           0.9      0.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Sets: S01 = salinity=high + warming=yes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> true: the relative deviation that the true means give under each null model.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> true: the relative deviation that the true means give under each null model; resolution: median half-width of the intervals of the relative deviation; exaggeration and wrong_sign: of the detected interactions.</span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># More experiments, and the additive null model as well</span></span></span>
 <span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">simulate_design</span><span class="op">(</span><span class="va">jars</span>, <span class="va">design</span>, control_mean <span class="op">=</span> <span class="fl">10</span>,</span></span>

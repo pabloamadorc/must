@@ -78,6 +78,28 @@ fits <- fit_responses(jars, "algae", design, residual_checks = FALSE,
 est <- estimate_interactions(fits, null_models = c("AD", "MU"), n_sim = 2000, seed = 1)
 summary(est)
 #> Interactions: Krinsky-Robb simulation; small-sample correction; adjusted p-values (BH) below 0.05
+#> 
+#> Net interactions, in the order of the design (2): (observed - expected) /
+#> reference [95% interval], resolution (half-width of the interval), conclusion
+#> and class (Piggott et al. 2015) with the share of the draws that give it
+#> (support):
+#>  response                 combination model               relative resolution
+#>     algae salinity=high + warming=yes    AD      0.25 [0.04, 0.42]       0.19
+#>     algae salinity=high + warming=yes    MU -0.0013 [-0.11, 0.097]       0.11
+#>                          conclusion class support
+#>  deviation (relevance not assessed)    -A    0.99
+#>                        inconclusive    AD        
+#> 
+#> Resolution: the intervals spanned +/-0.11 to 0.19 of the reference cell
+#> (median 0.15); deviations smaller than this are detected in fewer than half
+#> of the experiments like this one, and those detected are likely to be
+#> overestimated (see design_analysis()).
+#> 
+#> No equivalence margin: the relevance of the deviations was not assessed, and
+#> 1 interaction(s) without a detected deviation are inconclusive (set `margin`
+#> in estimate_interactions()); these data could show equivalence only within
+#> margins of +/-0.095 or wider (median of `min_margin`).
+#> 
 #> Deviating / tested interactions by sampling time:
 #>  response model estimand all
 #>     algae    AD      net 1/1
@@ -87,18 +109,6 @@ summary(est)
 #>  response model  all
 #>     algae    AD 1 -A
 #>     algae    MU 1 AD
-#> 
-#> Net deviations detected, largest first (1): class, share of the draws with
-#> that class (support), (observed - expected) / reference [95% interval] and
-#> conclusion:
-#>  response                 combination model class support          relative
-#>     algae salinity=high + warming=yes    AD    -A    0.99 0.25 [0.04, 0.42]
-#>                          conclusion
-#>  deviation (relevance not assessed)
-#> 
-#> No equivalence margin: the relevance of the deviations was not assessed, and
-#> 1 interaction(s) without a detected deviation are inconclusive (set `margin`
-#> in estimate_interactions()).
 #> 
 #> Agreement between null models (AD, MU), robust/model-dependent/conflicting/none:
 #>  response estimand     all

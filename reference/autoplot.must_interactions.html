@@ -17,7 +17,7 @@ whole experiment. The legends go at the bottom."><meta property="og:image" conte
 
     <a class="navbar-brand me-2" href="../index.html">must</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,8 @@ whole experiment. The legends go at the bottom."><meta property="og:image" conte
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/mesocosms.html">Two mesocosm experiments</a></li>
     <li><a class="dropdown-item" href="../articles/case-studies.html">Case studies: reanalysis of published experiments</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting interactions by their magnitude</a></li>
+    <li><a class="dropdown-item" href="../articles/small-sample.html">Few replicates: the small-sample correction</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -186,7 +188,11 @@ of colours or a function of the number of colours (see
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The points are filled when the adjusted p-value is below <code>alpha</code> and
 open otherwise; diamonds have no p-value, and triangles come from a
-treatment combination with only zeros (no interval). In <code>type = "effects"</code> the effects of the stressors alone are blue, the expected
+treatment combination with only zeros (no interval). With an equivalence
+margin, the interactions of <code>type = "interactions"</code> and <code>"models"</code> show
+their verdict instead (filled when a deviation is detected, square when
+it lies within the margin), and the plots on the relative scale draw the
+margin as a shaded band, as in <code><a href="plot.must_interactions.html">plot.must_interactions()</a></code>. In <code>type = "effects"</code> the effects of the stressors alone are blue, the expected
 combined effect grey, the observed one black and the interaction orange,
 with the palette of the package (see <code><a href="must_palette.html">must_palette()</a></code>); in
 <code>type = "interactions"</code> each interaction takes the colour of its class,

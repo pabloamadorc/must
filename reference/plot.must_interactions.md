@@ -179,7 +179,11 @@ Invisibly, a data frame with one row per estimate drawn and columns
 `component` (`"single"`, `"expected"`, `"combined"` or `"interaction"`),
 `stressor`, `estimate`, `lower`, `upper` (the values drawn: relative
 deviations for `type = "models"` and `scale = "relative"`),
-`p_adjusted`, `status`, `class_code` (for interactions) and `page`.
+`p_adjusted`, `status`, `class_code` (for interactions), `verdict` (for
+the interactions of `type = "interactions"` and `"models"` with an
+equivalence margin, see
+[`classify_interactions()`](https://pabloamadorc.github.io/must/reference/classify_interactions.md);
+`NA` otherwise) and `page`.
 
 ## Details
 
@@ -211,12 +215,27 @@ deviations for `type = "models"` and `scale = "relative"`),
 Filled points are estimates whose adjusted p-value is below `alpha`,
 open points the rest; a diamond (`type = "effects"` and
 `"interactions"`) or a cross (`type = "models"` and `"time"`) marks an
-estimate without p-value. Interactions or effects tested from a
-treatment combination with only zeros (`status = "boundary"`) have no
-interval and are drawn as triangles in `type = "effects"` and
-`"interactions"`; infinite estimates (MU with a combination of zeros)
-are drawn as an arrow at the edge. Estimates that could not be computed,
-or that the null model does not define, are marked `NE`.
+estimate without p-value. When
+[`estimate_interactions()`](https://pabloamadorc.github.io/must/reference/estimate_interactions.md)
+was given an equivalence `margin`, the points of the interactions show
+their verdict instead (types `"interactions"` and `"models"`): filled
+when a deviation is detected and square when the deviation is shown to
+lie within the margin, so that a filled circle is a deviation, a filled
+square a negligible deviation, an open square an equivalent interaction
+and an open circle an inconclusive one; in `type = "models"` the null
+models are then told apart by their colour and the column on the left.
+On the relative scale (`type = "models"`, and `type = "interactions"`
+with `scale = "relative"`) the margin is drawn as a shaded band around
+zero: an interval inside the band shows a deviation too small to matter,
+one that straddles its edge does not tell. These plots of the relative
+deviations are the ones to report: every interaction with its interval,
+on a scale shared by all null models, next to the deviation that
+matters. Interactions or effects tested from a treatment combination
+with only zeros (`status = "boundary"`) have no interval and are drawn
+as triangles in `type = "effects"` and `"interactions"`; infinite
+estimates (MU with a combination of zeros) are drawn as an arrow at the
+edge. Estimates that could not be computed, or that the null model does
+not define, are marked `NE`.
 
 The effects of the stressors alone and the combined effects are on the
 scale of the null model and relative to the reference cell of the set

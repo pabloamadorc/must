@@ -24,13 +24,13 @@ Source:
 [`inst/CITATION`](https://github.com/pabloamadorc/must/blob/main/inst/CITATION)
 
 Amador Crespo, P., & Rico, A. (2026). must: Multiple Stressor Testing in
-R. R package version 0.4.0.9000. https://github.com/pabloamadorc/must
+R. R package version 0.5.0. https://github.com/pabloamadorc/must
 
     @Manual{,
       title = {must: Multiple Stressor Testing in R},
       author = {Pablo {Amador Crespo} and Andreu Rico},
       year = {2026},
-      note = {R package version 0.4.0.9000},
+      note = {R package version 0.5.0},
       url = {https://github.com/pabloamadorc/must},
     }
 
