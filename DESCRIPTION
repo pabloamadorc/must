@@ -2,7 +2,7 @@ Package: must
 Title: Multiple Stressor Testing
 Version: 0.5.1
 Authors@R: c(
-    person("Pablo", "Amador Crespo", email = "pamadorc@gmail.com",
+    person("Pablo", "Amador Crespo", email = "pabloamcr@pm.me",
            role = c("aut", "cre", "cph"), comment = c(ORCID = "0000-0002-3793-8794")),
     person("Andreu", "Rico", role = c("aut", "cph"),
            comment = c(ORCID = "0000-0002-1820-4218")),
