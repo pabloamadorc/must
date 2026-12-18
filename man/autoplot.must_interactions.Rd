@@ -117,7 +117,7 @@ responses have their own units (relative deviations, in \code{type = "models"} a
 \code{\link[=theme_must]{theme_must()}}.
 }
 \examples{
-\dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{if (requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("emmeans", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 jars <- expand.grid(
   salinity = c("ambient", "high"),
   warming = c("no", "yes"),
@@ -127,17 +127,24 @@ jars <- expand.grid(
 jars$jar <- seq_len(nrow(jars))
 mu <- 40 * ifelse(jars$salinity == "high", 0.5, 1) *
   ifelse(jars$warming == "yes", 0.5, 1)
-jars$algae <- stats::qpois(c(0.2, 0.35, 0.5, 0.65, 0.8)[jars$replicate], mu)
-jars$snails <- stats::qpois(c(0.2, 0.35, 0.5, 0.65, 0.8)[jars$replicate], mu / 4)
+# Biomass with the same residual variation in each treatment cell
+deviation <- c(-1, -0.5, 0, 0.5, 1)[jars$replicate]
+jars$algae <- mu + deviation
 design <- describe_design(jars, c("salinity", "warming"),
   control = c(salinity = "ambient", warming = "no"), unit = "jar")
-fits <- fit_responses(jars, c("algae", "snails"), design,
-  families = list(poisson = stats::poisson()), residual_checks = FALSE,
-  seed = 1, quiet = TRUE)
-est <- estimate_interactions(fits, null_models = c("AD", "MU"), n_sim = 2000, seed = 1)
-ggplot2::autoplot(est, null_model = "MU")
+model <- stats::lm(algae ~ salinity * warming, data = jars)
+est <- estimate_interactions(model, design, null_models = c("AD", "MU"),
+  n_sim = 1000, seed = 1)
+# Build a plot that can be customized before drawing it
+p <- ggplot2::autoplot(est, null_model = "MU")
 \donttest{
+p
 # Both responses, under both null models
+jars$snails <- (mu + deviation) / 4
+fits <- fit_responses(jars, c("algae", "snails"), design,
+  families = list(gaussian = stats::gaussian()), residual_checks = FALSE,
+  seed = 1, quiet = TRUE)
+est <- estimate_interactions(fits, null_models = c("AD", "MU"), n_sim = 1000, seed = 1)
 ggplot2::autoplot(est, type = "models", response = c("algae", "snails"))
 }
 \dontshow{\}) # examplesIf}

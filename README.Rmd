@@ -52,22 +52,24 @@ summary.
 remotes::install_github("pabloamadorc/must")
 ```
 
-> **Status:** version 0.5.0, not yet on CRAN. The interface may still
+> **Status:** version 0.5.1, not yet on CRAN. The interface may still
 > change.
 
 ## Learn more
 
-The website, <https://pabloamadorc.github.io/must/>, has the help pages and
-the vignettes:
+The website, <https://pabloamadorc.github.io/must/>, has the help pages,
+the vignettes and two articles of worked examples:
 
 - `vignette("must")`: the workflow and the decisions behind it, step by
   step, on a mesocosm experiment.
 - `vignette("reporting")`: planning an experiment by its resolution and
   reporting interactions by their magnitude.
-- `vignette("mesocosms")`: the whole workflow on the two mesocosm
-  experiments whose data come with the package.
 - `vignette("small-sample")`: the small-sample correction, compared with the
   asymptotic inference in simulated experiments.
+- The [mesocosm
+  experiments](https://pabloamadorc.github.io/must/articles/mesocosms.html):
+  the whole workflow on the two mesocosm experiments whose data come with
+  the package.
 - The [case
   studies](https://pabloamadorc.github.io/must/articles/case-studies.html):
   six published experiments with other designs.

@@ -35,3 +35,14 @@ test_that("helpers that paste return nothing for empty input", {
   expect_identical(group_column(character()), character())
   expect_identical(short_cells(character(), c(a = "0")), character())
 })
+
+test_that("formula names preserve backslashes, backticks and control characters", {
+  columns <- c("a b", "a`b", "a\\b", "a\\`b", "a\nb")
+  for (column in columns) {
+    d <- stats::setNames(data.frame(x = seq_len(6)), column)
+    d$y <- 2 + 3 * d[[column]]
+    formula <- stats::as.formula(paste("y ~", backtick(column)))
+    expect_identical(all.vars(formula), c("y", column))
+    expect_equal(unname(stats::fitted(stats::lm(formula, data = d))), d$y)
+  }
+})

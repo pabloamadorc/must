@@ -1,0 +1,63 @@
+The original must code and documentation are copyright (c) 2026 Pablo
+Amador Crespo and Andreu Rico and are distributed under the MIT licence
+(see LICENSE). The following third-party data retain their source licences;
+they are not relicensed under MIT. The help page for each data set gives the
+source citation, experimental design and changes made during preparation.
+The preparation scripts are in data-raw/ in the source repository:
+https://github.com/pabloamadorc/must/tree/main/data-raw
+
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+* hermann_zooplankton, hermann_phytoplankton,
+  hermann_macroinvertebrates, hermann_water_quality, hermann_nutrients,
+  hermann_leaf_litter and hermann_imidacloprid:
+  Hermann, M., Polazzo, F., Cherta Cucala, L., Crettaz Minaglia, M. C.,
+  Garcia-Astillero, A., Peeters, E. T. H. M., Rico, A., and Van den Brink,
+  P. J. (2024). Data supporting: Combined stress of an insecticide and
+  heatwaves or elevated temperature induce community and food web effects
+  in a Mediterranean freshwater ecosystem (V.1).
+  https://doi.org/10.5281/zenodo.11520459
+  Data were selected, reshaped and renamed as detailed in their help pages
+  and data-raw/hermann_2024.R; missing values were retained.
+
+* hunn_invertebrates:
+  Hunn, J. G. (2024). Data for Individual and combined impacts of carbon
+  dioxide enrichment, heatwaves, flow velocity variability and fine
+  sediment deposition on stream invertebrate communities (v1).
+  https://doi.org/10.5281/zenodo.11064543
+  Counts of the sampled quarter were selected, columns renamed and header
+  tank identifiers inferred, as detailed in the help page and
+  data-raw/hunn_2024.R.
+
+* niboyet_denitrification:
+  Niboyet, A. (2025). Soil moisture and the number of simultaneous stressors
+  drive interactions among global changes on denitrification (v1).
+  https://doi.org/10.5281/zenodo.16789113
+  Columns and treatment levels were renamed and reshaped as detailed in
+  the help page and data-raw/niboyet_2025.R; missing values were retained.
+
+Creative Commons CC0 1.0 Universal public-domain dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+* polazzo_zooplankton, polazzo_phytoplankton and
+  polazzo_macroinvertebrates: Polazzo, F., and Rico, A. (2021).
+  https://doi.org/10.5061/dryad.qfttdz0gt
+
+* alba_arthropods: Alba, C., Lucky, A., Fahey, C., Somarriba, G., Dunbar,
+  M., Inman, W., Flory, S. L., and Angelini, C. (2025).
+  https://doi.org/10.5061/dryad.02v6wwqhz
+
+* fuggle_biofilms: Fuggle, R., Mayer-Pinto, M., Matias, M., and
+  Marzinelli, Z. (2025).
+  https://doi.org/10.5061/dryad.8pk0p2nz8
+
+* giesler_diatoms: Giesler, J., Wohlrab, S., and Harder, T. (2023).
+  https://doi.org/10.5061/dryad.x95x69pqf
+
+* vasquez_embryos: Vasquez, M. C., Brockmann, H. J., and Julian, D. (2018).
+  https://doi.org/10.5061/dryad.vs1r0
+
+The CC0 data were selected, reshaped and renamed as described in their
+help pages. These attributions acknowledge the original data creators;
+they do not imply endorsement of must or of its analyses.

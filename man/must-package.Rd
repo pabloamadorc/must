@@ -4,7 +4,7 @@
 \name{must-package}
 \alias{must}
 \alias{must-package}
-\title{must: Multiple Stressor Testing in R}
+\title{must: Multiple Stressor Testing}
 \description{
 Whether a combined effect is called additive, synergistic or antagonistic
 depends on the null model that defines "no interaction" and on the scale

@@ -560,3 +560,10 @@ test_that("a gradient without its control is a surface for local interactions on
                       class = "must_error_input")
   expect_false(grepl("surface", conditionMessage(err)))
 })
+test_that("sampling times cannot collide with the overall estimate", {
+  d <- repeated_counts()
+  d$day <- ifelse(d$day == 7, "overall", as.character(d$day))
+  expect_error(describe_design(d, c("a", "b"), c(a = "0", b = "0"),
+                               unit = "tank", time = "day"),
+               "Rename the sampling time 'overall'", class = "must_error_input")
+})

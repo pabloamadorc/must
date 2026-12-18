@@ -1,6 +1,6 @@
 Package: must
-Title: Multiple Stressor Testing in R
-Version: 0.5.0
+Title: Multiple Stressor Testing
+Version: 0.5.1
 Authors@R: c(
     person("Pablo", "Amador Crespo", email = "pamadorc@gmail.com",
            role = c("aut", "cre", "cph"), comment = c(ORCID = "0000-0002-3793-8794")),
@@ -46,17 +46,20 @@ Description: Detects and classifies non-additive effects of multiple stressors i
     with the directional scheme of Piggott et al. (2015)
     <doi:10.1002/ece3.1465>. For two stressors applied along gradients, the
     interaction is mapped over smooth response surfaces fitted as
-    generalised additive models (Wood 2017 <doi:10.1201/9781315370279>),
-    with simultaneous bands from posterior simulation. Every interaction is
-    reported by its magnitude, as a deviation relative to the reference with
-    its interval, the resolution of the experiment and its verdict against
-    an equivalence margin, and can be exported with its standard error for
-    syntheses. Before an experiment, the resolution, power, type I error and
-    expected exaggeration of a planned design, factorial or gradient, are
-    estimated by simulating experiments from effects set by the user and
-    analysing each one with the same workflow, also for several numbers of
+    generalised additive models, following Wood (2017)
+    <doi:10.1201/9781315370279>, with simultaneous bands from posterior
+    simulation. Every interaction is reported by its magnitude, as a
+    deviation relative to the reference with its interval, the resolution
+    of the experiment and its verdict against an equivalence margin, and
+    can be exported with its standard error for syntheses. Before an
+    experiment, the resolution, power, type I error and expected
+    exaggeration of a planned design, factorial or gradient, are estimated
+    by simulating experiments from effects set by the user and analysing
+    each one with the same workflow, also for several numbers of
     replicates.
 License: MIT + file LICENSE
+Copyright: See file inst/COPYRIGHTS for the licences and attribution of
+    the bundled data.
 URL: https://pabloamadorc.github.io/must/, https://github.com/pabloamadorc/must
 BugReports: https://github.com/pabloamadorc/must/issues
 Encoding: UTF-8
@@ -83,7 +86,7 @@ Suggests:
     mvabund,
     rmarkdown,
     statmod,
-    testthat (>= 3.0.0),
+    testthat (>= 3.2.0),
     tweedie
 VignetteBuilder: knitr
 Config/testthat/edition: 3

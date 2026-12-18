@@ -9,7 +9,11 @@
 #' [classify_interactions()] only work on the contrast sets found here.
 #'
 #' @param data A data frame with one row per observation. Tibbles are
-#'   accepted; grouped data frames are not.
+#'   accepted; grouped data frames are not. The names and levels of the
+#'   design columns cannot contain carriage returns; stressor names cannot
+#'   contain `" x "` or `"="`, and the names and levels of the stressor and
+#'   `by` columns cannot contain `" | "` or `" || "`: these separators build
+#'   the labels of treatment combinations, groups and contrast sets.
 #' @param stressors Character vector with the names of at least two stressor
 #'   columns. A column may hold factors, text or numbers; every distinct value
 #'   is treated as a level (a category, not a gradient).
@@ -25,7 +29,8 @@
 #'   (replication) unit, or `NULL` (default) if every row is an independent
 #'   unit. Required when `time` is given.
 #' @param time Name of the column with the sampling time, or `NULL` (default)
-#'   for a single sampling.
+#'   for a single sampling. The value `"overall"` is reserved for estimates
+#'   averaged over sampling times.
 #' @param by Optional names of columns with other factors (population,
 #'   species, experiment). Contrast sets are formed within each combination of
 #'   their levels.
@@ -325,12 +330,65 @@ describe_design <- function(data, stressors, control, unit = NULL, time = NULL,
   )
 }
 
-# The structure of the data that a design describes: the distinct
-# combinations of the treatments with the units, times, `by` groups and
-# `groups`, which the models rely on (design_model_frame() compares them).
+# The names and levels of the design columns are pasted into the labels of
+# cells ("a=1 | b=0"), `by` groups ("site=A || a=1 | b=0") and contrast sets
+# ("a x b"), and into internal keys (separated by carriage returns). A
+# separator inside a name or a level could merge two treatments or split a
+# stressor in two, so it is rejected.
+check_label_separators <- function(data, stressors, by, roles, call = sys.call(-1)) {
+  name_seps <- c(" x " = "separates the stressors of a contrast set",
+                 "=" = "separates a stressor from its level in the labels")
+  for (s in stressors) {
+    for (sep in names(name_seps)) {
+      if (grepl(sep, s, fixed = TRUE)) {
+        abort_input(sprintf("Rename the stressor column '%s': its name cannot contain '%s', which %s.",
+                            s, sep, name_seps[[sep]]), call = call)
+      }
+    }
+  }
+  label_seps <- c(" | " = "separates the stressors in the labels of treatment combinations",
+                  " || " = "separates the `by` group from the treatment combination in the labels")
+  for (col in roles) {
+    seps <- c("\r", if (col %in% c(stressors, by)) names(label_seps))
+    for (sep in seps) {
+      what <- if (sep == "\r") "carriage returns" else sprintf("'%s'", sep)
+      why <- if (sep == "\r") "separate the parts of internal keys" else label_seps[[sep]]
+      if (grepl(sep, col, fixed = TRUE)) {
+        abort_input(sprintf("Rename the column '%s': design column names cannot contain %s, which %s.",
+                            encodeString(col), what, why), call = call)
+      }
+      values <- unique(as.character(data[[col]]))
+      bad <- values[!is.na(values) & grepl(sep, values, fixed = TRUE)]
+      if (length(bad) > 0L) {
+        abort_input(sprintf("Recode the levels of '%s' that contain %s (%s): %s %s.",
+                            col, what, format_items(quote_items(encodeString(bad))),
+                            if (sep == "\r") "they" else what, why),
+                    column = col, call = call)
+      }
+    }
+  }
+  invisible(TRUE)
+}
+
+# The structure of the data that a design describes: the combination of the
+# treatments with the unit, time, `by` groups and `groups` of each row, with
+# its repetitions, which the models rely on (design_model_frame() compares
+# them). A row added or removed with the labels of another changes it.
 structure_keys <- function(data, spec) {
   roles <- c(spec$stressors, spec$unit, spec$time, spec$by, spec$groups)
-  sort(unique(do.call(paste_key, unname(lapply(data[roles], as.character)))))
+  sort(do.call(paste_key, unname(lapply(data[roles], as.character))), method = "radix")
+}
+
+# Whether `data` has the structure that `design` describes. Designs made
+# before must 0.5.1 keep each key once, so they have fewer keys than rows
+# when several rows share them: their rows are then compared by number.
+same_structure <- function(data, spec, design) {
+  keys <- structure_keys(data, spec)
+  stored <- sort(design$structure, method = "radix")
+  if (length(stored) == design$n_rows) {
+    return(identical(keys, stored))
+  }
+  length(keys) == design$n_rows && setequal(keys, stored)
 }
 
 # Names of the columns of the output tables next to which the stressors and
@@ -401,6 +459,13 @@ validate_design_spec <- function(data, stressors, control, unit, time, by,
   if (!is.null(time)) {
     check_string(time, arg = "time", call = call)
     check_columns(data, c(time = time), call = call)
+    if (any(as.character(data[[time]]) %in% "overall")) {
+      abort_input(
+        sprintf(paste("Rename the sampling time 'overall' in column '%s': the estimates",
+                      "averaged over sampling times are labelled 'overall'."), time),
+        column = time, call = call
+      )
+    }
     if (is.null(unit)) {
       abort_input(
         paste(
@@ -437,6 +502,7 @@ validate_design_spec <- function(data, stressors, control, unit, time, by,
     )
   }
   check_not_internal(roles, "stressors, unit, time, by and groups", call = call)
+  check_label_separators(data, stressors, by, roles, call = call)
   clash <- intersect(c(stressors, by), reserved_names())
   if (length(clash) > 0L) {
     abort_input(

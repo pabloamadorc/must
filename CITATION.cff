@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use must, please cite it as below."
 type: software
 title: "must: Multiple Stressor Testing in R"
-version: 0.5.0
+version: 0.5.1
 authors:
   - family-names: Amador
     given-names: Pablo

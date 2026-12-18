@@ -1,4 +1,4 @@
-#' must: Multiple Stressor Testing in R
+#' must: Multiple Stressor Testing
 #'
 #' Whether a combined effect is called additive, synergistic or antagonistic
 #' depends on the null model that defines "no interaction" and on the scale

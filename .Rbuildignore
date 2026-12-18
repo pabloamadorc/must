@@ -5,7 +5,9 @@
 ^data-raw$
 ^\.github$
 ^vignettes/articles$
+^vignettes/mesocosms\.Rmd$
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
 ^CITATION\.cff$
+^cran-comments\.md$

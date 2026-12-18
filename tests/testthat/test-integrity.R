@@ -149,6 +149,59 @@ test_that("a design describes only data with its structure", {
   d <- integrity_data()
   d$y <- d$y + 1
   expect_identical(integrity_fit(d, design)$fits$y$status, "ok")
+  # A duplicate sample changes the replication although its labels already
+  # occur in the design. Reordering the original samples is harmless.
+  expect_error(design_model_frame(rbind(d, d[1L, ]), design),
+               "does not have the structure", class = "must_error_input")
+  expect_equal(nrow(design_model_frame(d[nrow(d):1L, ], design)), nrow(d))
+  subsamples <- rbind(d, d)
+  subsample_design <- integrity_design(subsamples)
+  expect_equal(nrow(design_model_frame(subsamples, subsample_design)), nrow(subsamples))
+  expect_error(design_model_frame(subsamples[-1L, ], subsample_design),
+               "does not have the structure", class = "must_error_input")
+})
+
+test_that("label separators cannot merge distinct treatments or groups", {
+  d <- integrity_data()
+  d$a <- as.character(d$a)
+  d$b <- as.character(d$b)
+  d$a[d$a == "1" & d$b == "0"] <- "1 | b=2"
+  expect_error(integrity_design(d), "Recode the levels of 'a' that contain ' | ' ('1 | b=2')",
+               fixed = TRUE, class = "must_error_input")
+  names(d)[names(d) == "a"] <- "a x c"
+  expect_error(describe_design(d, c("a x c", "b"), c(`a x c` = "0", b = "0"), unit = "id"),
+               "Rename the stressor column 'a x c'", fixed = TRUE, class = "must_error_input")
+  d <- integrity_data()
+  names(d)[names(d) == "a"] <- "a=c"
+  expect_error(describe_design(d, c("a=c", "b"), c(`a=c` = 0, b = 0), unit = "id"),
+               "cannot contain '='", fixed = TRUE, class = "must_error_input")
+  d <- integrity_data()
+  d$id <- paste0(d$id, "\r")
+  expect_error(integrity_design(d), "Recode the levels of 'id' that contain carriage returns",
+               fixed = TRUE, class = "must_error_input")
+  d <- integrity_data()
+  d$site <- "lake || a=0"
+  expect_error(integrity_design(d, by = "site"), "contain ' || ' ('lake || a=0')",
+               fixed = TRUE, class = "must_error_input")
+})
+
+test_that("designs saved by earlier versions keep describing their own data", {
+  # Before must 0.5.1 a design kept each key of its structure once. Without a
+  # unit, the replicates of a treatment share their key.
+  d <- integrity_data()
+  design <- describe_design(d, c("a", "b"), c(a = 0, b = 0))
+  old <- design
+  old$structure <- unique(old$structure)
+  expect_lt(length(old$structure), old$n_rows)
+  expect_equal(nrow(design_model_frame(d, old)), nrow(d))
+  expect_error(design_model_frame(rbind(d, d[1L, ]), old), "does not have the structure",
+               class = "must_error_input")
+  expect_error(design_model_frame(d[-1L, ], old), "does not have the structure",
+               class = "must_error_input")
+  # The new structure keeps the replicates.
+  expect_length(design$structure, nrow(d))
+  expect_error(design_model_frame(d[-1L, ], design), "does not have the structure",
+               class = "must_error_input")
 })
 
 test_that("models fitted outside must distinguish small numeric doses", {

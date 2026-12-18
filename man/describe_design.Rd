@@ -20,7 +20,11 @@ describe_design(
 }
 \arguments{
 \item{data}{A data frame with one row per observation. Tibbles are
-accepted; grouped data frames are not.}
+accepted; grouped data frames are not. The names and levels of the
+design columns cannot contain carriage returns; stressor names cannot
+contain \code{" x "} or \code{"="}, and the names and levels of the stressor and
+\code{by} columns cannot contain \code{" | "} or \code{" || "}: these separators build
+the labels of treatment combinations, groups and contrast sets.}
 
 \item{stressors}{Character vector with the names of at least two stressor
 columns. A column may hold factors, text or numbers; every distinct value
@@ -40,7 +44,8 @@ from the data, as in a Latin hypercube without control units:
 unit. Required when \code{time} is given.}
 
 \item{time}{Name of the column with the sampling time, or \code{NULL} (default)
-for a single sampling.}
+for a single sampling. The value \code{"overall"} is reserved for estimates
+averaged over sampling times.}
 
 \item{by}{Optional names of columns with other factors (population,
 species, experiment). Contrast sets are formed within each combination of

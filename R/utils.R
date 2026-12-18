@@ -5,7 +5,7 @@ backtick <- function(x) {
   if (length(x) == 0L) {
     return(character())
   }
-  paste0("`", gsub("`", "\\\\`", x), "`")
+  encodeString(x, quote = "`")
 }
 
 # Observed levels of one stressor as text, with the control first. Factors keep

@@ -77,8 +77,8 @@ reference:
   - theme_must
 - title: "Data: Polazzo & Rico (2021)"
   desc: |
-    Outdoor mesocosms with an insecticide, a herbicide and nutrients
-    (`vignette("mesocosms")`).
+    Outdoor mesocosms with an insecticide, a herbicide and nutrients,
+    analysed in the [worked example](../articles/mesocosms.html).
 
     Polazzo, F., & Rico, A. (2021). Effects of multiple stressors on the
     dimensionality of ecological stability. *Ecology Letters*, 24(8),
@@ -88,8 +88,8 @@ reference:
   - has_concept("data of Polazzo and Rico (2021)")
 - title: "Data: Hermann et al. (2024)"
   desc: |
-    Outdoor mesocosms with an insecticide and three temperature regimes
-    (`vignette("mesocosms")`).
+    Outdoor mesocosms with an insecticide and three temperature regimes,
+    analysed in the [worked example](../articles/mesocosms.html).
 
     Hermann, M., Polazzo, F., Cherta, L., Crettaz-Minaglia, M.,
     García-Astillero, A., Peeters, E. T. H. M., Rico, A., & Van den Brink,

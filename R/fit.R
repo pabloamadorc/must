@@ -644,7 +644,7 @@ design_model_frame <- function(data, design, call = sys.call(-1)) {
     }
   }
   # Designs made before must 0.4.0.9000 (2026-12-11) do not keep the structure.
-  if (!is.null(design$structure) && !setequal(structure_keys(data, spec), design$structure)) {
+  if (!is.null(design$structure) && !same_structure(data, spec, design)) {
     abort_input(
       paste(
         "`data` does not have the structure that `design` describes: the units, sampling",
