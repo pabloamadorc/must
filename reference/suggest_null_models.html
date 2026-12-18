@@ -548,8 +548,8 @@ models kept.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> For estimate_interactions(): null_models = c("AD", "MU", "DO")</span>
 <span class="r-in"><span><span class="va">choice</span><span class="op">$</span><span class="va">effects</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stressor"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   stressor  estimate     lower     upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 salinity 0.4974874 0.3483730 0.6124794</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  warming 0.6030151 0.4737372 0.7005355</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 salinity 0.4974874 0.3610238 0.6048071</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  warming 0.6030151 0.4848120 0.6940980</span>
 <span class="r-in"><span><span class="co"># The null models kept, with their justification in the settings</span></span></span>
 <span class="r-in"><span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="estimate_interactions.html">estimate_interactions</a></span><span class="op">(</span><span class="va">fits</span>, null_models <span class="op">=</span> <span class="va">choice</span>, n_sim <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">est</span><span class="op">$</span><span class="va">settings</span><span class="op">$</span><span class="va">null_model_choice</span><span class="op">$</span><span class="va">criteria</span></span></span>
